@@ -274,7 +274,11 @@ for fn in sorted(os.listdir(os.path.join(ROOT,'posts'))):
     meta, body = s.split('---END-META---',1)
     m = json.loads(meta.strip()); m['body'] = body.strip(); POSTS.append(m)
 POST_BY_SLUG = {p['slug']:p for p in POSTS}
-POST_ORDER = ['thanksgiving-gift-for-parents-herbal', 'thanksgiving-parents-supplement-schedule', 'thanksgiving-feast-bloating-care', 'eye-patch-vs-steam-mask-vs-eye-drops', 'beyond-lutein-eye-care', 'eye-patch-how-to-use-guide', 'eye-care-gift-for-parents', 'eye-patch-ingredients-explained', 'eye-patch-herb-research-how-to-read', 'eye-cream-buying-guide', 'eye-patch-which-pack-to-buy', 'contact-lens-eye-drops-eye-patch-guide', 'cassia-chrysanthemum-goji-tea-or-capsule', 'dendrobium-shihu-eye-cream-herb', 'melatonin-free-sleep-aid-guide', 'stress-daytime-relax-night-sleep', 'suanzaoren-calming-herbs-explained', 'gentle-digestive-support-no-senna', 'bloating-after-sitting-herbal-flow', 'gum-care-supplement-for-parents', 'brushing-plus-herbal-support', 'steroid-free-soothing-cream-guide', 'acne-prone-skin-herbal-cream-guide', 'herbal-skincare-which-cream-and-order', 'anti-fatigue-look-serum-guide', 'caffeine-free-energy-herbal-guide', 'winter-tonic-herbal-guide', 'gaozi-paste-vs-capsule', 'american-ginseng-vs-ginseng', 'astragalus-huangqi-guide', 'american-ginseng-cold-constitution', 'poria-chinese-yam-everyday-herbs', 'herbal-supplement-safety-checklist']
+# 改過網址的文章（舊 slug → 新 slug），build 時寫進 _redirects 做 301 轉址。2026-11-27 感恩節三篇改為聖誕新年版
+POST_REDIRECTS = [('thanksgiving-gift-for-parents-herbal','holiday-gift-for-parents-herbal'),
+                  ('thanksgiving-parents-supplement-schedule','holiday-parents-supplement-schedule'),
+                  ('thanksgiving-feast-bloating-care','holiday-feast-bloating-care')]
+POST_ORDER = ['holiday-gift-for-parents-herbal', 'holiday-parents-supplement-schedule', 'holiday-feast-bloating-care', 'eye-patch-vs-steam-mask-vs-eye-drops', 'beyond-lutein-eye-care', 'eye-patch-how-to-use-guide', 'eye-care-gift-for-parents', 'eye-patch-ingredients-explained', 'eye-patch-herb-research-how-to-read', 'eye-cream-buying-guide', 'eye-patch-which-pack-to-buy', 'contact-lens-eye-drops-eye-patch-guide', 'cassia-chrysanthemum-goji-tea-or-capsule', 'dendrobium-shihu-eye-cream-herb', 'melatonin-free-sleep-aid-guide', 'stress-daytime-relax-night-sleep', 'suanzaoren-calming-herbs-explained', 'gentle-digestive-support-no-senna', 'bloating-after-sitting-herbal-flow', 'gum-care-supplement-for-parents', 'brushing-plus-herbal-support', 'steroid-free-soothing-cream-guide', 'acne-prone-skin-herbal-cream-guide', 'herbal-skincare-which-cream-and-order', 'anti-fatigue-look-serum-guide', 'caffeine-free-energy-herbal-guide', 'winter-tonic-herbal-guide', 'gaozi-paste-vs-capsule', 'american-ginseng-vs-ginseng', 'astragalus-huangqi-guide', 'american-ginseng-cold-constitution', 'poria-chinese-yam-everyday-herbs', 'herbal-supplement-safety-checklist']
 POSTS = [POST_BY_SLUG[s] for s in POST_ORDER]
 POST_GENERAL = dict(name='日常保健', short='日常保健', photo=None)  # 文章 series='general'：適用全系列
 
@@ -1775,7 +1779,7 @@ LEAD_MAGNETS = {
    faq_live={},
    inline_h='免費領取：2027 節氣養生月曆', inline_p='12 個月、24 個節氣，每個節氣一句作息提醒、一道家常食材。可列印，貼在冰箱上。',
    bg='lp-bg-calendar.jpg', get_icons=['🗓️','🌿','🍂'], get_icons_live=['🗓️','🌿','🍂'],
-   related=['winter-tonic-herbal-guide','thanksgiving-parents-supplement-schedule','caffeine-free-energy-herbal-guide'],
+   related=['winter-tonic-herbal-guide','holiday-parents-supplement-schedule','caffeine-free-energy-herbal-guide'],
    next=[('逛逛六大系列','series/index.html'),('立冬進補怎麼選','blog/winter-tonic-herbal-guide.html')],
    site_link='也可以先免費領取《2027 節氣養生月曆》→',
  ),
@@ -1995,6 +1999,8 @@ def build_misc(en_pages=()):
     write('sitemap.xml', sm)
     json.dump({k:LASTMOD[k] for k in sorted(LASTMOD) if k in pages}, open(LASTMOD_FILE,'w',encoding='utf8'), ensure_ascii=False, indent=1)
     write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n')
+    # Cloudflare Pages 轉址：改過網址的文章，舊網址 301 到新網址（含 .html 版本）
+    write('_redirects', ''.join(f'/blog/{old} /blog/{new} 301\n/blog/{old}.html /blog/{new} 301\n' for old,new in POST_REDIRECTS))
     shutil.copy(os.path.join(ROOT,'src','style.css'), os.path.join(DIST,'css','style.css')) if os.path.isdir(os.path.join(DIST,'css')) else (os.makedirs(os.path.join(DIST,'css')), shutil.copy(os.path.join(ROOT,'src','style.css'), os.path.join(DIST,'css','style.css')))
     os.makedirs(os.path.join(DIST,'js'),exist_ok=True); shutil.copy(os.path.join(ROOT,'src','main.js'), os.path.join(DIST,'js','main.js'))
     os.makedirs(os.path.join(DIST,'img'),exist_ok=True)

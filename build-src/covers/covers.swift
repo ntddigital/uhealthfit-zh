@@ -21,6 +21,7 @@ let PAL: [String: Palette] = [
     "eye": Palette(accent: hex("#1A6B3A"), ink: hex("#08200F")), "skin": Palette(accent: hex("#006B6B"), ink: hex("#062A2A")),
     "sleep": Palette(accent: hex("#2A3A6B"), ink: hex("#141C38")), "vitality": Palette(accent: hex("#8B3A1A"), ink: hex("#3A1A0A")),
     "general": Palette(accent: hex("#1A6B3A"), ink: hex("#08200F")), "thanks": Palette(accent: hex("#8E3B16"), ink: hex("#3B1607")),
+    "holiday": Palette(accent: hex("#A02C2C"), ink: hex("#3A1010")),
 ]
 
 // ── 繪圖小工具（座標原點在左上）
@@ -76,7 +77,7 @@ struct Cover { let slug, pal, bg, pillText, title, sub: String; let titleSize, t
 
 func base(_ c: Cover) {
     let pal = PAL[c.pal]!
-    load("\(BG)/\(c.bg).webp").draw(in: CGRect(x: 0, y: 0, width: W, height: H), from: .zero, operation: .copy, fraction: 1, respectFlipped: true, hints: [.interpolation: NSImageInterpolation.high])
+    load(FileManager.default.fileExists(atPath: "\(BG)/\(c.bg).webp") ? "\(BG)/\(c.bg).webp" : "\(BG)/\(c.bg).jpg").draw(in: CGRect(x: 0, y: 0, width: W, height: H), from: .zero, operation: .copy, fraction: 1, respectFlipped: true, hints: [.interpolation: NSImageInterpolation.high])
     // 左側柔光（深色背景用暗色），讓標題清楚
     let wash = c.dark ? [NSColor(white: 0, alpha: 0.5), NSColor(white: 0, alpha: 0.25), NSColor(white: 0, alpha: 0)]
                       : [NSColor(white: 1, alpha: 0.82), NSColor(white: 1, alpha: 0.5), NSColor(white: 1, alpha: 0)]
@@ -181,14 +182,14 @@ let covers: [Cover] = [
         herbCard("ingredients_poria", "茯苓", CGRect(x: 610, y: 150, width: 260, height: 300), pal)
         herbCard("ingredients_chinese-yam", "山藥", CGRect(x: 890, y: 150, width: 260, height: 300), pal)
     },
-    Cover(slug: "thanksgiving-gift-for-parents-herbal", pal: "thanks", bg: "thanksgiving-table", pillText: "感恩節 · 送禮指南", title: "感恩節送爸媽什麼？", sub: "依日常需求，\n挑一份草本禮物", titleSize: 56, textWidth: 520) { pal in
+    Cover(slug: "holiday-gift-for-parents-herbal", pal: "holiday", bg: "holiday-lights", pillText: "聖誕・新年 · 送禮指南", title: "聖誕新年\n送爸媽什麼？", sub: "依日常需求，\n挑一份草本禮物", titleSize: 56, textWidth: 520) { pal in
         for it in [("products_eye-patches_eye-patches-box-front", CGRect(x: 735, y: 345, width: 100, height: 165)),
                    ("products_dentaforte_dentaforte-bottle-front", CGRect(x: 800, y: 362, width: 150, height: 150)),
                    ("products_enerbalance_enerbalance-bottle-front", CGRect(x: 875, y: 300, width: 205, height: 212)),
                    ("products_calmoon_calmoon-bottle-front", CGRect(x: 985, y: 362, width: 150, height: 150)),
                    ("products_herbal-soothing-repair-cream_herbal-soothing-repair-cream-jar-front", CGRect(x: 1110, y: 425, width: 88, height: 88))] { imageFit(it.0, it.1) }
     },
-    Cover(slug: "thanksgiving-parents-supplement-schedule", pal: "thanks", bg: "table-tea-notebook", pillText: "感恩節 · 家庭保健", title: "幫爸媽排一張\n保健品時間表", sub: "回家這一趟，\n30 分鐘整理三步驟", titleSize: 56, textWidth: 480) { pal in
+    Cover(slug: "holiday-parents-supplement-schedule", pal: "holiday", bg: "holiday-lights", pillText: "聖誕・新年 · 家庭保健", title: "幫爸媽排一張\n保健品時間表", sub: "年底回家這一趟，\n30 分鐘整理三步驟", titleSize: 56, textWidth: 480) { pal in
         let card = CGRect(x: 600, y: 64, width: 545, height: 545)
         withShadow(0.2, blur: 30, dy: -12) { fillRect(card, hex("#FFFDF8"), radius: 20) }
         text("爸媽的保健品時間表", font(26), pal.accent, CGRect(x: card.minX + 28, y: card.minY + 24, width: 480, height: 40))
@@ -207,7 +208,7 @@ let covers: [Cover] = [
         }
         text("每格 3 粒・隨餐", font(17, "Regular"), pal.ink.withAlphaComponent(0.6), CGRect(x: card.minX + 28, y: card.maxY - 40, width: 400, height: 28))
     },
-    Cover(slug: "thanksgiving-feast-bloating-care", pal: "thanks", bg: "thanksgiving-table", pillText: "感恩節 · 腸胃舒暢", title: "感恩節大餐\n吃太飽？", sub: "節日飽脹感的日常照顧：\n慢慢吃、飯後走一走", titleSize: 60, textWidth: 520) { pal in
+    Cover(slug: "holiday-feast-bloating-care", pal: "holiday", bg: "holiday-lights", pillText: "聖誕・新年 · 腸胃舒暢", title: "聖誕新年大餐\n吃太飽？", sub: "節日飽脹感的日常照顧：\n慢慢吃、飯後走一走", titleSize: 60, textWidth: 520) { pal in
         imageFit("products_herbalflow_plan-dietary-fiber", CGRect(x: 690, y: 215, width: 310, height: 310))
         imageFit("products_herbalflow_herbalflow-bottle-front", CGRect(x: 920, y: 320, width: 230, height: 300))
     },
