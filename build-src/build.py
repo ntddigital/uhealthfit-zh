@@ -22,11 +22,13 @@ def page_url(path):
 PROD_HOST = SITE_URL.split('//',1)[1]  # 追蹤碼只在這個網域載入（localhost、pages.dev、github.io 不送資料）
 BUILD_DATE = datetime.date.today().isoformat()
 # sitemap 的 lastmod：記住每一頁上次內容變動的日期（build-src/lastmod.json，隨 repo 一起 commit）。
-# 內容雜湊有變才更新日期；CSS／JS 的版本號不算內容變動。
+# 內容雜湊有變才更新日期；CSS／JS 的版本號、活動結束自動隱藏用的標記（PROMO_GUARD、data-off-src、vt-promo、data-promo-only）不算內容變動。
 LASTMOD_FILE = os.path.join(ROOT,'lastmod.json')
 try: LASTMOD = json.load(open(LASTMOD_FILE,encoding='utf8'))
 except Exception: LASTMOD = {}
 def _content_hash(content):
+    content=re.sub(r'<script>if\(Date\.now\(\)>=\d+\)document\.documentElement\.classList\.add\("promo-over"\)</script>\n?','',content)
+    content=re.sub(r' data-off-src="[^"]*"','',content).replace('class="tag vt-promo"','class=tag').replace(' data-promo-only','')
     return hashlib.md5(re.sub(r'\?v=[0-9a-f]{8}','',content).encode('utf8')).hexdigest()
 def clean_links(content, path):
     # 站內連結一律輸出 Cloudflare 的乾淨網址（根路徑）：index.html → /dir/，其他 .html 去副檔名。
@@ -749,6 +751,9 @@ DETAILS = {
 # 其他產品特價：在該產品 DETAILS 加 promo_image（商店特價圖），再把 slug 加進 items。
 PROMO = dict(eyebrow='感恩節限時活動', title='歲末感恩大回饋',
              ends='11/30',  # 活動截止日（顯示在橫幅、產品頁優惠說明、文章提示）
+             # 活動結束的時間點：過了這個時間，訪客瀏覽器會自動隱藏活動區塊與標籤（見 PROMO_GUARD），
+             # 在重新 build、把 PROMO 設成 None 之前先擋住過期的優惠。取美東 12/1 0:00，美國最早結束的時區
+             end_at='2026-12-01T00:00:00-05:00',
              text='感謝這一年的陪伴。精選草本保健限時特價，活動至 11/30 止；實際價格以官方商店結帳頁為準。',
              items=['enerbalance','eye-patches','eye-cream'],
              # 各產品的優惠：(卡片標籤, 一句話說明)。標籤會成為產品卡片與產品頁的紅色標籤
@@ -789,6 +794,20 @@ PROMO = dict(eyebrow='感恩節限時活動', title='歲末感恩大回饋',
                                      hot=[('enerbalance',(160,60,870,540)),('enerbalance',(375,540,890,1000)),
                                           ('eye-patches',(10,880,480,1400)),('eye-cream',(540,1000,980,1400))])))
 
+# 活動結束後由瀏覽器自動隱藏活動內容：<html> 加上 promo-over，CSS 隱藏活動區塊，main.js 換回一般圖片
+PROMO_GUARD=''
+if PROMO and PROMO.get('end_at'):
+    from datetime import datetime as _dt
+    _end_ms=int(_dt.fromisoformat(PROMO['end_at']).timestamp()*1000)
+    PROMO_GUARD=f'<script>if(Date.now()>={_end_ms})document.documentElement.classList.add("promo-over")</script>'
+# 活動期間加註或替換的規格標籤，活動結束後隱藏
+PROMO_TAGS=set()
+if PROMO:
+    for _m in PROMO.get('variant_tags',{}).values(): PROMO_TAGS|=set(_m.values())
+    for _v in PROMO.get('variants',{}).values(): PROMO_TAGS|={t for n,pr,t,b in _v if t}
+def vtag(t):
+    return (' <span class='+('"tag vt-promo"' if t in PROMO_TAGS else 'tag')+'>· '+esc(t)+'</span>') if t else ''
+
 DETAILS['eye-patches-trial'].update(how_title=DETAILS['eye-patches']['how_title'], how=DETAILS['eye-patches']['how'])
 
 def promo_img(slug):
@@ -804,12 +823,15 @@ def series_card_img(k, rel):
     # 系列卡片：系列內有產品放了活動橫幅（PROMO['wide']）時，卡片改用該橫幅，否則同 series_img
     for p in SERIES[k]['products']:
         b=(PROMO or {}).get('wide',{}).get(p)
-        if b: return f'<img src="{rel}img/{b["sm"]}" alt="" class="banner"'
+        if b:
+            u,promo=series_photo(k)
+            off=SERIES[k]['photo'] if promo else u
+            return f'<img src="{rel}img/{b["sm"]}" alt="" class="banner" data-off-src="{off}"'
     return series_img(k)
 
 def series_img(k, alt=''):
     u,promo=series_photo(k)
-    return f'<img src="{u}" alt="{esc(alt)}"'+(' class="promo"' if promo else '')
+    return f'<img src="{u}" alt="{esc(alt)}"'+(f' class="promo" data-off-src="{SERIES[k]["photo"]}"' if promo else '')
 
 for _k,_d in DETAILS.items():
     if _d.get('image'): PRODUCTS[_k]['image']=_d['image']
@@ -817,9 +839,13 @@ for _k,_d in DETAILS.items():
     if _d.get('caution'): PRODUCTS[_k]['caution']=_d['caution']
     if _d.get('faq'): PRODUCTS[_k]['faq']=_d['faq']
     if _d.get('promo_image'): PRODUCTS[_k]['badge']=('badge-sale','特價')
+PROMO_ONLY={}  # 活動期間才有的規格（PROMO['variants'] 新增的），活動結束後由 main.js 移除
 if PROMO:
     for _k,(_tag,_t) in PROMO.get('offers',{}).items(): PRODUCTS[_k]['badge']=('badge-sale',_tag)
-    for _k,_v in PROMO.get('variants',{}).items(): PRODUCTS[_k]['variants']=_v
+    for _k,_v in PROMO.get('variants',{}).items():
+        # 原本沒有規格選擇的產品（例如眼霜），第一個規格視為原本的單品
+        PROMO_ONLY[_k]={n for n,pr,t,b in _v}-({n for n,pr,t,b in PRODUCTS[_k]['variants']} if PRODUCTS[_k].get('variants') else {_v[0][0]})
+        PRODUCTS[_k]['variants']=_v
     for _k,_m in PROMO.get('variant_tags',{}).items():
         PRODUCTS[_k]['variants']=[(n,pr,_m.get(n,t),best) for n,pr,t,best in PRODUCTS[_k]['variants']]
 
@@ -894,6 +920,7 @@ def head(title, desc, rel, canonical_path, page_id, og_image=None, extra=''):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+{PROMO_GUARD}
 {TRACKING_HEAD_TOP}
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
@@ -1037,7 +1064,7 @@ def product_card(slug, rel, wide=False):
     badge=f'<span class="badge {p["badge"][0]}">{p["badge"][1]}</span>' if p.get('badge') else ''
     pr = price_str(p); note=p['price_note']
     return f'''<article class="prod{' wide' if wide else ''}">
-  <a class="pic" href="{rel}products/{slug}.html">{badge}<img src="{img}" alt="{esc(p['name'])}" loading="lazy"{' class="promo"' if promo_img(slug) else ''}></a>
+  <a class="pic" href="{rel}products/{slug}.html">{badge}<img src="{img}" alt="{esc(p['name'])}" loading="lazy"{f' class="promo" data-off-src="{p["image"]}"' if promo_img(slug) else ''}></a>
   <div class="body">
     <div class="name"><a href="{rel}products/{slug}.html">{esc(p['name'])}</a><small>{esc(p['en'])} · {esc(p['made'])}</small></div>
     <div class="hook">{esc(p['hook'])}</div>
@@ -1366,11 +1393,11 @@ def build_products():
         variants=''
         if p.get('variants'):
             if p.get('oos') or p.get('page_url'):
-                variants='<ul class="variants">'+''.join(f'<li class="{"best" if best else ""}"><span>{esc(n)}{(" <span class=tag>· "+esc(t)+"</span>") if t else ""}</span><b>{pr}</b></li>' for n,pr,t,best in p['variants'])+'</ul><p class="note">規格於官方商店商品頁選擇；價格以結帳頁顯示為準。</p>'
+                variants='<ul class="variants">'+''.join(f'<li class="{"best" if best else ""}"><span>{esc(n)}{vtag(t)}</span><b>{pr}</b></li>' for n,pr,t,best in p['variants'])+'</ul><p class="note">規格於官方商店商品頁選擇；價格以結帳頁顯示為準。</p>'
             else:
                 for n,*_ in p['variants']:
                     if n not in VARIANT_IDS.get(p['handle'],{}): raise SystemExit(f'VARIANT_IDS 缺少 {p["handle"]} 的規格「{n}」')
-                variants=(f'<fieldset class="variants pick"><legend>選擇規格</legend>'+''.join(f'<label class="{"best" if best else ""}"><input type="radio" name="v-{slug}" value="{esc(n)}" data-href="{cart_url(p["handle"],n)}" data-price="{pr}"{" checked" if best else ""}><span>{esc(n)}{(" <span class=tag>· "+esc(t)+"</span>") if t else ""}</span><b>{pr}</b></label>' for n,pr,t,best in p['variants'])+'</fieldset>')
+                variants=(f'<fieldset class="variants pick"><legend>選擇規格</legend>'+''.join(f'<label class="{"best" if best else ""}"><input type="radio" name="v-{slug}" value="{esc(n)}" data-href="{cart_url(p["handle"],n)}" data-price="{pr}"{" checked" if best else ""}{" data-promo-only" if n in PROMO_ONLY.get(slug,()) else ""}><span>{esc(n)}{vtag(t)}</span><b>{pr}</b></label>' for n,pr,t,best in p['variants'])+'</fieldset>')
         trial=''
         if p.get('trial_handle'):
             trial=f'<a class="btn btn-ghost btn-block ext" style="margin-top:8px" data-product="{slug}-trial" href="{cart_url(p["trial_handle"])}">先從 $6 兩晚體驗裝開始</a>'

@@ -551,6 +551,8 @@ footer.site .logo{height:26px;width:auto;margin-bottom:14px}
 /* 促銷：特價圖完整呈現，不裁到價格文字；空白處用暖色底 */
 img.promo{object-fit:contain!important;object-position:center!important;background:linear-gradient(135deg,#5c3518,#b77836)}
 .badge-sale{background:#C0392B;color:#fff}
+/* 活動結束（<html class="promo-over">，由 PROMO_GUARD 加上）：隱藏所有活動區塊、標籤與優惠說明 */
+.promo-over :is(.promo-hero,.promo-banner,.promo-wide,.promo-more,.pdp-promo,.post-promo,.promo-line,.promo-note,.bb-promo,.badge-sale,.vt-promo){display:none!important}
 /* 首頁促銷大橫幅 */
 .promo-banner{background:radial-gradient(circle at 15% 20%,#c4813c 0,transparent 55%),linear-gradient(135deg,#5a2a12,#8e3b16 55%,#b5652a);color:#fff;padding:clamp(28px,4vw,48px) 0}
 .promo-banner .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(20px,4vw,48px);align-items:center}

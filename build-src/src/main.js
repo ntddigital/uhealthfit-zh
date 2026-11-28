@@ -1,5 +1,18 @@
 /* 優健堂 UHealthFit × WiseQuest — 全站互動 */
 (function(){
+  // 活動已結束（head 的 PROMO_GUARD 在 <html> 加上 promo-over）：系列圖換回一般圖片、產品頁拿掉特價圖那一張
+  if(document.documentElement.classList.contains('promo-over')){
+    [].forEach.call(document.querySelectorAll('img[data-off-src]'),function(img){img.src=img.getAttribute('data-off-src');img.classList.remove('promo','banner');});
+    [].forEach.call(document.querySelectorAll('.slides'),function(box){
+      var track=box.querySelector('.slides-track'), dots=box.querySelectorAll('.slides-dots button');
+      [].slice.call(track.children).forEach(function(sl,i){if(sl.querySelector('img.promo')){sl.remove();if(dots[i])dots[i].remove();}});
+      if(track.children.length<2){[].forEach.call(box.querySelectorAll('.slides-prev,.slides-next,.slides-dots'),function(el){el.remove();});}
+      var first=track.querySelector('img[loading=lazy]'); if(first){first.loading='eager';}
+    });
+    // 活動期間才有的規格（例如眼霜「2 瓶 · 第 2 瓶半價」）：拿掉；原本選的是它就改選第一個（下方規格選擇會依選取的規格設定購買按鈕）
+    [].forEach.call(document.querySelectorAll('.variants.pick input[data-promo-only]'),function(inp){var l=inp.closest('label');if(l){l.remove();}});
+    var vp=document.querySelector('.variants.pick'); if(vp&&!vp.querySelector('input:checked')){var f1=vp.querySelector('input');if(f1){f1.checked=true;}}
+  }
   // 手機選單
   var mb=document.querySelector('.menu-btn'), mm=document.querySelector('.mobile-menu');
   // 開啟時 body 加 menu-open（收起底部按鈕列與小視窗）；點選單外、按 Esc、切回桌機寬度都會關閉
