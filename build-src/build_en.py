@@ -6,7 +6,7 @@ and templates; it reuses build.py's helpers (write, clean links, lastmod, CSS/JS
 
 The English copy is NOT a translation of the Chinese pages: it is written for mainstream US readers
 (see build-src/BRIEF_EN.md). Every fact must match the English product pages on uhealthfit.com,
-which is where every "Buy" button goes.
+which is where every "Buy" button goes (product pages: straight to Shopify checkout at shop.uhealthfit.com).
 
 Tracking: uhealthfit.com's own Google Tag Manager container (GTM-KR36VL29), which carries GA4
 G-BM2J1L0NM9 and Meta Pixel 1617768182710522. It loads only on us.uhealthfit.com, behind the same
@@ -16,7 +16,30 @@ consent cookie uh-consent; Global Privacy Control turns marketing off).
 import os, json, re, html as H
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-SHOP = 'https://uhealthfit.com'                     # English store: every Buy button goes to /products/<handle>
+SHOP = 'https://uhealthfit.com'                     # English store front (headless): product cards link to /products/<handle>
+CHECKOUT = 'https://shop.uhealthfit.com'            # the Shopify store behind it: product-page Buy buttons use cart permalinks /cart/<variant>:1
+# Shopify variant IDs, keyed by our product slug → our variant label ('default' for single-variant products).
+# These are the exact variants uhealthfit.com's own product pages put in the cart (its merchandiseId), checked 2026-12-01;
+# shop.uhealthfit.com also has older duplicate eye-patch listings — don't use those. Every permalink below returned a USD checkout.
+# The checkout reports to the same GA4 (G-BM2J1L0NM9, plus G-EP8C48MF2X) and Meta Pixel (1617768182710522) as these pages.
+VARIANT_IDS = {
+ 'eye-patches': {'2-night trial': 47251987103914, '1 box · 60 patches': 67826618171562, '3 boxes · 1 month': 48043515117738,
+                 '6 boxes · 2 months': 48060175581354, '9 boxes · 3 months': 48060179808426},
+ 'eye-patches-trial': {'default': 47251987103914},
+ 'lumiview': {'1 bottle · 1 month': 48371070009514, '2 bottles · 2 months': 48371070042282, '3 bottles · 3 months': 48371070075050},
+ 'eye-cream': {'default': 48353338196138},
+ 'dentaforte': {'1 bottle': 48371072532650, '2 bottles': 48371072565418, '3 bottles': 48371072598186},
+ 'calmoon': {'default': 49124695179434},
+ 'herbalflow': {'default': 49124695212202},
+ 'soothing-cream': {'default': 48353338228906},
+ 'clarifying-cream': {'default': 48353338261674},
+ 'lifting-serum': {'default': 48365937426602},
+ 'enerbalance': {'default': 49124698620074},
+}
+def cart(slug, label='default'):
+    vid = VARIANT_IDS.get(slug, {}).get(label)
+    if not vid: raise SystemExit(f'VARIANT_IDS is missing {slug} / {label!r}')
+    return f'{CHECKOUT}/cart/{vid}:1'
 U = 'https://uhealthfit.com'                        # image host
 LOGO_EN = f'{U}/uhealthfit/uhealthfit_logo.svg'
 GTM_EN = 'GTM-KR36VL29'                            # uhealthfit.com container (GA4 G-BM2J1L0NM9 + Meta Pixel 1617768182710522 inside)
@@ -421,18 +444,17 @@ P = {
 
 # $6 two-night trial: its own page (like the Chinese products/eye-patches-trial), not counted in "N products".
 # uhealthfit.com has no separate trial product — "2-Day Trial" is the first option on the eye patch page, and the
-# store can't preselect it from a link, so the page tells shoppers which option to pick.
-TRIAL_NOTE = 'On the store page, choose “2-Day Trial” — it\'s the first option.'
+# trial is its own Shopify variant, so its Buy button goes straight to checkout (see VARIANT_IDS).
 P['eye-patches-trial'] = dict(P['eye-patches'], name='WiseQuest Eye Patches · 2-Night Trial', short='Eye Patches 2-Night Trial', line='Cooling hydrogel eye patches · trial size',
    badge=('badge-star', '$6 trial'), hook='Try two nights before you decide',
    desc='The same Japanese cooling eye patches, in a two-night trial size. $6, shipping included.',
    long="Not sure whether a cooling eye ritual is for you? That's what the trial is for. It's the same preservative-free hydrogel patch, made in Japan — nine herbs from a classic Chinese eye formula, with borneol and mint for the cooling feel — in a size made for two nights of the full six-patch routine. Try it at bedtime, see how it fits your evenings, then decide.",
    spec='Enough for 2 nights at 6 patches a night', price=6, price_note='2 nights · shipping included', variants=None, trial=False,
-   ship='Shipping included', buy_label='Choose the $6 trial', store_note=TRIAL_NOTE, flow1=('Pick “2-Day Trial”', 'the first option on the store page'),
+   ship='Shipping included', buy_label='Try 2 nights for $6', flow1=('Straight to checkout', 'with the trial already in your cart'),
    yes=["Trying cooling herbal eye patches for the first time", "Screen-heavy days and a wind-down ritual that isn't another screen", "Wanting to feel the cooling sensation before buying a full box"],
    faq=[("How is the trial different from a full box?", "It's the same patch and the same formula, made in Japan. The trial covers two nights of the full six-patch routine; a box of 60 patches covers about 10 nights."),
         ("What does it cost?", "$6, shipping included."),
-        ("How do I order it?", "The button takes you to the eye patch page in the official store. Choose “2-Day Trial” — it's the first option — then check out."),
+        ("How do I order it?", "Tap the button: it takes you straight to secure checkout at the official store, with the trial already in your cart."),
         ("How many patches do I use a night?", "Six before bed: at the inner corner, outer corner and below each eye — on the skin, never on the eye. Patch test on the inner forearm for 24 hours before first use."),
         ("Is it normal for my eyes to water a little?", "The cooling ingredients can make some people's eyes water a little. If you feel stinging or irritation, remove the patches and rinse with water."),
         ("What if I like them?", "A box of 60 patches is $29.90, and a month of nightly use (3 boxes) is $84. If the ritual isn't for you, you've spent $6.")],
@@ -814,10 +836,10 @@ def build_home(B):
 </div></section>
 
 <section class="sec"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">How buying works</span><h2>Learn here, check out at the official store</h2><p class="lead">This site helps you choose. When you're ready, the Buy button opens the matching product page in the official UHealthFit store — WiseQuest's own store — for secure checkout.</p></div>
+  <div class="sec-head"><span class="eyebrow">How buying works</span><h2>Learn here, check out at the official store</h2><p class="lead">This site helps you choose. When you're ready, Buy takes you to the official UHealthFit store — WiseQuest's own store — for secure checkout.</p></div>
   <div class="steps">
     <div class="step"><div class="k">1</div><h3>Choose here</h3><p>Read the collection and product pages, or a buying guide, to find the right starting point and quantity.</p><div class="why">Not sure? Take the 30-second quiz.</div></div>
-    <div class="step"><div class="k">2</div><h3>Check out at the official store</h3><p>Buy opens the product page in the official store. Pay with major cards, Apple Pay, Google Pay or Shop Pay.</p><div class="why">Free US shipping: patches over $79, everything else over $200.</div></div>
+    <div class="step"><div class="k">2</div><h3>Check out at the official store</h3><p>On a product page, Buy goes straight to secure checkout with your size already chosen. Pay with major cards, Apple Pay, Google Pay or Shop Pay.</p><div class="why">Free US shipping: patches over $79, everything else over $200.</div></div>
     <div class="step"><div class="k">3</div><h3>Shipped within 48 hours</h3><p>Orders are handled within 48 business hours, with tracking by email. Unopened items can be returned within 30 days.</p><div class="why">Questions? service@uhealthfit.com</div></div>
   </div>
 </div></section>
@@ -826,8 +848,8 @@ def build_home(B):
   <div class="l"><span class="eyebrow">The easiest way to start</span><h2>Try two nights for $6</h2><p>A two-night trial of our Japanese cooling eye patches — enough to see whether the ritual fits your evenings. Shipping is included.</p>
     <div class="big">$6<small> / 2-night trial</small></div>
     <ul><li>Made in Japan · preservative-free · worn on the skin, never on the eye</li><li>Like them? 1 box $29.90 · 3-box month pack $84</li><li>30-day returns on unopened items</li></ul>
-    <a {buy_attrs('eye-patches').replace('btn btn-primary', 'btn btn-accent').replace('data-product="eye-patches"', 'data-product="eye-patches-trial"')}>Try two nights for $6</a>
-    <p style="margin-top:12px;font-size:14px;color:rgba(255,255,255,.85)">{esc(TRIAL_NOTE)} <a href="{L(ppath('eye-patches-trial'))}" style="color:#fff;font-weight:700;text-decoration:underline">How the trial works →</a></p></div>
+    <a class="btn btn-accent ext" data-product="eye-patches-trial" href="{cart('eye-patches-trial')}" target="_blank" rel="noopener">Try two nights for $6</a>
+    <p style="margin-top:12px;font-size:14px;color:rgba(255,255,255,.85)">Goes straight to secure checkout with the trial in your cart. <a href="{L(ppath('eye-patches-trial'))}" style="color:#fff;font-weight:700;text-decoration:underline">How the trial works →</a></p></div>
   <div class="r"><img src="{U}/products/eye-patches/2-day-trial.png" alt="WiseQuest Eye Patches two-night trial pack" loading="lazy"></div>
 </div></div></section>
 {journey('home')}
@@ -905,13 +927,23 @@ def build_collections_index(B):
 def build_products(B):
     for slug in PRODUCT_PAGES:
         p = P[slug]; k = p['coll']; c = COLL[k]; path = ppath(slug)
-        variants = ''
-        if p.get('variants'):
-            variants = '<ul class="variants">' + ''.join(f'<li class="{"best" if best else ""}"><span>{esc(n)}{(" <span class=tag>· " + esc(t) + "</span>") if t else ""}</span><b>{pr}</b></li>' for n, pr, t, best in p['variants']) + '</ul><p class="note">Choose your size on the product page in the official store; prices at checkout apply.</p>'
-        trial = (f'<a class="btn btn-ghost btn-block ext" style="margin-top:8px" data-product="{slug}-trial" href="{shop(p["handle"])}" target="_blank" rel="noopener">Start with the $6 two-night trial</a>'
-                 f'<p class="note" style="margin-top:6px">{esc(TRIAL_NOTE)} <a href="{L(ppath("eye-patches-trial"))}" style="color:var(--green);font-weight:700">About the trial →</a></p>') if p.get('trial') else ''
-        note = f'<p class="note" style="margin-top:8px">{esc(p["store_note"])}</p>' if p.get('store_note') else ''
-        f1 = p.get('flow1', ('Pick a size', "on the official store's product page"))
+        # Buy goes straight to Shopify checkout (cart permalink); with several sizes, a picker swaps the link (main.js)
+        picker = bool(p.get('variants'))
+        if picker:
+            best_label, best_price = next(((n, pr) for n, pr, t, b in p['variants'] if b), tuple(p['variants'][0][:2]))
+            url = cart(slug, best_label)
+            variants = ('<fieldset class="variants pick"><legend>Choose a size</legend>' + ''.join(
+                f'<label class="{"best" if best else ""}"><input type="radio" name="v-{slug}" value="{esc(n)}" data-href="{cart(slug, n)}" data-price="{pr}"{" checked" if best else ""}>'
+                f'<span>{esc(n)}{(" <span class=tag>· " + esc(t) + "</span>") if t else ""}</span><b>{pr}</b></label>' for n, pr, t, best in p['variants']) + '</fieldset>')
+        else:
+            best_label, best_price, url, variants = '', price_s(p['price']), cart(slug), ''
+        dv = f' data-variant="{esc(best_label)}"' if picker else ''
+        sel = f' <span class="bb-sel">· {best_price}</span>' if picker else ''
+        trial = (f'<a class="btn btn-ghost btn-block ext" style="margin-top:8px" data-product="{slug}-trial" href="{cart("eye-patches-trial")}" target="_blank" rel="noopener">Start with the $6 two-night trial</a>'
+                 f'<p class="note" style="margin-top:6px"><a href="{L(ppath("eye-patches-trial"))}" style="color:var(--green);font-weight:700">About the trial →</a></p>') if p.get('trial') else ''
+        note = (f'<p class="note" style="margin-top:8px">Buy takes you straight to secure checkout at the official store; prices at checkout apply. '
+                f'Prefer to look around first? <a class="ext" href="{shop(p["handle"])}" target="_blank" rel="noopener" style="text-decoration:underline">See it in the official store</a>.</p>')
+        f1 = p.get('flow1') or (('Pick a size', 'above — Buy goes straight to checkout') if picker else ('Straight to checkout', 'no extra steps'))
         cross = ''.join(product_card(x) for x in p['cross'])
         yes = ''.join(f'<li>{esc(x)}</li>' for x in p['yes']); no = ''.join(f'<li>{esc(x)}</li>' for x in p['no'])
         kind_label = 'Dietary supplement' if p['kind'] == 'supplement' else 'Cosmetic'
@@ -927,10 +959,11 @@ def build_products(B):
     <div class="hook">{esc(p['hook'])}</div>
     <div class="buybox">
       <div class="row"><div class="price">{price_html(p)}<small>{esc(p['price_note'])} · USD</small></div>{f'<span class="badge {p["badge"][0]}">{p["badge"][1]}</span>' if p.get('badge') else ''}</div>
-      <a {buy_attrs(slug).replace('class="btn btn-primary', 'class="btn btn-primary btn-block')}>{p.get('buy_label', 'Buy now')}</a>
-      {note}{trial}
-      <ul class="micro"><li>Secure checkout at the official store</li><li>{p.get('ship') or FREE_SHIP(slug)}</li><li>Ships within 48 business hours</li><li>30-day returns, unopened</li></ul>
       {variants}
+      <a class="btn btn-primary btn-block ext" data-product="{slug}"{dv} href="{url}" target="_blank" rel="noopener">{p.get('buy_label', 'Buy now')}{sel}</a>
+      {trial}
+      <ul class="micro"><li>Secure checkout at the official store</li><li>{p.get('ship') or FREE_SHIP(slug)}</li><li>Ships within 48 business hours</li><li>30-day returns, unopened</li></ul>
+      {note}
       <ol class="flow"><li><b>{esc(f1[0])}</b>{esc(f1[1])}</li><li><b>Check out</b>Cards · Apple Pay · Google Pay · Shop Pay</li><li><b>Delivered</b>Tracking by email</li></ol>
     </div>
     <p class="desc">{esc(p['long'])}</p>
@@ -961,7 +994,7 @@ def build_products(B):
   <div class="pgrid">{cross}</div>
 </div></section>
 {journey('product', product=slug)}
-<div class="buybar"><div class="wrap"><div class="t"><span class="price">{price_s(p['price'])}</span><span>{esc(p['short'])} · {esc(p['price_note'])}</span></div><a {buy_attrs(slug)}>Buy</a></div></div>
+<div class="buybar"><div class="wrap"><div class="t"><span class="price">{best_price}</span><span class="bb-name">{esc(p['short'])}{(' · ' + esc(best_label)) if picker else (' · ' + esc(p['price_note']))}</span></div><a class="btn btn-primary ext" data-product="{slug}"{dv} href="{url}" target="_blank" rel="noopener">Buy</a></div></div>
 <script type="application/ld+json">{faq_ld(p['faq'])}</script>
 <script type="application/ld+json">{ld}</script>
 '''
@@ -1191,7 +1224,7 @@ def build_about(B):
 </div></section>
 <section class="sec bg-green-light"><div class="wrap" style="max-width:860px">
   <div class="sec-head"><span class="eyebrow">About this site</span><h2>A guide to the WiseQuest line</h2></div>
-  <p class="lead" style="font-size:17px">us.uhealthfit.com explains the WiseQuest line — product details, ingredient explainers and buying guides. When you're ready to buy, every button opens the matching product page in the official UHealthFit store for secure checkout. Questions about an order, shipping or returns: <a href="mailto:service@uhealthfit.com" style="color:var(--green);font-weight:700">service@uhealthfit.com</a>, or see the <a href="{L('en/faq.html')}" style="color:var(--green);font-weight:700">FAQ</a>.</p>
+  <p class="lead" style="font-size:17px">us.uhealthfit.com explains the WiseQuest line — product details, ingredient explainers and buying guides. When you're ready to buy, our Buy buttons take you to the official UHealthFit store for secure checkout. Questions about an order, shipping or returns: <a href="mailto:service@uhealthfit.com" style="color:var(--green);font-weight:700">service@uhealthfit.com</a>, or see the <a href="{L('en/faq.html')}" style="color:var(--green);font-weight:700">FAQ</a>.</p>
 </div></section>
 {journey('about')}
 {sticky()}
@@ -1212,7 +1245,7 @@ FAQS = {
   ("What about contaminants in Chinese herbs?", "It's a fair question for any imported botanical. Our finished products are third-party tested for purity. For product-specific questions, email service@uhealthfit.com."),
   ("Could these interact with my medication?", "Possibly. Several botanicals, including salvia, dong quai and schisandra, can interact with blood thinners such as warfarin, and Calmoon shouldn't be combined with sedatives without medical advice. Bring the label to your doctor or pharmacist.")],
  'Buying, shipping & returns': [
-  ("Can I check out on this site?", "No. This site helps you choose; every Buy button opens the matching product page in our official store at uhealthfit.com — WiseQuest's own store — for secure checkout with major cards, Apple Pay, Google Pay or Shop Pay."),
+  ("Can I check out on this site?", "No. This site helps you choose; on our product pages, Buy takes you straight to checkout in our official store at uhealthfit.com — WiseQuest's own store — with the size you picked, for secure checkout with major cards, Apple Pay, Google Pay or Shop Pay."),
   ("How much is shipping, and how fast is it?", "Orders are handled within 48 business hours. US shipping is free on eye patches over $79 and on everything else over $200; otherwise the cost is shown at checkout. Eye patches ship from a warehouse near you; capsules and skincare ship by USPS from the US warehouse, so a mixed order can arrive in separate parcels."),
   ("Can I return something?", "Unopened items can be returned within 30 days. Email service@uhealthfit.com to start a return, and see the refund policy in the official store for details."),
   ("What does the $6 trial include?", "Two nights of WiseQuest Eye Patches, shipping included.")],

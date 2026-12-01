@@ -1,6 +1,6 @@
 # UHealthFit × WiseQuest — English pages: copy brief (for writers and writing agents)
 
-The English pages live under `/en/` on us.uhealthfit.com. They are **not translations** of the Chinese pages. They are written for mainstream, English-speaking American adults (roughly 30–60) who meet Chinese herbal products with a mix of curiosity and skepticism. Every "Buy" button sends them to the matching English product page on **uhealthfit.com**, so every fact we state must match that page (facts table below).
+The English pages live under `/en/` on us.uhealthfit.com. They are **not translations** of the Chinese pages. They are written for mainstream, English-speaking American adults (roughly 30–60) who meet Chinese herbal products with a mix of curiosity and skepticism. On our product pages, "Buy" goes straight to Shopify checkout (shop.uhealthfit.com) with the chosen size; product cards elsewhere open the matching English product page on **uhealthfit.com**. Either way, every fact we state must match the store (facts table below).
 
 ## 1. Who is reading, and what they already believe
 

@@ -61,10 +61,10 @@
     }
     return u.toString();
   }
-  // 英文頁（/en/）：購買按鈕連到 uhealthfit.com 英文商品頁；事件經 uhealthfit.com 的 GTM 送到它的 GA4。
+  // 英文頁（/en/）：產品頁購買按鈕直接進 Shopify 結帳（shop.uhealthfit.com/cart/…），其他地方連 uhealthfit.com 英文商品頁；事件經 uhealthfit.com 的 GTM 送到它的 GA4。
   // 英文頁不從頁面直接送 Meta 自訂事件（Pixel 由 uhealthfit.com 的 GTM 容器管理，且需行銷同意）
   var EN=document.documentElement.lang==='en';
-  document.querySelectorAll(EN?'a[href^="https://uhealthfit.com/products/"]':'a[href^="https://zh.uhealthfit.com"]').forEach(function(a){
+  document.querySelectorAll(EN?'a[href^="https://uhealthfit.com/products/"], a[href^="https://shop.uhealthfit.com/cart/"]':'a[href^="https://zh.uhealthfit.com"]').forEach(function(a){
     try{
       a.href=shopHref(a.href);
       a.setAttribute('rel','noopener'); a.setAttribute('target','_blank'); // 另開新分頁，保留本站
@@ -114,7 +114,7 @@
       if(bigPrice){ if(pr===bigBase){bigPrice.innerHTML=bigOrig;} else {bigPrice.textContent=pr; var sm=document.createElement('small'); sm.textContent=inp.value+' · USD'; bigPrice.appendChild(sm);} }
       var bn=document.querySelector('.buybar .bb-name'); if(bn){bn.textContent=bn.textContent.replace(/ · .*$/,'')+' · '+inp.value;}
     };
-    pick.addEventListener('change',function(e){if(e.target&&e.target.name){setVar(e.target);track('select_variant',{product:page.replace(/^product-/,''),variant:e.target.value});}});
+    pick.addEventListener('change',function(e){if(e.target&&e.target.name){setVar(e.target);track('select_variant',{product:page.replace(/^(en-)?product-/,''),variant:e.target.value});}});
     var cur=pick.querySelector('input:checked'); if(cur){setVar(cur);}
   }
   // 手機版頁首優惠列：點了捲到購買框，並選好活動規格（例如眼貼 3 盒組）
