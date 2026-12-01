@@ -144,132 +144,148 @@
   "date": "2026-12-01"
  },
  "en/about.html": {
-  "hash": "972ba47a8f1eeee3d44c28dc429c4e49",
-  "date": "2026-11-04"
+  "hash": "d615c74a103f08915b3c32741bec78a3",
+  "date": "2026-12-01"
  },
  "en/approach.html": {
-  "hash": "7a6baadfa220d78d6053dcd7e9c98733",
-  "date": "2026-11-04"
+  "hash": "e4660b393312381252eb7c2fe6706e51",
+  "date": "2026-12-01"
  },
  "en/collections/dental-health.html": {
-  "hash": "2d2b31a329fb870c40c79616687d628d",
-  "date": "2026-11-04"
+  "hash": "3355d9f92aae2c1b4e070caff8fad8e4",
+  "date": "2026-12-01"
  },
  "en/collections/digestive-health.html": {
-  "hash": "5fd56b80082fd684f53c9c31032c1689",
-  "date": "2026-11-04"
+  "hash": "5119405f73ff007530e568f8a4204b4a",
+  "date": "2026-12-01"
  },
  "en/collections/energy-vitality.html": {
-  "hash": "9915050d00275bcff65362ec8911ba9c",
-  "date": "2026-11-04"
+  "hash": "d0e194103d7289caa6a8634325771c35",
+  "date": "2026-12-01"
  },
  "en/collections/eye-health.html": {
-  "hash": "c0295f8855ca416a5995109eece00589",
-  "date": "2026-11-04"
+  "hash": "0e81583c81bb798426ddbd45034baa8c",
+  "date": "2026-12-01"
  },
  "en/collections/index.html": {
-  "hash": "9456d40bd9e3e41e1336056fc4d2a696",
-  "date": "2026-11-04"
+  "hash": "7c086a71b008e39d17c456caa8c64b18",
+  "date": "2026-12-01"
  },
  "en/collections/skin-health.html": {
-  "hash": "843b8bb0e0e35a22b7cedd0c74afe3f7",
-  "date": "2026-11-04"
+  "hash": "0e1f689bb5a22c6a42c8312e238a52a4",
+  "date": "2026-12-01"
  },
  "en/collections/sleep-health.html": {
-  "hash": "e632b8ff547240b4f3539bf923679555",
-  "date": "2026-11-04"
+  "hash": "310ddfad44751fa025957c8d09368e22",
+  "date": "2026-12-01"
  },
  "en/faq.html": {
-  "hash": "22f8ae12e2a33102b54fbabdaeeb79ce",
-  "date": "2026-11-04"
+  "hash": "65722d188fec339663e7049cc94cda0a",
+  "date": "2026-12-01"
  },
  "en/guides/caffeine-free-energy-american-ginseng.html": {
-  "hash": "681fcdcf47bcf473cb22cf1d0f79f4b4",
-  "date": "2026-11-04"
+  "hash": "ee3acd9a81c9204e3426fc3552ea1164",
+  "date": "2026-12-01"
  },
  "en/guides/cica-oatmeal-reactive-skin-routine.html": {
-  "hash": "87533548a2453ed5120d975f1da7f9b7",
-  "date": "2026-11-04"
+  "hash": "bb1174408adec5b325839e772bda4a04",
+  "date": "2026-12-01"
  },
  "en/guides/goji-chrysanthemum-eye-nutrition.html": {
-  "hash": "11426f97c08b34ce77cb2db73e02c0ee",
-  "date": "2026-11-04"
+  "hash": "429ca1d518334acac663f261eac0a717",
+  "date": "2026-12-01"
  },
  "en/guides/gum-care-after-40.html": {
-  "hash": "3a386195a113e675e92d7211a1088131",
-  "date": "2026-11-04"
+  "hash": "d9e99500465a759c3e52f04bdf5d654a",
+  "date": "2026-12-01"
  },
  "en/guides/herbal-supplement-safety-checklist.html": {
-  "hash": "6409da2afb7da6f2dee2d198229c2ffa",
-  "date": "2026-11-04"
+  "hash": "0bb935134436ad460db53ea99bffe5de",
+  "date": "2026-12-01"
+ },
+ "en/guides/holiday-feast-heavy-feeling.html": {
+  "hash": "c735156e001d904f563f567184330511",
+  "date": "2026-12-01"
+ },
+ "en/guides/holiday-parents-supplement-checklist.html": {
+  "hash": "aecfc94f31b7e504676704f355745ebd",
+  "date": "2026-12-01"
+ },
+ "en/guides/holiday-wellness-gifts-for-parents.html": {
+  "hash": "30870a6739864ca628adbf0548711a71",
+  "date": "2026-12-01"
  },
  "en/guides/index.html": {
-  "hash": "3408dc55b3d496aaf3266ad567096bbe",
-  "date": "2026-11-04"
+  "hash": "cddd1f3302d50bb890643bcc2917bb99",
+  "date": "2026-12-01"
  },
  "en/guides/melatonin-free-sleep-support.html": {
-  "hash": "b89d15309ed2074938dfdf89108ec77b",
-  "date": "2026-11-04"
+  "hash": "4140c2bd661ac207e37f8df11b206b4a",
+  "date": "2026-12-01"
  },
  "en/guides/screen-tired-eyes-evening-routine.html": {
-  "hash": "e861e489ddc9635aa4b712d35fd95ad3",
-  "date": "2026-11-04"
+  "hash": "e502445d5ad1c84eb87816d96313c1ac",
+  "date": "2026-12-01"
  },
  "en/guides/senna-free-digestive-support.html": {
-  "hash": "149cbd53e68823b638b8b100da1f15bf",
-  "date": "2026-11-04"
+  "hash": "47c6c17d8b4c61a660793e4ef8caa9cc",
+  "date": "2026-12-01"
  },
  "en/index.html": {
-  "hash": "60678df7569af0995fa5a8ca534f7007",
-  "date": "2026-11-04"
+  "hash": "e3897643eeb10134bf4f490fa8c465ce",
+  "date": "2026-12-01"
  },
  "en/products/calmoon.html": {
-  "hash": "1fbbfcb962e134fe0a978785bf85bda5",
-  "date": "2026-11-04"
+  "hash": "49fc994b00d24e5428cb8335cb729af9",
+  "date": "2026-12-01"
  },
  "en/products/clarifying-cream.html": {
-  "hash": "79ef4e05cdbfda25b88e72c9d03e1f88",
-  "date": "2026-11-04"
+  "hash": "b354bff65fafaff434dfc5a07460094d",
+  "date": "2026-12-01"
  },
  "en/products/dentaforte.html": {
-  "hash": "b8a1bd55ab7f6fd80aae6ebb518990c0",
-  "date": "2026-11-04"
+  "hash": "420b13590c0587cbdc9364a67c1dbd0c",
+  "date": "2026-12-01"
  },
  "en/products/enerbalance.html": {
-  "hash": "1bc7470c91dd701b1f709d7a24dc8896",
-  "date": "2026-11-04"
+  "hash": "c7a62726dc8ea8239e71172afb54a062",
+  "date": "2026-12-01"
  },
  "en/products/eye-cream.html": {
-  "hash": "0620d2e596dca7da54be9ad0031b2130",
-  "date": "2026-11-04"
+  "hash": "df440becc4dfd071b06b3304be74233a",
+  "date": "2026-12-01"
+ },
+ "en/products/eye-patches-trial.html": {
+  "hash": "50316f311d00389b196d2f91ae6f7a53",
+  "date": "2026-12-01"
  },
  "en/products/eye-patches.html": {
-  "hash": "25b7828bcb6ace15efe1f8337c212744",
-  "date": "2026-11-04"
+  "hash": "e0f2b278223fb44ce3f979d4e0f02e50",
+  "date": "2026-12-01"
  },
  "en/products/herbalflow.html": {
-  "hash": "e6f0f6545e95e783abd69734e8d61377",
-  "date": "2026-11-04"
+  "hash": "094e653d93567ab5037d7df4ed53da9b",
+  "date": "2026-12-01"
  },
  "en/products/index.html": {
-  "hash": "0fa405a88385d031680f69edb8e77ab5",
-  "date": "2026-11-04"
+  "hash": "7a4d9c9809a99f6b8792bcb252c75f54",
+  "date": "2026-12-01"
  },
  "en/products/lifting-serum.html": {
-  "hash": "1d7ab31b2e6a392006a6928e0c7541b1",
-  "date": "2026-11-04"
+  "hash": "921acfae05dc439b56582f3f7a5f5953",
+  "date": "2026-12-01"
  },
  "en/products/lumiview.html": {
-  "hash": "d447a7f97920a1dfc1e465e63baaa8fa",
-  "date": "2026-11-04"
+  "hash": "59ec40a83cbd4d10457f4be4ea077b98",
+  "date": "2026-12-01"
  },
  "en/products/soothing-cream.html": {
-  "hash": "26de7eec73c3f8a4512e4f467eb98916",
-  "date": "2026-11-04"
+  "hash": "71e52146c2c0a141d49f73b0752b514c",
+  "date": "2026-12-01"
  },
  "en/quiz.html": {
-  "hash": "ff207e0e4dca2e170bd329e6dec75243",
-  "date": "2026-11-04"
+  "hash": "581bab2dc3c49b696fdb8375faeee800",
+  "date": "2026-12-01"
  },
  "faq.html": {
   "hash": "47331e1100e2343848ed07ccdb7ba2bf",
@@ -304,7 +320,7 @@
   "date": "2026-12-01"
  },
  "products/eye-patches-trial.html": {
-  "hash": "9e436dc4b9789cb11c16b883533474a4",
+  "hash": "a12a75d919ca4395d9e21704beaf5143",
   "date": "2026-12-01"
  },
  "products/eye-patches.html": {

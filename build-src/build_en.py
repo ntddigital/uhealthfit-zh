@@ -19,8 +19,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 SHOP = 'https://uhealthfit.com'                     # English store: every Buy button goes to /products/<handle>
 U = 'https://uhealthfit.com'                        # image host
 LOGO_EN = f'{U}/uhealthfit/uhealthfit_logo.svg'
-GTM_EN = 'GTM-KR36VL29'
-GA4_EN = 'G-BM2J1L0NM9'                           # inside GTM_EN; page events need send_to this ID (see main.js track())                             # uhealthfit.com container (GA4 G-BM2J1L0NM9 + Meta Pixel 1617768182710522 inside)
+GTM_EN = 'GTM-KR36VL29'                            # uhealthfit.com container (GA4 G-BM2J1L0NM9 + Meta Pixel 1617768182710522 inside)
+GA4_EN = 'G-BM2J1L0NM9'                            # inside GTM_EN; page events need send_to this ID (see main.js track())
 CONSENT_SCOPE = ["AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IE","IT","LV","LT","LU","MT","NL","PL","PT","RO","SK","SI","ES","SE","AX","GF","GP","MQ","RE","YT","MF","IS","LI","NO","GB","GG","JE","IM","GI","CH","US-WA","US-NV","US-CT"]  # same list as uhealthfit.com
 
 def esc(s): return H.escape(s, quote=True)
@@ -375,7 +375,7 @@ P = {
         ("How long does a bottle last?", "About 60 days, morning and night."),
         ("Can I use it while pregnant or nursing?", "Please check with your physician first.")],
    image=opt('products/herbal-lifting-revitalizing-serum/lifting-serum-product-shot-wide'), og=f'{U}/og/lifting-serum.png', cross=['eye-cream', 'soothing-cream', 'enerbalance']),
- 'enerbalance': dict(coll='vitality', kind='supplement', name='WiseQuest EnerBalance', short='EnerBalance', line='Energy & vitality capsules · caffeine-free', badge=('badge-sale', 'Sale'), compare=299,
+ 'enerbalance': dict(coll='vitality', kind='supplement', name='WiseQuest EnerBalance', short='EnerBalance', line='Energy & vitality capsules · caffeine-free', badge=('badge-sale', 'Sale'), compare=198,  # uhealthfit.com strikethrough price, 2026-12-01 (was $299)
    hook='Steady everyday energy — no caffeine, no stimulants†',
    desc='American ginseng, astragalus and five more botanicals from a traditional herbal paste, in capsules. Gluten-free and sugar-free.†',
    long="Caffeine borrows alertness for a few hours. EnerBalance starts further back, with the thinking behind a traditional Chinese herbal paste (gao): botanicals simmered together, strained and reduced to a concentrate. We keep that co-simmered concentrate — American ginseng, astragalus, Chinese yam, angelica, citrus peel, chrysanthemum and corn silk — and seal it into capsules at a stated 5:1 extract ratio. A measured serving, no added sugar, nothing to spoon from a jar. Nourishing, not borrowing.†",
@@ -414,6 +414,30 @@ P = {
    image=opt('products/enerbalance/enerbalance-product-shot-wide'), og=f'{U}/og/enerbalance.png', cross=['calmoon', 'herbalflow', 'lifting-serum']),
 }
 
+# $6 two-night trial: its own page (like the Chinese products/eye-patches-trial), not counted in "N products".
+# uhealthfit.com has no separate trial product — "2-Day Trial" is the first option on the eye patch page, and the
+# store can't preselect it from a link, so the page tells shoppers which option to pick.
+TRIAL_NOTE = 'On the store page, choose “2-Day Trial” — it\'s the first option.'
+P['eye-patches-trial'] = dict(P['eye-patches'], name='WiseQuest Eye Patches · 2-Night Trial', short='Eye Patches 2-Night Trial', line='Cooling hydrogel eye patches · trial size',
+   badge=('badge-star', '$6 trial'), hook='Try two nights before you decide',
+   desc='The same Japanese cooling eye patches, in a two-night trial size. $6, shipping included.',
+   long="Not sure whether a cooling eye ritual is for you? That's what the trial is for. It's the same preservative-free hydrogel patch, made in Japan — borneol and peppermint bring the cooling feel, while licorice root, chrysanthemum and poria extracts condition the skin — in a size made for two nights of the full six-patch routine. Try it at bedtime, see how it fits your evenings, then decide.",
+   spec='Enough for 2 nights at 6 patches a night', price=6, price_note='2 nights · shipping included', variants=None, trial=False,
+   ship='Shipping included', buy_label='Choose the $6 trial', store_note=TRIAL_NOTE, flow1=('Pick “2-Day Trial”', 'the first option on the store page'),
+   yes=["Trying cooling herbal eye patches for the first time", "Screen-heavy days and a wind-down ritual that isn't another screen", "Wanting to feel the cooling sensation before buying a full box"],
+   faq=[("How is the trial different from a full box?", "It's the same patch and the same formula, made in Japan. The trial covers two nights of the full six-patch routine; a box of 60 patches covers about 10 nights."),
+        ("What does it cost?", "$6, shipping included."),
+        ("How do I order it?", "The button takes you to the eye patch page in the official store. Choose “2-Day Trial” — it's the first option — then check out."),
+        ("How many patches do I use a night?", "Six before bed: at the inner corner, outer corner and below each eye — on the skin, never on the eye. Patch test on the inner forearm for 24 hours before first use."),
+        ("Is it normal for my eyes to water a little?", "The cooling ingredients can make some people's eyes water a little. If you feel stinging or irritation, remove the patches and rinse with water."),
+        ("What if I like them?", "A box of 60 patches is $29.90, and a month of nightly use (3 boxes) is $84. If the ritual isn't for you, you've spent $6.")],
+   image=f'{U}/products/eye-patches/2-day-trial.png', og=f'{U}/products/eye-patches/2-day-trial.png', cross=['eye-patches', 'eye-cream', 'lumiview'])
+COLL['eye']['trial'] = 'eye-patches-trial'
+PRODUCT_PAGES = PRODUCT_ORDER + ['eye-patches-trial']
+def coll_items(k):
+    """Products listed under a collection in the nav and on the all-products page (incl. the trial page)."""
+    c = COLL[k]; return c['products'] + ([c['trial']] if c.get('trial') else [])
+
 def price_s(v):
     return f'${v:,.2f}'
 def price_html(p, compare=True):
@@ -431,11 +455,16 @@ if os.path.isdir(_pdir):
         s = open(os.path.join(_pdir, fn), encoding='utf8').read()
         meta, body = s.split('---END-META---', 1)
         m = json.loads(meta.strip()); m['body'] = body.strip(); POSTS.append(m)
-POST_ORDER = ['screen-tired-eyes-evening-routine', 'melatonin-free-sleep-support', 'caffeine-free-energy-american-ginseng',
+POST_ORDER = ['holiday-wellness-gifts-for-parents', 'holiday-feast-heavy-feeling', 'holiday-parents-supplement-checklist',
+              'screen-tired-eyes-evening-routine', 'melatonin-free-sleep-support', 'caffeine-free-energy-american-ginseng',
               'gum-care-after-40', 'senna-free-digestive-support', 'cica-oatmeal-reactive-skin-routine',
               'goji-chrysanthemum-eye-nutrition', 'herbal-supplement-safety-checklist']
+HOME_GUIDES = ['screen-tired-eyes-evening-routine', 'melatonin-free-sleep-support', 'caffeine-free-energy-american-ginseng']
 POSTS.sort(key=lambda p: POST_ORDER.index(p['slug']) if p['slug'] in POST_ORDER else 99)
 POST_COVERS = {
+ 'holiday-wellness-gifts-for-parents': (f'{U}/_optimized/home/all-products-lineup-1200.avif', f'{U}/home/all-products-lineup.png'),
+ 'holiday-feast-heavy-feeling': (opt('ingredients/citrus-peel'), f'{U}/ingredients/citrus-peel.png'),
+ 'holiday-parents-supplement-checklist': (f'{U}/_optimized/all-products-product-shot-wide-1200.avif', f'{U}/all-products-product-shot-wide.png'),
  'screen-tired-eyes-evening-routine': (opt('concerns/eye-care'), f'{U}/concerns/eye-care.png'),
  'goji-chrysanthemum-eye-nutrition': (opt('ingredients/goji'), f'{U}/ingredients/goji.png'),
  'melatonin-free-sleep-support': (opt('concerns/sleep-health'), f'{U}/concerns/sleep-health.png'),
@@ -471,7 +500,9 @@ def register(B):
         B.ALT[zh] = en; B.ALT[en] = zh
     B.ALT_SWITCH.update({'about.html': 'en/about.html', 'products/eye-care-trio.html': 'en/collections/eye-health.html',
                          'en/approach.html': 'about.html', 'en/404.html': 'index.html'})
-    for p in POSTS: B.ALT_SWITCH[gpath(p['slug'])] = 'blog/index.html'
+    zh_twin = {'holiday-wellness-gifts-for-parents': 'blog/holiday-gift-for-parents-herbal.html', 'holiday-feast-heavy-feeling': 'blog/holiday-feast-bloating-care.html',
+               'holiday-parents-supplement-checklist': 'blog/holiday-parents-supplement-schedule.html'}  # same topic, written separately: switch target only, no hreflang
+    for p in POSTS: B.ALT_SWITCH[gpath(p['slug'])] = zh_twin.get(p['slug'], 'blog/index.html')
 
 # ───────────────────────────── Shared fragments ─────────────────────────────
 def head(B, title, desc, path, page_id, og_image=None, noindex=False, extra=''):
@@ -526,14 +557,14 @@ def nav(active=''):
     dd = ''.join(f'<a class="s-{k}" href="{L(cpath(k))}"><span class="dot"></span><span>{COLL[k]["name"]}<small>{esc(COLL[k]["h1"])}</small></span></a>' for k in COLL_ORDER)
     dd += f'<a class="dd-all" href="{L("en/collections/index.html")}">All six collections →</a>'
     dd_prod = ''.join(f'<div class="dd-col s-{k}"><a class="dd-h" href="{L(cpath(k))}"><span class="dot"></span>{COLL[k]["name"]}</a>'
-                      + ''.join(f'<a href="{L(ppath(s))}">{esc(P[s]["short"])}</a>' for s in COLL[k]['products']) + '</div>' for k in COLL_ORDER)
-    dd_prod += f'<a class="dd-all" href="{L("en/products/index.html")}">Browse all {len(P)} products →</a>'
+                      + ''.join(f'<a href="{L(ppath(s))}">{esc(P[s]["short"])}</a>' for s in coll_items(k)) + '</div>' for k in COLL_ORDER)
+    dd_prod += f'<a class="dd-all" href="{L("en/products/index.html")}">Browse all {len(PRODUCT_ORDER)} products →</a>'
     mob_sub = ''.join(f'<a href="{L(cpath(k))}">{COLL[k]["name"]}</a>' for k in COLL_ORDER)
-    mob_prod = ''.join(f'<span class="sub-h">{COLL[k]["name"]}</span>' + ''.join(f'<a href="{L(ppath(s))}">{esc(P[s]["short"])}</a>' for s in COLL[k]['products']) for k in COLL_ORDER)
+    mob_prod = ''.join(f'<span class="sub-h">{COLL[k]["name"]}</span>' + ''.join(f'<a href="{L(ppath(s))}">{esc(P[s]["short"])}</a>' for s in coll_items(k)) for k in COLL_ORDER)
     def a(href, label, key):
         cls = ' class="active"' if active == key else ''
         return f'<a href="{href}"{cls}>{label}</a>'
-    return f'''<div class="topbar"><span class="tb-l">Free US shipping on eye patches over <b>$79</b> and everything else over <b>$200</b> · 30-day returns on unopened items · Secure checkout at uhealthfit.com</span><span class="tb-s">Free US shipping: patches over <b>$79</b>, all else over <b>$200</b></span></div>
+    return f'''<div class="topbar"><span class="tb-l">Free US shipping on eye patches over <b>$79</b> and everything else over <b>$200</b> · 30-day returns on unopened items · Secure checkout at our official store</span><span class="tb-s">Free US shipping: patches over <b>$79</b>, all else over <b>$200</b></span></div>
 <header class="nav">
   <div class="wrap">
     <a class="brand" href="{L('en/index.html')}" aria-label="UHealthFit home"><img src="{LOGO_EN}" alt="UHealthFit" width="139" height="26" style="height:26px"></a>
@@ -562,7 +593,7 @@ def nav(active=''):
 def disclaimer():
     return '''<section class="disclaimer" aria-label="Disclaimer"><div class="wrap">
 <p><b>†These statements have not been evaluated by the Food and Drug Administration. These products are not intended to diagnose, treat, cure, or prevent any disease.</b></p>
-<p>The capsules on this site are dietary supplements; the eye patches, creams and serum are cosmetics. None of them is a medicine. Information here is for general education and is not a substitute for advice from your physician, dentist, eye doctor or other healthcare professional; don't use it to diagnose or treat a health problem. If you are pregnant or nursing, under 18, take prescription medication (especially blood thinners) or have a medical condition, talk to your doctor before use. Descriptions of traditional Chinese medicine explain traditional use; they are not medical claims. “FDA-registered facility” refers to facility registration and does not mean FDA approval. Individual experiences vary. Some images are illustrative and actual packaging may vary. All purchases are completed at uhealthfit.com, and prices shown at checkout apply.</p>
+<p>The capsules on this site are dietary supplements; the eye patches, creams and serum are cosmetics. None of them is a medicine. Information here is for general education and is not a substitute for advice from your physician, dentist, eye doctor or other healthcare professional; don't use it to diagnose or treat a health problem. If you are pregnant or nursing, under 18, take prescription medication (especially blood thinners) or have a medical condition, talk to your doctor before use. Descriptions of traditional Chinese medicine explain traditional use; they are not medical claims. “FDA-registered facility” refers to facility registration and does not mean FDA approval. Individual experiences vary. Some images are illustrative and actual packaging may vary. All purchases are completed at the official UHealthFit store, and prices shown at checkout apply.</p>
 </div></section>
 '''
 
@@ -574,9 +605,9 @@ def footer(B):
 <footer class="site"><div class="wrap">
   <div><img class="logo" src="/{B.LOGO_WHITE}" alt="UHealthFit" width="146" height="26"><p>A tradition-meets-science wellness platform, and the online home of WiseQuest.</p><p style="margin-top:10px">Uhealth Trading Inc.<br>90 North St, Suite D, Middletown, NY 10940, USA<br><a href="mailto:service@uhealthfit.com">service@uhealthfit.com</a></p><div class="pay">{pays}</div></div>
   <div><h4>Shop by concern</h4><ul>{colls}</ul></div>
-  <div><h4>Learn</h4><ul><li><a href="{L('en/guides/index.html')}">Guides</a></li><li><a href="{L('en/quiz.html')}">30-second quiz</a></li><li><a href="{L('en/approach.html')}">Our approach to herbs</a></li><li><a href="{L('en/about.html')}">About UHealthFit</a></li><li><a href="{L('en/faq.html')}">FAQ</a></li><li><a href="__ALT__" hreflang="zh-Hant" lang="zh-Hant">中文網站</a></li></ul></div>
-  <div><h4>Shopping &amp; help</h4><ul><li><a class="ext" href="{SHOP}/collections">Shop at uhealthfit.com</a></li><li><a class="ext" href="{SHOP}/policies/shipping-policy">Shipping</a></li><li><a class="ext" href="{SHOP}/policies/refund-policy">Returns</a></li><li><a class="ext" href="{SHOP}/policies/privacy-policy">Privacy</a></li><li><a class="ext" href="{SHOP}/policies/consumer-health-data">Consumer health data</a></li><li><a class="ext" href="{SHOP}/privacy-choices">Privacy choices</a></li><li><a class="ext" href="{SHOP}/policies/terms-of-service">Terms</a></li><li><button type="button" class="cc-open">Cookie settings</button></li></ul></div>
-  <div class="copy">© 2026 Uhealth Trading Inc. All rights reserved. This site introduces the WiseQuest line; purchases are completed at uhealthfit.com.</div>
+  <div><h4>Learn</h4><ul><li><a href="{L('en/guides/index.html')}">Guides</a></li><li><a href="{L('en/approach.html')}">Our approach to herbs</a></li><li><a href="{L('en/about.html')}#dr-huang">Meet Dr. Huang</a></li><li><a href="{L(ppath('eye-patches-trial'))}">Try eye patches: 2 nights for $6</a></li><li><a href="__ALT__" hreflang="zh-Hant" lang="zh-Hant">中文網站</a></li></ul></div>
+  <div><h4>Shopping &amp; help</h4><ul><li><a class="ext" href="{SHOP}/collections">Official UHealthFit store</a></li><li><a class="ext" href="{SHOP}/policies/shipping-policy">Shipping</a></li><li><a class="ext" href="{SHOP}/policies/refund-policy">Returns</a></li><li><a class="ext" href="{SHOP}/policies/privacy-policy">Privacy</a></li><li><a class="ext" href="{SHOP}/policies/consumer-health-data">Consumer health data</a></li><li><a class="ext" href="{SHOP}/privacy-choices">Privacy choices</a></li><li><a class="ext" href="{SHOP}/policies/terms-of-service">Terms</a></li><li><button type="button" class="cc-open">Cookie settings</button></li></ul></div>
+  <div class="copy">© 2026 Uhealth Trading Inc. All rights reserved. This site introduces the WiseQuest line; purchases are completed at the official UHealthFit store.</div>
 </div></footer>
 <div class="cc" id="uh-consent" role="dialog" aria-live="polite" aria-label="Cookie choices" hidden><div class="cc-in">
   <p><b>Your privacy choices.</b> We'd like to use cookies and similar tools for analytics and marketing (Google Analytics, Google Ads, Meta). Some places, including Washington, Nevada and Connecticut, treat browsing data on wellness sites as consumer health data, so we ask first. <a class="ext" href="{SHOP}/policies/consumer-health-data" target="_blank" rel="noopener">Consumer health data</a> · <a class="ext" href="{SHOP}/policies/privacy-policy" target="_blank" rel="noopener">Privacy policy</a></p>
@@ -625,7 +656,9 @@ def faq_block(items):
 def faq_ld(items):
     return json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}, ensure_ascii=False)
 
-def posts_for(k): return [p for p in POSTS if p.get('collection') == k]
+def posts_for(k):
+    # evergreen guides first: "read first" slots (collection pages, quiz results, product pages) shouldn't land on a seasonal holiday-* guide
+    return sorted([p for p in POSTS if p.get('collection') == k], key=lambda p: p['slug'].startswith('holiday-'))
 
 def journey(stage, coll=None, post=None, product=None):
     cards = []
@@ -714,7 +747,7 @@ def build_home(B):
     path = 'en/index.html'
     colls = ''.join(coll_card(k) for k in COLL_ORDER)
     featured = ''.join(product_card(s) for s in ['eye-patches', 'calmoon', 'enerbalance'])
-    guides = ''.join(post_card(p) for p in POSTS[:3])
+    guides = ''.join(post_card(p) for p in POSTS if p['slug'] in HOME_GUIDES)  # fixed evergreen picks, like the Chinese homepage
     herbs = [("Goji berry", 'goji', "A tonic staple of Chinese kitchens — and one of the richest food sources of zeaxanthin, the eye nutrient you may know from eye vitamins.", 'lumiview', 'Dentaforte too'),
              ("Chrysanthemum", 'chrysanthemum', "The flower in the pale-gold tea served across Asia, brewed for centuries for tired eyes and “internal heat”.", 'lumiview', ''),
              ("American ginseng", 'panax-ginseng', "Native to the forests of North America and exported to China since the 1700s, where it's valued as the gentler, “cooler” ginseng.", 'enerbalance', ''),
@@ -737,7 +770,7 @@ def build_home(B):
 </ul></div></section>
 
 <section class="sec"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">Shop by concern · {len(P)} products</span><h2>Start with the one thing you care about most</h2><p class="lead">Each collection works on its own, and they pair well. Every page explains how to choose, how to use it, and who should skip it.</p></div>
+  <div class="sec-head"><span class="eyebrow">Shop by concern · {len(PRODUCT_ORDER)} products</span><h2>Start with the one thing you care about most</h2><p class="lead">Each collection works on its own, and they pair well. Every page explains how to choose, how to use it, and who should skip it.</p></div>
   <div class="grid-3">{colls}</div>
 </div></section>
 
@@ -776,10 +809,10 @@ def build_home(B):
 </div></section>
 
 <section class="sec"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">How buying works</span><h2>Learn here, check out at uhealthfit.com</h2><p class="lead">This site helps you choose. When you're ready, the Buy button opens the matching product page on uhealthfit.com — WiseQuest's own store — for secure checkout.</p></div>
+  <div class="sec-head"><span class="eyebrow">How buying works</span><h2>Learn here, check out at the official store</h2><p class="lead">This site helps you choose. When you're ready, the Buy button opens the matching product page in the official UHealthFit store — WiseQuest's own store — for secure checkout.</p></div>
   <div class="steps">
     <div class="step"><div class="k">1</div><h3>Choose here</h3><p>Read the collection and product pages, or a buying guide, to find the right starting point and quantity.</p><div class="why">Not sure? Take the 30-second quiz.</div></div>
-    <div class="step"><div class="k">2</div><h3>Check out at uhealthfit.com</h3><p>Buy opens the product page on uhealthfit.com. Pay with major cards, Apple Pay, Google Pay or Shop Pay.</p><div class="why">Free US shipping: patches over $79, everything else over $200.</div></div>
+    <div class="step"><div class="k">2</div><h3>Check out at the official store</h3><p>Buy opens the product page in the official store. Pay with major cards, Apple Pay, Google Pay or Shop Pay.</p><div class="why">Free US shipping: patches over $79, everything else over $200.</div></div>
     <div class="step"><div class="k">3</div><h3>Shipped within 48 hours</h3><p>Orders are handled within 48 business hours, with tracking by email. Unopened items can be returned within 30 days.</p><div class="why">Questions? service@uhealthfit.com</div></div>
   </div>
 </div></section>
@@ -788,7 +821,8 @@ def build_home(B):
   <div class="l"><span class="eyebrow">The easiest way to start</span><h2>Try two nights for $6</h2><p>A two-night trial of our Japanese cooling eye patches — enough to see whether the ritual fits your evenings. Shipping is included.</p>
     <div class="big">$6<small> / 2-night trial</small></div>
     <ul><li>Made in Japan · preservative-free · worn on the skin, never on the eye</li><li>Like them? 1 box $29.90 · 3-box month pack $84</li><li>30-day returns on unopened items</li></ul>
-    <a {buy_attrs('eye-patches').replace('btn btn-primary', 'btn btn-accent').replace('data-product="eye-patches"', 'data-product="eye-patches-trial"')}>Try two nights for $6</a></div>
+    <a {buy_attrs('eye-patches').replace('btn btn-primary', 'btn btn-accent').replace('data-product="eye-patches"', 'data-product="eye-patches-trial"')}>Try two nights for $6</a>
+    <p style="margin-top:12px;font-size:14px;color:rgba(255,255,255,.85)">{esc(TRIAL_NOTE)} <a href="{L(ppath('eye-patches-trial'))}" style="color:#fff;font-weight:700;text-decoration:underline">How the trial works →</a></p></div>
   <div class="r"><img src="{U}/products/eye-patches/2-day-trial.png" alt="WiseQuest Eye Patches two-night trial pack" loading="lazy"></div>
 </div></div></section>
 {journey('home')}
@@ -830,7 +864,7 @@ def build_collections(B):
   <div class="grid-3">{reframe}</div>
 </div></section>
 <section class="sec" id="products"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">{c['name']} · products</span><h2>What to choose, and how to use it</h2><p class="lead">Prices in USD. “Buy” opens the product page on uhealthfit.com for secure checkout; “Details” has the full ingredient list, directions and FAQs.</p></div>
+  <div class="sec-head"><span class="eyebrow">{c['name']} · products</span><h2>What to choose, and how to use it</h2><p class="lead">Prices in USD. “Buy” opens the product page in the official store for secure checkout; “Details” has the full ingredient list, directions and FAQs.</p></div>
   <div class="pgrid{' pgrid-1' if len(c['products']) == 1 else ''}">{cards}</div>
   <div class="pull" style="margin-top:24px">{esc(c['combo'][0])}<small style="font-size:15px;color:var(--ink)">{esc(c['combo'][1])}</small></div>
   <p class="note" style="margin-top:18px;text-align:center">{'Capsules are dietary supplements' + (' and topicals are cosmetics' if not all(P[s]['kind'] == 'supplement' for s in c['products']) else '') if supp else 'These are cosmetics'} — not medicines, and not intended to diagnose, treat, cure or prevent any disease. Individual experiences vary.</p>
@@ -853,7 +887,7 @@ def build_collections_index(B):
     body = f'''
 <section class="hero"><div class="wrap" style="grid-template-columns:1fr"><div>
   <div class="crumbs"><a href="{L('en/index.html')}">Home</a><span>›</span><span>Shop by concern</span></div>
-  <span class="eyebrow">Shop by concern · {len(P)} products</span><h1>Six everyday needs, one approach</h1>
+  <span class="eyebrow">Shop by concern · {len(PRODUCT_ORDER)} products</span><h1>Six everyday needs, one approach</h1>
   <p class="lead" style="max-width:760px">Eye Health, Teeth &amp; Gums, Energy &amp; Vitality, Sleep, Skin Health and Digestive Comfort. Each collection works on its own, and they pair well together. Not sure where to start? Take the 30-second quiz.</p>
   <div class="hero-cta"><a class="btn btn-primary" href="{L('en/quiz.html')}">Find your starting point</a><a class="btn btn-ghost" href="{L('en/products/index.html')}">See all products</a></div>
 </div></div></section>
@@ -864,12 +898,15 @@ def build_collections_index(B):
     B.write(path, head(B, 'Shop by Concern: Eyes, Gums, Energy, Sleep, Skin, Digestion | UHealthFit', 'Six WiseQuest collections — Eye Health, Teeth & Gums, Energy & Vitality, Sleep, Skin Health and Digestive Comfort. Classical herbal formulas, third-party tested.', path, 'en-collections') + nav('collections') + body + footer(B))
 
 def build_products(B):
-    for slug in PRODUCT_ORDER:
+    for slug in PRODUCT_PAGES:
         p = P[slug]; k = p['coll']; c = COLL[k]; path = ppath(slug)
         variants = ''
         if p.get('variants'):
-            variants = '<ul class="variants">' + ''.join(f'<li class="{"best" if best else ""}"><span>{esc(n)}{(" <span class=tag>· " + esc(t) + "</span>") if t else ""}</span><b>{pr}</b></li>' for n, pr, t, best in p['variants']) + '</ul><p class="note">Choose your size on the uhealthfit.com product page; prices at checkout apply.</p>'
-        trial = f'<a class="btn btn-ghost btn-block ext" style="margin-top:8px" data-product="{slug}-trial" href="{shop(p["handle"])}" target="_blank" rel="noopener">Start with the $6 two-night trial</a>' if p.get('trial') else ''
+            variants = '<ul class="variants">' + ''.join(f'<li class="{"best" if best else ""}"><span>{esc(n)}{(" <span class=tag>· " + esc(t) + "</span>") if t else ""}</span><b>{pr}</b></li>' for n, pr, t, best in p['variants']) + '</ul><p class="note">Choose your size on the product page in the official store; prices at checkout apply.</p>'
+        trial = (f'<a class="btn btn-ghost btn-block ext" style="margin-top:8px" data-product="{slug}-trial" href="{shop(p["handle"])}" target="_blank" rel="noopener">Start with the $6 two-night trial</a>'
+                 f'<p class="note" style="margin-top:6px">{esc(TRIAL_NOTE)} <a href="{L(ppath("eye-patches-trial"))}" style="color:var(--green);font-weight:700">About the trial →</a></p>') if p.get('trial') else ''
+        note = f'<p class="note" style="margin-top:8px">{esc(p["store_note"])}</p>' if p.get('store_note') else ''
+        f1 = p.get('flow1', ('Pick a size', "on the official store's product page"))
         cross = ''.join(product_card(x) for x in p['cross'])
         yes = ''.join(f'<li>{esc(x)}</li>' for x in p['yes']); no = ''.join(f'<li>{esc(x)}</li>' for x in p['no'])
         kind_label = 'Dietary supplement' if p['kind'] == 'supplement' else 'Cosmetic'
@@ -885,11 +922,11 @@ def build_products(B):
     <div class="hook">{esc(p['hook'])}</div>
     <div class="buybox">
       <div class="row"><div class="price">{price_html(p)}<small>{esc(p['price_note'])} · USD</small></div>{f'<span class="badge {p["badge"][0]}">{p["badge"][1]}</span>' if p.get('badge') else ''}</div>
-      <a {buy_attrs(slug).replace('class="btn btn-primary', 'class="btn btn-primary btn-block')}>Buy at uhealthfit.com</a>
-      {trial}
-      <ul class="micro"><li>Secure checkout</li><li>{FREE_SHIP(slug)}</li><li>Ships within 48 business hours</li><li>30-day returns, unopened</li></ul>
+      <a {buy_attrs(slug).replace('class="btn btn-primary', 'class="btn btn-primary btn-block')}>{p.get('buy_label', 'Buy now')}</a>
+      {note}{trial}
+      <ul class="micro"><li>Secure checkout at the official store</li><li>{p.get('ship') or FREE_SHIP(slug)}</li><li>Ships within 48 business hours</li><li>30-day returns, unopened</li></ul>
       {variants}
-      <ol class="flow"><li><b>Pick a size</b>on the uhealthfit.com product page</li><li><b>Check out</b>Cards · Apple Pay · Google Pay · Shop Pay</li><li><b>Delivered</b>Tracking by email</li></ol>
+      <ol class="flow"><li><b>{esc(f1[0])}</b>{esc(f1[1])}</li><li><b>Check out</b>Cards · Apple Pay · Google Pay · Shop Pay</li><li><b>Delivered</b>Tracking by email</li></ol>
     </div>
     <p class="desc">{esc(p['long'])}</p>
     <ul class="facts"><li>{esc(p['form'])}</li><li>{esc(p['spec'])}</li><li>Full ingredient list · third-party tested</li><li>30-day returns on unopened items</li></ul>
@@ -931,7 +968,7 @@ def build_products_index(B):
     chips = '<div class="chips">' + ''.join(f'<a class="chip" href="#{COLL[k]["slug"]}">{COLL[k]["name"]}</a>' for k in COLL_ORDER) + '</div>'
     secs = ''
     for i, k in enumerate(COLL_ORDER):
-        c = COLL[k]; ps = c['products']
+        c = COLL[k]; ps = coll_items(k)
         secs += f'''<section class="sec{' bg-cream' if i % 2 else ''}" id="{c['slug']}"><div class="wrap">
   <div class="sec-head"><span class="series-tag s-{k}"><span class="dot"></span>{c['name']} · {esc(c['tag'])}</span><h2>{esc(c['h1'])}</h2><p class="lead">{esc(c['lead'])} <a href="{L(cpath(k))}" style="color:var(--green);font-weight:700;white-space:nowrap">About this collection →</a></p></div>
   <div class="pgrid{' pgrid-1' if len(ps) == 1 else ''}">{''.join(product_card(s, wide=(len(ps) == 1)) for s in ps)}</div>
@@ -940,8 +977,8 @@ def build_products_index(B):
     body = f'''
 <section class="hero"><div class="wrap" style="grid-template-columns:1fr"><div>
   <div class="crumbs"><a href="{L('en/index.html')}">Home</a><span>›</span><span>All products</span></div>
-  <span class="eyebrow">All products · {len(P)}</span><h1>The whole WiseQuest line, on one page</h1>
-  <p class="lead" style="max-width:760px">Grouped by concern. “Details” shows the full ingredient list, directions and FAQs; “Buy” opens the product page on uhealthfit.com for secure checkout. Prices in USD; prices at checkout apply.</p>
+  <span class="eyebrow">All products · {len(PRODUCT_ORDER)}</span><h1>The whole WiseQuest line, on one page</h1>
+  <p class="lead" style="max-width:760px">Grouped by concern. “Details” shows the full ingredient list, directions and FAQs; “Buy” opens the product page in the official store for secure checkout. Prices in USD; prices at checkout apply.</p>
   {chips}
 </div></div></section>
 {secs}
@@ -976,7 +1013,7 @@ def build_guides(B):
         pp = p.get('primary_product')
         if pp in P:
             prod = P[pp]
-            box = f'<div class="pbox"><img src="{prod["image"].replace("-1200.avif", "-800.avif")}" alt="{esc(prod["name"])}" style="object-fit:contain"><b>{esc(prod["short"])}</b><div class="price">{price_html(prod)}</div><p>{esc(prod["hook"])}</p><a class="btn btn-primary btn-sm btn-block" href="{L(ppath(pp))}">See ingredients &amp; details</a><a class="btn btn-ghost btn-sm btn-block ext" style="margin-top:8px" data-product="{pp}" href="{shop(prod["handle"])}" target="_blank" rel="noopener">Buy at uhealthfit.com</a></div>'
+            box = f'<div class="pbox"><img src="{prod["image"].replace("-1200.avif", "-800.avif")}" alt="{esc(prod["name"])}" style="object-fit:contain"><b>{esc(prod["short"])}</b><div class="price">{price_html(prod)}</div><p>{esc(prod["hook"])}</p><a class="btn btn-primary btn-sm btn-block" href="{L(ppath(pp))}">See ingredients &amp; details</a><a class="btn btn-ghost btn-sm btn-block ext" style="margin-top:8px" data-product="{pp}" href="{shop(prod["handle"])}" target="_blank" rel="noopener">Buy now</a></div>'
         else:
             box = f'<div class="pbox"><b>Our approach to herbs</b><p style="margin-top:8px">How we use Chinese herbalism, and where we draw the lines on quality and claims.</p><a class="btn btn-primary btn-sm btn-block" href="{L("en/approach.html")}">Read our approach</a></div>'
         ld = json.dumps({"@context": "https://schema.org", "@type": "Article", "headline": p['title'], "description": p['description'], "image": cover(p, og=True), "datePublished": p.get('date', '2026-11-04'), "inLanguage": "en-US",
@@ -1149,7 +1186,7 @@ def build_about(B):
 </div></section>
 <section class="sec bg-green-light"><div class="wrap" style="max-width:860px">
   <div class="sec-head"><span class="eyebrow">About this site</span><h2>A guide to the WiseQuest line</h2></div>
-  <p class="lead" style="font-size:17px">us.uhealthfit.com explains the WiseQuest line — product details, ingredient explainers and buying guides. When you're ready to buy, every button opens the matching product page on uhealthfit.com for secure checkout. Questions about an order, shipping or returns: <a href="mailto:service@uhealthfit.com" style="color:var(--green);font-weight:700">service@uhealthfit.com</a>, or see the <a href="{L('en/faq.html')}" style="color:var(--green);font-weight:700">FAQ</a>.</p>
+  <p class="lead" style="font-size:17px">us.uhealthfit.com explains the WiseQuest line — product details, ingredient explainers and buying guides. When you're ready to buy, every button opens the matching product page in the official UHealthFit store for secure checkout. Questions about an order, shipping or returns: <a href="mailto:service@uhealthfit.com" style="color:var(--green);font-weight:700">service@uhealthfit.com</a>, or see the <a href="{L('en/faq.html')}" style="color:var(--green);font-weight:700">FAQ</a>.</p>
 </div></section>
 {journey('about')}
 {sticky()}
@@ -1170,9 +1207,9 @@ FAQS = {
   ("What about contaminants in Chinese herbs?", "It's a fair question for any imported botanical. Our finished products are third-party tested for purity. For product-specific questions, email service@uhealthfit.com."),
   ("Could these interact with my medication?", "Possibly. Several botanicals, including salvia, dong quai and schisandra, can interact with blood thinners such as warfarin, and Calmoon shouldn't be combined with sedatives without medical advice. Bring the label to your doctor or pharmacist.")],
  'Buying, shipping & returns': [
-  ("Can I check out on this site?", "No. This site helps you choose; every Buy button opens the matching product page on uhealthfit.com — WiseQuest's own store — for secure checkout with major cards, Apple Pay, Google Pay or Shop Pay."),
+  ("Can I check out on this site?", "No. This site helps you choose; every Buy button opens the matching product page in our official store at uhealthfit.com — WiseQuest's own store — for secure checkout with major cards, Apple Pay, Google Pay or Shop Pay."),
   ("How much is shipping, and how fast is it?", "Orders are handled within 48 business hours. US shipping is free on eye patches over $79 and on everything else over $200; otherwise the cost is shown at checkout. Eye patches ship from a warehouse near you; capsules and skincare ship by USPS from the US warehouse, so a mixed order can arrive in separate parcels."),
-  ("Can I return something?", "Unopened items can be returned within 30 days. Email service@uhealthfit.com to start a return, and see the refund policy on uhealthfit.com for details."),
+  ("Can I return something?", "Unopened items can be returned within 30 days. Email service@uhealthfit.com to start a return, and see the refund policy in the official store for details."),
   ("What does the $6 trial include?", "Two nights of WiseQuest Eye Patches, shipping included.")],
  'About us': [
   ("How are UHealthFit and WiseQuest related?", "UHealthFit is the online home of WiseQuest — the brand's own store, run by Uhealth Trading Inc. in Middletown, New York."),
@@ -1209,5 +1246,5 @@ def build(B):
     """Build every English page. Returns the indexable paths for the sitemap."""
     build_home(B); build_collections(B); build_collections_index(B); build_products(B); build_products_index(B)
     build_guides(B); build_quiz(B); build_approach(B); build_about(B); build_faq(B); build_404(B)
-    return (['en/index.html', 'en/collections/index.html'] + [cpath(k) for k in COLL_ORDER] + ['en/products/index.html'] + [ppath(s) for s in PRODUCT_ORDER]
+    return (['en/index.html', 'en/collections/index.html'] + [cpath(k) for k in COLL_ORDER] + ['en/products/index.html'] + [ppath(s) for s in PRODUCT_PAGES]
             + ['en/guides/index.html'] + [gpath(p['slug']) for p in POSTS] + ['en/quiz.html', 'en/approach.html', 'en/about.html', 'en/faq.html'])
