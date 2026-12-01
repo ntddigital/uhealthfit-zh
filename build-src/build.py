@@ -73,7 +73,7 @@ VARIANT_IDS = {
      '3 盒 · 一個月組':49743208120475,'6 盒 · 兩個月組':49743208153243,'9 盒 · 三個月組':49743208186011,'default':49743208087707},
  '試用裝-2日份-wise-quest-草本冷敷眼貼': {'default':46750933549211},
  'wisquest-草本明目膠囊': {'1 瓶':48229412962459,'2 瓶':48229412995227,'3 瓶':48229413027995},
- 'wisequest-草本舒緩修護眼霜': {'1 瓶':49970490343579,'2 瓶 · 第 2 瓶半價':49970490376347,'default':49970490343579},
+ 'wisequest-草本舒緩修護眼霜': {'1 瓶':49970490343579,'default':49970490343579},
  'wisequest-dentaforte': {'1 瓶':50061209796763,'2 瓶':50061209829531,'3 瓶':50061209862299},
  'wisequest-calmoon': {'default':50061217661083},
  'wisequest-herbalflow': {'1 瓶':50062101872795,'2 瓶':50062101905563,'3 瓶':50062101938331},
@@ -632,7 +632,6 @@ def ing_img(name):
 DETAILS = {
  'enerbalance': dict(
    image='https://cdn.shopify.com/s/files/1/0676/4675/0818/files/c4001f0d-6d94-4413-9958-8a31fc2e4367.jpg?v=1786711467&width=1000',  # zh 黑膏滋介紹頁主圖：瓶身與草本切片
-   promo_image='https://cdn.shopify.com/s/files/1/0706/1287/7467/files/heigaozi-single-thanksgiving-clean-v2.png?v=1791939199&width=1000',  # 商店「感恩回饋 40% OFF $179」特價圖；活動結束請刪除這一行
    stats=[('0%','咖啡因'),('1 瓶 = 3 瓶','膏滋精華'),('7 味','傳統草本')],
    showcase=dict(img='img:enerbalance-intro-1200.jpg', ratio='2000/1659', eyebrow='產品介紹', title='1 瓶膠囊 = 3 瓶膏滋精華',
      text='膏滋，是中醫把草本反覆煎煮、去渣後濃縮成膏的傳統工藝。EnerBalance 保留同樣的合煎精華，草本精粉直接封裝、不經糖水稀釋——1 瓶膠囊，就是 3 瓶膏滋的草本精華。每份劑量固定、獨立取用、常溫保存，出門也方便帶。',
@@ -749,50 +748,7 @@ DETAILS = {
 # ───── 促銷活動 ─────
 # 首頁大橫幅。活動結束：把 PROMO 設成 None，並刪除各產品 DETAILS 裡的 promo_image。
 # 其他產品特價：在該產品 DETAILS 加 promo_image（商店特價圖），再把 slug 加進 items。
-PROMO = dict(eyebrow='感恩節限時活動', title='歲末感恩大回饋',
-             ends='11/30',  # 活動截止日（顯示在橫幅、產品頁優惠說明、文章提示）
-             # 活動結束的時間點：過了這個時間，訪客瀏覽器會自動隱藏活動區塊與標籤（見 PROMO_GUARD），
-             # 在重新 build、把 PROMO 設成 None 之前先擋住過期的優惠。取美東 12/1 0:00，美國最早結束的時區
-             end_at='2026-12-01T00:00:00-05:00',
-             text='感謝這一年的陪伴。精選草本保健限時特價，活動至 11/30 止；實際價格以官方商店結帳頁為準。',
-             items=['enerbalance','eye-patches','eye-cream'],
-             # 各產品的優惠：(卡片標籤, 一句話說明)。標籤會成為產品卡片與產品頁的紅色標籤
-             offers={'enerbalance':('特價','EnerBalance 黑膏滋膠囊限時特價 $179（原價 $299）'),
-                     'eye-patches':('每買 3 送 1','明目冷敷眼貼每買 3 盒送 1 盒：買 3 送 1、買 6 送 2、買 9 送 3'),
-                     'eye-cream':('第 2 瓶半價','草本舒緩修護眼霜第 2 瓶半價（2 瓶 $88.50）')},
-             chips={'enerbalance':'40% OFF'},
-             # 手機版產品頁頁首的優惠列：(一句短文案, 點了要選取的規格)；沒有規格可選就填 None
-             strip={'eye-patches':('明目冷敷眼貼每買 3 盒送 1 盒','3 盒 · 一個月組'),
-                    'enerbalance':('黑膏滋膠囊限時特價 $179',None),
-                    'eye-cream':('修護眼霜第 2 瓶半價','2 瓶 · 第 2 瓶半價')},
-             # 系列頁活動橫幅：放在該系列頁頁首下方；hot 為圖上可點範圍（像素：左、上、右、下）
-             series_banners={'eye':dict(link='eye-patches', alt='歲末感恩・護眼好禮：明目冷敷眼貼每買 3 送 1、修護眼霜第 2 瓶半價，活動至 11/30 止',
-                 desktop=dict(lg='promo-eye-wide-2000.jpg', sm='promo-eye-wide-1200.jpg', w=2000, h=667,
-                              hot=[('eye-patches',(825,15,1290,500)),('eye-patches',(870,515,1335,662)),
-                                   ('eye-cream',(1340,150,1895,500)),('eye-cream',(1440,515,1895,662))]),
-                 mobile=dict(lg='promo-eye-mobile-1024.jpg', sm='promo-eye-mobile-750.jpg', w=1024, h=1536,
-                             hot=[('eye-patches',(0,505,490,1100)),('eye-patches',(75,1125,500,1275)),
-                                  ('eye-cream',(515,760,1015,1085)),('eye-cream',(530,1125,955,1275))]))},
-             # 單品活動橫幅：放在所屬系列頁的頁首下方
-             wide={'enerbalance':dict(lg='promo-thanksgiving-enerbalance-1672.jpg', sm='promo-thanksgiving-enerbalance-900.jpg', w=1672, h=941,
-                                      alt='歲末感恩大回饋：EnerBalance 黑膏滋膠囊限時特價 $179（原價 $299），40% OFF')},  # 首頁橫幅下方按鈕的優惠文字（沒寫就用卡片標籤）
-             # 產品頁規格：在指定規格加註，或活動期間改用另一組規格（與 zh.uhealthfit.com 商品頁一致）
-             variant_tags={'eye-patches':{'3 盒 · 一個月組':'感恩節買 3 送 1','6 盒 · 兩個月組':'感恩節買 6 送 2','9 盒 · 三個月組':'感恩節買 9 送 3'}},
-             variants={'eye-cream':[('1 瓶','$59','',False),('2 瓶 · 第 2 瓶半價','$88.50','感恩節優惠',True)]},
-             # 文章頂部的優惠提示：文章提到這些產品（名稱或連到產品頁）就顯示該產品的優惠，提到最多次的排前面
-             match={'enerbalance':r'EnerBalance|黑膏滋|products/enerbalance','eye-patches':r'眼貼|products/eye-patches',
-                    'eye-cream':r'修護眼霜|products/eye-cream|眼霜'},
-             # 設計好的橫幅圖（build-src/src/img/）；hot 為圖上兩個按鈕的位置（佔圖片寬高的百分比：左、上、寬、高）
-             # 首頁橫幅：桌機用寬版、手機（≤700px）用直式；hot 為圖上可點範圍（像素：左、上、右、下），依產品連到產品頁
-             banner=dict(product='enerbalance',
-                         alt='歲末感恩大回饋：EnerBalance 黑膏滋膠囊限時特價 $179（原價 $299）、明目冷敷眼貼每買 3 送 1、修護眼霜第 2 瓶半價',
-                         desktop=dict(lg='promo-thanksgiving-wide-2000.jpg', sm='promo-thanksgiving-wide-1200.jpg', w=2000, h=667,
-                                      hot=[('enerbalance',(270,40,850,520)),('enerbalance',(870,80,1120,655)),
-                                           ('eye-patches',(1060,115,1365,500)),('eye-patches',(1135,485,1410,590)),
-                                           ('eye-cream',(1370,240,1760,485)),('eye-cream',(1450,485,1730,590))]),
-                         mobile=dict(lg='promo-thanksgiving-mobile-1024.jpg', sm='promo-thanksgiving-mobile-750.jpg', w=1024, h=1536,
-                                     hot=[('enerbalance',(160,60,870,540)),('enerbalance',(375,540,890,1000)),
-                                          ('eye-patches',(10,880,480,1400)),('eye-cream',(540,1000,980,1400))])))
+PROMO = None
 
 # 活動結束後由瀏覽器自動隱藏活動內容：<html> 加上 promo-over，CSS 隱藏活動區塊，main.js 換回一般圖片
 PROMO_GUARD=''
