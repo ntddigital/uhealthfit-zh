@@ -86,6 +86,26 @@ def cart_url(handle, label='default'):
     vid=VARIANT_IDS.get(handle,{}).get(label)
     return f'{SHOP}/cart/{vid}:1' if vid else shop_url(handle)
 
+# 官方商店的 Shopify 商品 ID 與商店上的基本品名（不含【活動字樣】），2026-12-02 取自 {商品頁網址}.js。
+# 購物車送 GA4 電商事件時，item_id 用 shopify_ZZ_{商品ID}_{規格ID}、item_name 用商店品名，和商店自己送的 add_to_cart 一致，報表才合得起來。
+# 商店重建商品（商品 ID 會變）時要同步更新；build 時會檢查每個可加入購物車的商品都有。
+SHOPIFY_PRODUCTS = {
+ '草本冷敷眼貼-十天包裝-贈試用裝一袋-價值-5': (8530311086235,'明目冷敷眼貼'),
+ '試用裝-2日份-wise-quest-草本冷敷眼貼': (8546454667419,'試用裝（2日份）- Wise Quest 明目冷敷眼貼'),
+ 'wisquest-草本明目膠囊': (8959998754971,'Wisequest 草本明目膠囊'),
+ 'wisequest-草本舒緩修護眼霜': (8991044862107,'Wisequest 草本舒緩修護眼霜'),
+ 'wisequest-dentaforte': (9494072066203,'Wisequest 草本護齒膠囊'),
+ 'wisequest-calmoon': (9494074917019,'Wisequest 草本助眠膠囊'),
+ 'wisequest-herbalflow': (9494075310235,'Wisequest 草本通腹膠囊'),
+ 'wisequest-草本舒緩修護霜': (8991449514139,'Wisequest 草本舒緩修護霜'),
+ 'wisequest-草本淨顏霜': (8991600181403,'Wisequest 草本淨顏霜'),
+ 'wisequest-herbal-lifting-revitalizing-serum': (9485039075483,'Wisequest 草本煥顏提升精華液'),
+ 'wisequest-enerbalance': (9480387920027,'Wisequest 黑膏滋膠囊'),
+}
+# 免運門檻（美國，官方商店運送說明）：明目冷敷眼貼（含體驗裝）滿 $79、其他商品滿 $200；購物車依此顯示「還差多少免運」
+FREE_SHIP = {'eye':79, 'other':200}
+EYE_PATCH_SLUGS = ('eye-patches','eye-patches-trial')
+
 # ───────────────────────────── 資料 ─────────────────────────────
 SERIES = {
  'eye': dict(name='護眼保健', short='護眼', en='Eye Health', color='var(--c-eye)', organ='肝開竅於目',
@@ -296,7 +316,7 @@ def pseries(p):
 def esc(s): return H.escape(s, quote=True)
 
 def buy_url(p, slug):
-    # 產品卡片、系列頁、首頁活動區等看不到規格的地方：連到官方商店商品頁，讓訪客在那裡選規格
+    # 不能加入購物車的商品（組合、補貨中）在卡片等處的連結：組合頁或官方商店商品頁；能加入的商品改用 add_btn()
     if p.get('page_url'): return p['page_url']
     return shop_url(p['handle'])
 
@@ -356,7 +376,7 @@ def series_hero(k, rel):
         {f'<p class="slide-title slide-title-text">{"<br>".join(esc(x) for x in sl["headline"].split("／"))}</p>' if sl.get('title_text') else f'<img class="slide-title" src="{IMG}/home/hero-title-{sl["svg"]}-zh-hant.svg" alt="{esc(sl["headline"])}" loading="lazy">'}
         <p class="slide-intro-text">{esc(sl['intro'])}</p>
         <p class="slide-herbs">主要成分：{esc(p['herbs'])}</p>
-        <div class="hero-cta"><a class="btn btn-primary ext" data-product="{slug}" href="{buy_url(p,slug)}">立即選購</a><a class="btn btn-ghost" href="{rel}products/{slug}.html">了解產品</a></div>
+        <div class="hero-cta">{add_btn(slug,'加入購物車','btn btn-primary',src='hero',alt_label='立即選購')}<a class="btn btn-ghost" href="{rel}products/{slug}.html">了解產品</a></div>
       </div>
       <div class="slide-pic">{f'<img class="slide-banner" src="{rel}img/{sl["local"]}" alt="{esc(p["name"])}" loading="lazy">' if sl.get('local') else f'<picture>{avif}<img src="{IMG}/products/{sl["shot"]}.png" alt="{esc(p["name"])}" loading="lazy"></picture>'}</div>
     </div>
@@ -844,6 +864,70 @@ if PROMO:
 def promo_offer(slug):
     return (PROMO or {}).get('offers',{}).get(slug)
 
+# ───── 購物車：本站自己的購物車（存在訪客瀏覽器），結帳時組成多商品的 cart permalink（/cart/ID:數量,ID:數量）送到官方商店 ─────
+# 規格、價格、圖片、GA4 商品資料都從 PRODUCTS／PROMO 產生成 js/cart-data.js，main.js 讀它；價格或活動一改，重新 build 就同步。
+def _money(s): return float(str(s).replace('$','').replace(',',''))
+
+def cart_addable(slug):
+    # 組合（連到商店組合頁）與補貨中的商品不能加入購物車，沿用原本的連結
+    p=PRODUCTS[slug]
+    return bool(p.get('handle')) and not p.get('page_url') and not p.get('oos') and not p.get('is_bundle')
+
+def cart_variants(slug):
+    """可加入購物車的規格：[(規格名稱, 價格, variant id, 標籤, 是否推薦)]。沒有規格選擇的商品回傳一項，名稱用 price_note。"""
+    p=PRODUCTS[slug]; ids=VARIANT_IDS.get(p['handle'],{})
+    if p.get('variants'):
+        for n,*_ in p['variants']:
+            if n not in ids: raise SystemExit(f'VARIANT_IDS 缺少 {p["handle"]} 的規格「{n}」')
+        return [(n,_money(pr),ids[n],t,best) for n,pr,t,best in p['variants']]
+    if 'default' not in ids: raise SystemExit(f'VARIANT_IDS 缺少 {p["handle"]} 的 default')
+    return [(p['price_note'],float(p['price']),ids['default'],'',True)]
+
+def cart_vid(slug, label=None):
+    # 指定規格名稱就用它；沒指定時用和卡片顯示價格相同的規格（例如眼貼 1 盒 $29.99），看不到規格的地方才不會加入意料外的組合
+    vs=cart_variants(slug); p=PRODUCTS[slug]
+    if label: return next(v[2] for v in vs if v[0]==label)
+    return next((v[2] for v in vs if p.get('price') is not None and abs(v[1]-float(p['price']))<0.005), vs[0][2])
+
+def trial_slug(p):
+    return next((k for k,q in PRODUCTS.items() if q.get('handle') and q['handle']==p.get('trial_handle')), None)
+
+def add_btn(slug, label, cls='btn btn-primary', vid=None, src='', alt_label=None, style=''):
+    """加入購物車按鈕（main.js 依 data-add 的 variant id 加入）；不能加入購物車的商品沿用原本的連結與文字"""
+    p=PRODUCTS[slug]; st=f' style="{style}"' if style else ''; ds=f' data-src="{src}"' if src else ''
+    if not cart_addable(slug):
+        return f'<a class="{cls} ext" data-product="{slug}"{st} href="{buy_url(p,slug)}">{alt_label or label}</a>'
+    return f'<button type="button" class="{cls} add-cart" data-add="{vid or cart_vid(slug)}" data-product="{slug}"{ds}{st}>{label}</button>'
+
+def cart_catalog():
+    items={}
+    for slug in PRODUCT_PAGES:
+        if not cart_addable(slug): continue
+        p=PRODUCTS[slug]
+        if p['handle'] not in SHOPIFY_PRODUCTS: raise SystemExit(f'SHOPIFY_PRODUCTS 缺少 {p["handle"]}')
+        pid,title=SHOPIFY_PRODUCTS[p['handle']]
+        trial_vid=VARIANT_IDS.get(p.get('trial_handle') or '',{}).get('default')
+        one=not p.get('variants')
+        for n,price,vid,t,best in cart_variants(slug):
+            if vid==trial_vid: continue  # 眼貼頁的「兩晚體驗裝」就是體驗裝商品，用體驗裝那一筆（商品 ID 不同）
+            k=str(vid)
+            if k in items: continue  # 同一個 variant 有兩個名稱時（例如活動規格），用先出現的
+            e=dict(s=slug, n=p['name'], v=n, p=price, img=p['image'], g='eye' if slug in EYE_PATCH_SLUGS else 'other',
+                   id=f'shopify_ZZ_{pid}_{vid}', gn=title, c=SERIES[p['series']]['name'])
+            if one: e['one']=1
+            if slug=='eye-patches-trial': e['max']=1  # 體驗裝每個家庭限購一份（商店規定）
+            if t and t in PROMO_TAGS: e['t']=t  # 活動標籤（例如「送眼霜 1 瓶」）：活動結束後由 CSS 隱藏
+            if n in PROMO_ONLY.get(slug,()): e['po']=1  # 活動期間才有的規格：活動結束後 main.js 從購物車拿掉
+            items[k]=e
+    return {'shop':SHOP, 'free':FREE_SHIP, 'items':items}
+
+_CART_JS=[]
+def cart_js():
+    if not _CART_JS:
+        _CART_JS.append('/* 由 build-src/build.py 產生，不要手改：購物車用的規格、價格與 GA4 商品資料 */\nwindow.UHF_CART='+json.dumps(cart_catalog(),ensure_ascii=False,separators=(',',':'))+';\n')
+    return _CART_JS[0]
+def cart_ver(): return hashlib.md5(cart_js().encode('utf8')).hexdigest()[:8]
+
 def stats_row(slug):
     st=DETAILS.get(slug,{}).get('stats')
     if not st: return ''
@@ -965,7 +1049,7 @@ def nav(rel, active=''):
       <li>{a(rel+'about.html','黃醫師','about')}</li>
       <li>{a(rel+'faq.html','常見問題','faq')}</li>
     </ul></nav>
-    <div class="nav-cta"><a class="lang-switch" href="__ALT__" hreflang="en" lang="en" aria-label="English site">EN</a><a class="btn btn-primary btn-sm" href="{rel}series/index.html">選購系列</a><button class="menu-btn" aria-label="開啟選單" aria-expanded="false"><span></span></button></div>
+    <div class="nav-cta"><a class="lang-switch" href="__ALT__" hreflang="en" lang="en" aria-label="English site">EN</a><a class="btn btn-primary btn-sm" href="{rel}series/index.html">選購系列</a><button class="cart-btn" type="button" data-cart-open aria-label="購物車" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.6 8H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.4" fill="currentColor"/><circle cx="17" cy="19.5" r="1.4" fill="currentColor"/></svg><span class="cart-count" hidden>0</span></button><button class="menu-btn" aria-label="開啟選單" aria-expanded="false"><span></span></button></div>
   </div>
   <div class="mobile-menu"><div class="wrap">
     <a href="{rel}index.html">主頁</a>
@@ -1043,6 +1127,7 @@ def footer(rel):
 </div></footer>
 <button class="to-top" type="button" aria-label="回到頂端" hidden>↑</button>
 {lm_popups(rel) if LEAD_FLOWS_LIVE else ''}
+<script src="{rel}js/cart-data.js?v={cart_ver()}" defer></script>
 <script src="{rel}js/main.js?v={JS_VER}" defer></script>
 </body></html>
 '''
@@ -1062,7 +1147,7 @@ def product_card(slug, rel, wide=False):
     <div class="hook">{esc(p['hook'])}</div>
     <p class="desc">{esc(p['desc'])}</p>
     <p class="herbs"><b>主要成分：</b>{esc(p['herbs'])}</p>
-    <div class="foot"><div class="price">{pr}<small>{esc(note)}</small></div><div style="display:flex;gap:8px"><a class="btn btn-ghost btn-sm" href="{rel}products/{slug}.html">了解</a><a class="btn btn-primary btn-sm ext" data-product="{slug}" href="{buy_url(p,slug)}">購買</a></div></div>
+    <div class="foot"><div class="price">{pr}<small>{esc(note)}</small></div><div style="display:flex;gap:8px"><a class="btn btn-ghost btn-sm" href="{rel}products/{slug}.html">了解</a>{add_btn(slug,'加入購物車','btn btn-primary btn-sm',src='card',alt_label='購買')}</div></div>
   </div>
 </article>'''
 
@@ -1235,8 +1320,7 @@ def promo_banner(rel):
     tiles=''
     for slug in PROMO['items']:
         p=PRODUCTS[slug]; o=promo_offer(slug); det=PROMO.get('detail',{}).get(slug)
-        pick=(PROMO.get('strip',{}).get(slug) or ('',None))[1]
-        href=cart_url(p['handle'],pick) if pick else buy_url(p,slug)
+        pick=(PROMO.get('strip',{}).get(slug) or ('',None))[1]  # 活動規格（例如眼貼 6 盒）：按鈕直接把它加入購物車
         if det:
             img=f'<img src="{p["image"]}" alt="{esc(p["name"])}" loading="lazy">'
             mid=f'<span class="promo-deal">{esc(o[0])}</span><div class="promo-detail">{esc(det)}</div>'
@@ -1247,7 +1331,7 @@ def promo_banner(rel):
         tiles+=f'''<div class="promo-tile">
       <a class="promo-pic" href="{rel}products/{slug}.html">{img}</a>
       <div class="promo-info"><b><a href="{rel}products/{slug}.html">{esc(p['name'])}</a></b>{mid}
-      <div class="promo-cta"><a class="btn btn-ghost btn-sm" href="{rel}products/{slug}.html">了解產品</a><a class="btn btn-primary btn-sm ext" data-product="{slug}"{f' data-variant="{esc(pick)}"' if pick else ''} href="{href}">立即搶購</a></div></div>
+      <div class="promo-cta"><a class="btn btn-ghost btn-sm" href="{rel}products/{slug}.html">了解產品</a>{add_btn(slug,'加入購物車','btn btn-primary btn-sm',vid=cart_vid(slug,pick) if pick and cart_addable(slug) else None,src='promo',alt_label='立即搶購')}</div></div>
     </div>'''
     cls=' one' if len(PROMO['items'])==1 else (' stack' if len(PROMO['items'])>=3 else '')
     if len(PROMO['items'])==4: cls+=' four'  # 四項排成 2×2
@@ -1316,10 +1400,10 @@ def build_home():
 </div></section>
 
 <section class="sec"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">購買流程</span><h2>在這裡了解，到官方商店安全結帳</h2><p class="lead">本站專注於幫你「選對」；按下購買後會前往我們的官方商店完成結帳。整個流程三步：</p></div>
+  <div class="sec-head"><span class="eyebrow">購買流程</span><h2>在這裡了解，到官方商店安全結帳</h2><p class="lead">本站專注於幫你「選對」；選好的產品先加入購物車，再一次到我們的官方商店完成結帳。整個流程三步：</p></div>
   <div class="steps">
     <div class="step"><div class="k">1</div><h3>在本站選好產品與規格</h3><p>看系列頁、單品頁與選購指南，確定適合自己的起點與用量。</p><div class="why">不確定？做 30 秒測驗。</div></div>
-    <div class="step"><div class="k">2</div><h3>前往商店安全結帳</h3><p>按「購買」會開啟官方商店商品頁；支援 Visa、Mastercard、Apple Pay、Google Pay、PayPal、Shop Pay 等。</p><div class="why">美國眼貼滿 $79、其他商品滿 $200 免運。</div></div>
+    <div class="step"><div class="k">2</div><h3>加入購物車，一次結帳</h3><p>不同產品可以放進同一個購物車，按「前往結帳」到官方商店付款；支援 Visa、Mastercard、Apple Pay、Google Pay、PayPal、Shop Pay 等。</p><div class="why">美國眼貼滿 $79、其他商品滿 $200 免運。</div></div>
     <div class="step"><div class="k">3</div><h3>48 小時內出貨</h3><p>工作日 48 小時內處理並寄出出貨通知；30 天內未拆封可退。</p><div class="why">有問題隨時來信 service@uhealthfit.com。</div></div>
   </div>
 </div></section>
@@ -1328,7 +1412,7 @@ def build_home():
   <div class="l"><span class="eyebrow">最低門檻的開始</span><h2>先試兩個晚上，再決定要不要走下去</h2><p>護眼系列的入口，是一包兩晚份的明目冷敷眼貼體驗裝——日本製造、不含防腐劑，剛好夠你感受它適不適合自己的睡前習慣。</p>
     <div class="big">$6<small> / 兩晚體驗裝</small></div>
     <ul><li>日本製造 · 不入眼 · 不含防腐劑 · 過敏回報極少（依品牌內部客服紀錄）</li><li>喜歡再升級：1 盒 $29.99 · 3 盒一個月組 $84（推薦入門）</li><li>所有商品 30 天內未拆封可退</li></ul>
-    <a class="btn btn-accent ext" data-product="eye-patches-trial" href="{cart_url(PRODUCTS['eye-patches']['trial_handle'])}">以 $6 體驗兩晚</a></div>
+    {add_btn('eye-patches-trial','$6 體驗裝加入購物車','btn btn-accent',src='home_trial',alt_label='以 $6 體驗兩晚')}</div>
   <div class="r"><img src="{shop_img('files/free-trial-package.jpg?v=1758563648',700)}" alt="WiseQuest 明目冷敷眼貼兩晚體驗裝" loading="lazy"></div>
 </div></div></section>
 {journey(rel,'home')}
@@ -1367,7 +1451,7 @@ def build_series():
 </div></section>
 
 <section class="sec" id="products"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">{s['name']} · 產品</span><h2>怎麼選、怎麼用</h2><p class="lead">價格為美金（USD），點「購買」前往官方商店安全結帳；點「了解」看完整成分、用法與常見問題。</p></div>
+  <div class="sec-head"><span class="eyebrow">{s['name']} · 產品</span><h2>怎麼選、怎麼用</h2><p class="lead">價格為美金（USD），點「加入購物車」可以和其他產品一起到官方商店結帳；點「了解」看完整成分、用法與常見問題。</p></div>
   <div class="pgrid{' pgrid-1' if len(s['products'])==1 else ''}">{cards}</div>
   {bundle}
   <p class="note" style="margin-top:18px;text-align:center">膠囊類為膳食補充劑、外用品為日常保養品，皆非藥品，不用於診斷、治療、治癒或預防任何疾病。效果因人而異。</p>
@@ -1401,15 +1485,28 @@ def build_products():
             else:
                 for n,*_ in p['variants']:
                     if n not in VARIANT_IDS.get(p['handle'],{}): raise SystemExit(f'VARIANT_IDS 缺少 {p["handle"]} 的規格「{n}」')
-                variants=(f'<fieldset class="variants pick"><legend>選擇規格</legend>'+''.join(f'<label class="{"best" if best else ""}"><input type="radio" name="v-{slug}" value="{esc(n)}" data-href="{cart_url(p["handle"],n)}" data-price="{pr}"{" checked" if best else ""}{" data-promo-only" if n in PROMO_ONLY.get(slug,()) else ""}><span>{esc(n)}{vtag(t)}</span><b>{pr}</b></label>' for n,pr,t,best in p['variants'])+'</fieldset>')
+                variants=(f'<fieldset class="variants pick"><legend>選擇規格</legend>'+''.join(f'<label class="{"best" if best else ""}"><input type="radio" name="v-{slug}" value="{esc(n)}" data-href="{cart_url(p["handle"],n)}" data-vid="{VARIANT_IDS[p["handle"]][n]}" data-price="{pr}"{" checked" if best else ""}{" data-promo-only" if n in PROMO_ONLY.get(slug,()) else ""}><span>{esc(n)}{vtag(t)}</span><b>{pr}</b></label>' for n,pr,t,best in p['variants'])+'</fieldset>')
         trial=''
         if p.get('trial_handle'):
-            trial=f'<a class="btn btn-ghost btn-block ext" style="margin-top:8px" data-product="{slug}-trial" href="{cart_url(p["trial_handle"])}">先從 $6 兩晚體驗裝開始</a>'
+            ts=trial_slug(p)
+            trial=add_btn(ts,'先從 $6 兩晚體驗裝開始','btn btn-ghost btn-block',src='pdp_trial',style='margin-top:8px') if ts else f'<a class="btn btn-ghost btn-block ext" style="margin-top:8px" data-product="{slug}-trial" href="{cart_url(p["trial_handle"])}">先從 $6 兩晚體驗裝開始</a>'
         oos='<p class="note" style="margin-top:10px;color:#B84F08"><b>目前補貨中。</b>商品頁會顯示最新庫存狀態；也可以先讀選購指南，或看同系列的其他產品。</p>' if p.get('oos') else ''
         buy_label='前往護眼三寶組合頁' if p.get('is_bundle') else ('查看補貨狀態' if p.get('oos') else p.get('buy_label','立即購買'))
         direct='/cart/' in url  # 購買按鈕直接進結帳（cart permalink）
         picker=variants.startswith('<fieldset')
         best_label,best_price=next(((n,pr) for n,pr,t,b in p['variants'] if b),(p['variants'][0][0],p['variants'][0][1])) if picker else ('','')
+        addable=cart_addable(slug)
+        dv=f' data-variant="{esc(best_label)}"' if picker else ''
+        sel=f' <span class="bb-sel">· {best_price}</span>' if picker else ''
+        if addable:
+            # 主按鈕：加入購物車（可和其他產品一起結帳）；旁邊保留「直接結帳」只買這一項（cart permalink）。換規格時 main.js 同步兩個按鈕
+            best_vid=cart_vid(slug, best_label if picker else None)
+            main_btn=(f'<div class="buy-row"><button type="button" class="btn btn-primary add-cart" data-add="{best_vid}" data-product="{slug}" data-src="pdp">加入購物車{sel}</button>'
+                      f'<a class="btn btn-ghost buy-now ext" data-product="{slug}"{dv} href="{url}">直接結帳</a></div>')
+            bar_btn=f'<button type="button" class="btn btn-primary add-cart" data-add="{best_vid}" data-product="{slug}" data-src="buybar">加入購物車</button>'
+        else:
+            main_btn=f'<a class="btn btn-primary btn-block ext" data-product="{slug}"{dv} href="{url}">{buy_label}{sel}</a>'
+            bar_btn=f'<a class="btn btn-primary ext" data-product="{slug}"{dv} href="{url}">{"查看組合" if p.get("is_bundle") else buy_label}</a>'
         cross=''.join(product_card(c,rel) for c in p['cross'])
         yes=''.join(f'<li>{esc(x)}</li>' for x in p['yes']); no=''.join(f'<li>{esc(x)}</li>' for x in p['no'])
         posts=[q for q in POSTS if q['series']==p['series']]
@@ -1427,12 +1524,12 @@ def build_products():
       {f'<div class="promo-line">{PROMO.get("icon","")} {esc(PROMO.get("label","限時優惠"))}｜{esc(promo_offer(slug)[1])}<small>活動至 {PROMO["ends"]} 止；實際優惠以官方商店結帳頁為準</small></div>' if promo_offer(slug) else ''}
       <div class="row"><div class="price">{pr}<small>{esc(p['price_note'])} · USD</small></div>{'<span class="badge badge-oos">補貨中</span>' if p.get('oos') else ('<span class="badge badge-star">單次購買 · 無訂閱</span>' if not p.get('is_bundle') else '<span class="badge badge-star">招牌組合</span>')}</div>
       {variants if picker else ''}
-      <a class="btn btn-primary btn-block ext" data-product="{slug}"{f' data-variant="{esc(best_label)}"' if picker else ''} href="{url}">{buy_label}{f' <span class="bb-sel">· {best_price}</span>' if picker else ''}</a>
+      {main_btn}
       {trial}{oos}
       <ul class="micro"><li>安全結帳</li><li>{p['ship_note'] if p.get('ship_note') else ('美國 '+('眼貼滿 $79' if p['series']=='eye' and not p.get('is_bundle') else '滿 $200')+' 免運')}</li><li>48 小時內出貨</li><li>30 天未拆封可退</li></ul>
       {'' if picker else variants}
-      {f'<p class="note">按下購買直接前往官方商店結帳；價格以結帳頁顯示為準。也可以先看<a class="ext" href="{shop_url(p["handle"])}" style="text-decoration:underline">官方商店商品頁</a>。</p>' if direct else ''}
-      <ol class="flow"><li><b>選規格</b>{'在上方選擇數量／組合' if picker else ('直接帶入結帳' if direct else '在商品頁選擇數量／組合')}</li><li><b>安全結帳</b>Visa・Apple Pay・PayPal・Shop Pay</li><li><b>收到貨</b>工作日 48 小時內出貨</li></ol>
+      {f'<p class="note">加入購物車可以和其他產品一起結帳；「直接結帳」只買這一項。結帳在官方商店完成，價格以結帳頁顯示為準。也可以先看<a class="ext" href="{shop_url(p["handle"])}" style="text-decoration:underline">官方商店商品頁</a>。</p>' if addable else ''}
+      <ol class="flow"><li><b>選規格</b>{'在上方選擇數量／組合' if picker else ('加入購物車或直接結帳' if addable else '在商品頁選擇數量／組合')}</li><li><b>安全結帳</b>Visa・Apple Pay・PayPal・Shop Pay</li><li><b>收到貨</b>工作日 48 小時內出貨</li></ol>
     </div>
     {stats_row(slug)}
     <p class="desc">{esc(p['long'])}</p>
@@ -1467,7 +1564,7 @@ def build_products():
   <div class="pgrid">{cross}</div>
 </div></section>
 {journey(rel,'product',product=slug)}
-<div class="buybar"><div class="wrap"><div class="t"><span class="price">{best_price if picker else pr}</span>{f'<span class="bb-promo">{PROMO.get("icon","")} {esc(promo_offer(slug)[0])}</span>' if promo_offer(slug) else ''}<span class="bb-name">{esc(p['name'])} · {esc(best_label if picker else p['price_note'])}</span></div><a class="btn btn-primary ext" data-product="{slug}"{f' data-variant="{esc(best_label)}"' if picker else ''} href="{url}">{'查看組合' if p.get('is_bundle') else buy_label}</a></div></div>
+<div class="buybar"><div class="wrap"><div class="t"><span class="price">{best_price if picker else pr}</span>{f'<span class="bb-promo">{PROMO.get("icon","")} {esc(promo_offer(slug)[0])}</span>' if promo_offer(slug) else ''}<span class="bb-name">{esc(p['name'])} · {esc(best_label if picker else p['price_note'])}</span></div>{bar_btn}</div></div>
 <script type="application/ld+json">{faq_ld(p['faq'])}</script>
 {('<script type="application/ld+json">'+ld+'</script>') if ld else ''}
 '''
@@ -1511,7 +1608,7 @@ def build_blog():
       <div class="disc-inline"><b>免責聲明：</b>本文為一般性資訊與選購觀點，不構成醫療建議；文中產品為膳食補充劑或日常保養品，非藥品，不用於診斷、治療、治癒或預防任何疾病。中醫相關敘述為傳統觀點的說明。效果因人而異；孕婦、哺乳期、服藥中或有健康疑慮者請先諮詢醫師。</div>
     </article>
     <aside class="aside">
-      <div class="pbox"><img src="{prod['image']}" alt="{esc(prod['name'])}"><b>{esc(prod['name'])}</b><div class="price">{price_str(prod)}</div><p>{esc(prod['hook'])}</p><a class="btn btn-primary btn-sm btn-block" href="{rel}products/{p['primary_product']}.html">看產品與成分</a><a class="btn btn-ghost btn-sm btn-block ext" style="margin-top:8px" data-product="{p['primary_product']}" href="{buy_url(prod,p['primary_product'])}">前往購買</a></div>
+      <div class="pbox"><img src="{prod['image']}" alt="{esc(prod['name'])}"><b>{esc(prod['name'])}</b><div class="price">{price_str(prod)}</div><p>{esc(prod['hook'])}</p><a class="btn btn-primary btn-sm btn-block" href="{rel}products/{p['primary_product']}.html">看產品與成分</a>{add_btn(p['primary_product'],'加入購物車','btn btn-ghost btn-sm btn-block',src='post',alt_label='前往購買',style='margin-top:8px')}</div>
       {lm_side(lm_series_key(p['series']), rel)}
       <div class="tbox"><h4>這篇在講什麼</h4><ul><li>市面選項各自負責什麼</li><li>選購時看的 4 件事</li><li>WiseQuest 的對應做法</li><li>誠實的期待與何時該就醫</li></ul></div>
       <div class="tbox" style="background:var(--green-light)"><h4>不只在意這一件事？</h4><p style="font-size:14px;color:var(--ink-2);margin-bottom:10px">30 秒測驗幫你排序最值得先開始的系列。</p><a class="btn btn-ghost btn-sm btn-block" href="{rel}quiz.html">開始測驗</a></div>
@@ -1663,7 +1760,7 @@ def build_about_us():
 FAQS = {
  '產品與使用':[('這些產品是藥嗎？可以取代我現在的治療或藥物嗎？','不是。膠囊類為膳食補充劑，乳霜、精華液與眼貼為日常保養品，都不是藥品，也不能取代醫師的診斷、治療或處方。若你正在服藥、懷孕或哺乳、或有任何健康疑慮，請在使用前先諮詢醫師或藥師。'),('多久會有感覺？','草本日常養護是累積型的，建議規律使用。效果因人而異，我們不做任何時效或結果的保證。'),('膠囊怎麼吃？需要一直吃下去嗎？','每瓶 180 粒約一個月份，建議每天兩次、每次三粒，隨餐服用（Calmoon 建議午餐後與睡前一小時）。全植物膠囊、全素。建議規律使用，當作每天的日常養護。'),('可以同時用好幾個系列嗎？','可以依需要搭配（例如護眼三寶）。若同時使用多種補充劑或正在服藥，請先與醫師或藥師討論。'),('眼貼會進到眼睛裡嗎？會過敏嗎？','眼貼貼在眼周肌膚上，不入眼。日本製造、不含防腐劑，過敏回報極少（依品牌內部客服紀錄）。第一次使用前建議先做局部皮膚測試；孕婦請勿使用。')],
  '品質與製造':[('產品在哪裡製造？成分安全嗎？','明目冷敷眼貼於日本製造；膠囊、乳霜與精華液於美國依 cGMP 規範生產，生產設施具 FDA 登記（登記不等於 FDA 核准）。產品經第三方純度檢測，成分全部公開，無人工色素與防腐劑、非轉基因。'),('「FDA 登記」是什麼意思？','指我們核查相關企業與生產設施在 FDA 的登記資訊。這與「FDA 核准」不同——膳食補充劑與化妝品不經 FDA 上市前核准。'),('素食者可以吃嗎？','膠囊類皆為全植物膠囊，全素。')],
- '購買、運送與退貨':[('在這個網站可以直接結帳嗎？','本站專注於幫你「選對」。按下「購買」會前往我們的官方商店商品頁，在那裡完成安全結帳（支援 Visa、Mastercard、Apple Pay、Google Pay、PayPal、Shop Pay 等）。'),('運費與到貨時間？','訂單於 48 小時內（工作日）處理。美國地區：眼貼滿 USD $79 免運、其他商品滿 USD $200 免運；未達門檻時運費於結帳頁顯示。眼貼與其他商品由不同倉庫出貨，可能分開送達。'),('可以退貨嗎？','收到商品後 30 天內，未拆封、封條完整並附原始包裝的商品可申請退貨；基於衛生考量，已拆封的個人護理商品無法退貨。請先來信 service@uhealthfit.com 取得退貨指引。'),('商店顯示的幣別是美金嗎？','本站所有購買連結都會帶你到官方商店的美國市場（USD）頁面，價格與本站標示一致；若你在美國以外結帳，系統可能依配送地切換幣別，實際金額以結帳頁顯示為準。')],
+ '購買、運送與退貨':[('在這個網站可以直接結帳嗎？','本站專注於幫你「選對」，付款在我們的官方商店完成：把產品加入本站的購物車，按「前往結帳」就會帶著購物車裡的所有產品到官方商店安全結帳（支援 Visa、Mastercard、Apple Pay、Google Pay、PayPal、Shop Pay 等）。只買一項時，也可以在產品頁按「直接結帳」。'),('運費與到貨時間？','訂單於 48 小時內（工作日）處理。美國地區：眼貼滿 USD $79 免運、其他商品滿 USD $200 免運；未達門檻時運費於結帳頁顯示。眼貼與其他商品由不同倉庫出貨，可能分開送達。'),('可以退貨嗎？','收到商品後 30 天內，未拆封、封條完整並附原始包裝的商品可申請退貨；基於衛生考量，已拆封的個人護理商品無法退貨。請先來信 service@uhealthfit.com 取得退貨指引。'),('商店顯示的幣別是美金嗎？','本站所有購買連結都會帶你到官方商店的美國市場（USD）頁面，價格與本站標示一致；若你在美國以外結帳，系統可能依配送地切換幣別，實際金額以結帳頁顯示為準。')],
  '關於平台':[('優健堂 UHealthFit 和 WiseQuest 是什麼關係？','優健堂 UHealthFit 是專注於健康與保健產品的平台，由美國紐約的 Uhealth Trading Inc. 經營；WiseQuest 是平台上由黃醫師研發的草本保健系列。'),('30 秒測驗的結果準嗎？','測驗依你的回答為六個系列排序，目的是幫你找到「先從哪裡開始」，僅供參考，不是醫療診斷。')],
 }
 def build_series_index():
@@ -1703,7 +1800,7 @@ def build_products_index():
 {promo_banner(rel)}<section class="hero"><div class="wrap" style="grid-template-columns:1fr"><div>
   <div class="crumbs"><a href="{rel}index.html">首頁</a><span>›</span><span>全部產品</span></div>
   <span class="eyebrow">全部產品 · {len(PRODUCT_ORDER)} 款</span><h1>全部產品，一頁看完</h1>
-  <p class="lead" style="max-width:760px">依六大系列整理。點「了解」看完整成分、用法與常見問題；點「購買」前往官方商店安全結帳。價格為美金（USD），以結帳頁為準。</p>
+  <p class="lead" style="max-width:760px">依六大系列整理。點「了解」看完整成分、用法與常見問題；點「加入購物車」可以和其他產品一起到官方商店結帳。價格為美金（USD），以結帳頁為準。</p>
   {chips}
 </div></div></section>
 {secs}
@@ -2034,6 +2131,7 @@ def build_misc(en_pages=()):
     write('_redirects', ''.join(f'/blog/{old} /blog/{new} 301\n/blog/{old}.html /blog/{new} 301\n' for old,new in POST_REDIRECTS))
     shutil.copy(os.path.join(ROOT,'src','style.css'), os.path.join(DIST,'css','style.css')) if os.path.isdir(os.path.join(DIST,'css')) else (os.makedirs(os.path.join(DIST,'css')), shutil.copy(os.path.join(ROOT,'src','style.css'), os.path.join(DIST,'css','style.css')))
     os.makedirs(os.path.join(DIST,'js'),exist_ok=True); shutil.copy(os.path.join(ROOT,'src','main.js'), os.path.join(DIST,'js','main.js'))
+    open(os.path.join(DIST,'js','cart-data.js'),'w',encoding='utf8').write(cart_js())  # 購物車資料（中文頁 footer 載入）
     os.makedirs(os.path.join(DIST,'img'),exist_ok=True)
     for f in os.listdir(os.path.join(ROOT,'src','img')): shutil.copy(os.path.join(ROOT,'src','img',f), os.path.join(DIST,'img',f))
     readme=f'''# 優健堂 UHealthFit × WiseQuest 介紹網站（靜態 HTML）
