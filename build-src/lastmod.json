@@ -392,7 +392,7 @@
   "date": "2026-12-02"
  },
  "series/dental.html": {
-  "hash": "1afd98bef3f5b132a0151aea7a1ad0c5",
+  "hash": "42ecae4c16acd2d73cc7c2391d5e1eee",
   "date": "2026-12-02"
  },
  "series/digestive.html": {
@@ -400,7 +400,7 @@
   "date": "2026-12-02"
  },
  "series/eye.html": {
-  "hash": "3fcc0f8f2349501f04e4646c7fa836df",
+  "hash": "d8d41949e3bbbe72c394410e6fc88b92",
   "date": "2026-12-02"
  },
  "series/index.html": {
@@ -408,7 +408,7 @@
   "date": "2026-12-02"
  },
  "series/skin.html": {
-  "hash": "a31f6c86836b870a105d0212730dcf99",
+  "hash": "f65543aafc1fa69077fc3fa473293795",
   "date": "2026-12-02"
  },
  "series/sleep.html": {
@@ -416,7 +416,7 @@
   "date": "2026-12-02"
  },
  "series/vitality.html": {
-  "hash": "788cfe5c9423d90b470d68f03ab0f1c4",
+  "hash": "b9a08576b7f6f709f0841c9eeffa74f3",
   "date": "2026-12-02"
  }
 }

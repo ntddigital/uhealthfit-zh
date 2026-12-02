@@ -1135,8 +1135,11 @@ def footer(rel):
 def sticky(rel):
     return f'<div class="sticky-cta" aria-label="快速行動"><a class="btn btn-ghost" href="{rel}quiz.html">30 秒測驗</a><a class="btn btn-primary" href="{rel}series/index.html">選購系列</a></div>'
 
-def product_card(slug, rel, wide=False):
+def product_card(slug, rel, wide=False, promo=False):
     p=PRODUCTS[slug]
+    o=promo_offer(slug) if promo else None
+    det=(PROMO.get('detail',{}).get(slug) or o[1]) if o else ''
+    promo_line=f'<p class="promo-line card-promo">{PROMO.get("icon","")} {esc(PROMO.get("label","限時優惠"))}｜{esc(o[0])}<small>{esc(det)}；活動至 {PROMO["ends"]} 止</small></p>' if o else ''
     img=promo_img(slug) or p['image']
     badge=f'<span class="badge {p["badge"][0]}">{p["badge"][1]}</span>' if p.get('badge') else ''
     pr = price_str(p); note=p['price_note']
@@ -1147,7 +1150,7 @@ def product_card(slug, rel, wide=False):
     <div class="hook">{esc(p['hook'])}</div>
     <p class="desc">{esc(p['desc'])}</p>
     <p class="herbs"><b>主要成分：</b>{esc(p['herbs'])}</p>
-    <div class="foot"><div class="price">{pr}<small>{esc(note)}</small></div><div style="display:flex;gap:8px"><a class="btn btn-ghost btn-sm" href="{rel}products/{slug}.html">了解</a>{add_btn(slug,'加入購物車','btn btn-primary btn-sm',src='card',alt_label='購買')}</div></div>
+    {promo_line}<div class="foot"><div class="price">{pr}<small>{esc(note)}</small></div><div style="display:flex;gap:8px"><a class="btn btn-ghost btn-sm" href="{rel}products/{slug}.html">了解</a>{add_btn(slug,'加入購物車','btn btn-primary btn-sm',src='card',alt_label='購買')}</div></div>
   </div>
 </article>'''
 
@@ -1298,6 +1301,39 @@ def promo_more(rel, skip):
     head=f'更多{PROMO.get("label","優惠")}' if skip else f'{len(others)} 項{PROMO.get("label","優惠")}'
     return f'<div class="promo-more"><span class="promo-more-h">{head}<small>至 {PROMO["ends"]} 止</small></span><div class="promo-chips">{chips}</div></div>'
 
+def promo_tile(slug, rel, src='promo'):
+    # 一項優惠的卡片（首頁優惠區、系列頁優惠區共用）
+    p=PRODUCTS[slug]; o=promo_offer(slug); det=PROMO.get('detail',{}).get(slug)
+    pick=(PROMO.get('strip',{}).get(slug) or ('',None))[1]  # 活動規格（例如眼貼 6 盒）：按鈕直接把它加入購物車
+    if det:
+        img=f'<img src="{p["image"]}" alt="{esc(p["name"])}" loading="lazy">'
+        mid=f'<span class="promo-deal">{esc(o[0])}</span><div class="promo-detail">{esc(det)}</div>'
+    else:
+        off=round((1-p['price']/p['compare'])*100) if p.get('compare') else None
+        img=f'<img src="{promo_img(slug) or p["image"]}" alt="{esc(p["name"])} 特價" class="promo">'
+        mid=f'<div class="promo-price">{price_str(p,with_compare=True)}{f"<span class=promo-off>{off}% OFF</span>" if off else ""}</div>'
+    return f'''<div class="promo-tile">
+      <a class="promo-pic" href="{rel}products/{slug}.html">{img}</a>
+      <div class="promo-info"><b><a href="{rel}products/{slug}.html">{esc(p['name'])}</a></b>{mid}
+      <div class="promo-cta"><a class="btn btn-ghost btn-sm" href="{rel}products/{slug}.html">了解產品</a>{add_btn(slug,'加入購物車','btn btn-primary btn-sm',vid=cart_vid(slug,pick) if pick and cart_addable(slug) else None,src=src,alt_label='立即搶購')}</div></div>
+    </div>'''
+
+def promo_series_offers(k, rel):
+    # 系列頁頁首下方：只列這個系列裡正在特價的產品（已有設計橫幅的系列不重複放）
+    if not PROMO or PROMO.get('series_banners',{}).get(k): return ''
+    prods=SERIES[k]['products']
+    if any((PROMO.get('wide') or {}).get(x) for x in prods): return ''
+    items=[x for x in PROMO.get('items',[]) if x in prods and promo_offer(x)]
+    if not items: return ''
+    short=lambda x: (PROMO.get('strip',{}).get(x) or (re.sub(r'^[A-Za-z]+ ','',PRODUCTS[x]['name'])+promo_offer(x)[0],))[0]
+    text=f'{"、".join(short(x) for x in items)}，活動至 {PROMO["ends"]} 止；實際價格以官方商店結帳頁為準。'
+    cls=' '+PROMO['theme'] if PROMO.get('theme') else ''
+    return f'''<section class="promo-banner series{cls}"><div class="wrap">
+  <div class="promo-text"><span class="promo-eyebrow">{esc(PROMO['eyebrow'])}</span><h2>{esc(PROMO['title'])}</h2><p>{esc(text)}</p></div>
+  <div class="promo-tiles">{''.join(promo_tile(x, rel, src='series_promo') for x in items)}</div>
+</div></section>
+'''
+
 def promo_banner(rel):
     if not PROMO: return ''
     if PROMO.get('banner'):
@@ -1317,22 +1353,7 @@ def promo_banner(rel):
   <p class="note promo-note">活動至 {PROMO['ends']} 止；實際價格以官方商店結帳頁為準。</p>
 </div></section>
 '''
-    tiles=''
-    for slug in PROMO['items']:
-        p=PRODUCTS[slug]; o=promo_offer(slug); det=PROMO.get('detail',{}).get(slug)
-        pick=(PROMO.get('strip',{}).get(slug) or ('',None))[1]  # 活動規格（例如眼貼 6 盒）：按鈕直接把它加入購物車
-        if det:
-            img=f'<img src="{p["image"]}" alt="{esc(p["name"])}" loading="lazy">'
-            mid=f'<span class="promo-deal">{esc(o[0])}</span><div class="promo-detail">{esc(det)}</div>'
-        else:
-            off=round((1-p['price']/p['compare'])*100) if p.get('compare') else None
-            img=f'<img src="{promo_img(slug) or p["image"]}" alt="{esc(p["name"])} 特價" class="promo">'
-            mid=f'<div class="promo-price">{price_str(p,with_compare=True)}{f"<span class=promo-off>{off}% OFF</span>" if off else ""}</div>'
-        tiles+=f'''<div class="promo-tile">
-      <a class="promo-pic" href="{rel}products/{slug}.html">{img}</a>
-      <div class="promo-info"><b><a href="{rel}products/{slug}.html">{esc(p['name'])}</a></b>{mid}
-      <div class="promo-cta"><a class="btn btn-ghost btn-sm" href="{rel}products/{slug}.html">了解產品</a>{add_btn(slug,'加入購物車','btn btn-primary btn-sm',vid=cart_vid(slug,pick) if pick and cart_addable(slug) else None,src='promo',alt_label='立即搶購')}</div></div>
-    </div>'''
+    tiles=''.join(promo_tile(slug, rel) for slug in PROMO['items'])
     cls=' one' if len(PROMO['items'])==1 else (' stack' if len(PROMO['items'])>=3 else '')
     if len(PROMO['items'])==4: cls+=' four'  # 四項排成 2×2
     if PROMO.get('theme'): cls+=' '+PROMO['theme']
@@ -1424,7 +1445,7 @@ def build_home():
 def build_series():
     for k in SERIES_ORDER:
         s=SERIES[k]; rel='../'
-        cards=''.join(product_card(p,rel,wide=(len(s['products'])==1)) for p in s['products'])
+        cards=''.join(product_card(p,rel,wide=(len(s['products'])==1),promo=True) for p in s['products'])
         bundle=''
         if s.get('bundle'):
             b=PRODUCTS[s['bundle']]
@@ -1437,7 +1458,7 @@ def build_series():
         others=''.join(f'<a class="scard s-{o}" href="{rel}series/{o}.html"><div class="scard-pic">{series_card_img(o, rel)} loading="lazy"></div><span class="series-tag"><span class="dot"></span>{SERIES[o]["en"]}</span><h3>{SERIES[o]["name"]}</h3><div class="hook">{SERIES[o]["h1"]}</div><span class="go">看系列 →</span></a>' for o in SERIES_ORDER if o!=k)
         body=f'''
 {series_hero(k,rel)}
-{promo_series_banner(k, rel)}{''.join(promo_wide(x, rel) for x in s['products'])}<section class="sec"><div class="wrap">
+{promo_series_banner(k, rel)}{''.join(promo_wide(x, rel) for x in s['products'])}{promo_series_offers(k, rel)}<section class="sec"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">如果你也是這樣</span><h2>這個系列為誰而做</h2></div>
   <div class="grid-2" style="align-items:start">
     <ul class="hero-trust" style="display:grid;gap:12px;margin:0;font-size:16px">{sits}</ul>

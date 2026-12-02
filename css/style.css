@@ -968,3 +968,29 @@ body.cart-open .buybar,body.cart-open .sticky-cta,body.cart-open .lm-pop,body.ca
 .cart-more{display:block;width:100%;margin-top:6px;border:0;background:none;color:var(--green);font-weight:700;font-size:15px;padding:8px;cursor:pointer;font-family:var(--font)}
 .cart-note{font-size:12px;color:var(--ink-3);margin-top:2px;line-height:1.6;text-align:center}
 @media(max-width:480px){.cart-body{padding:14px 16px}.cart-foot{padding-left:16px;padding-right:16px}.cl{grid-template-columns:60px minmax(0,1fr) auto;gap:10px}.cl-pic img{width:60px;height:60px}}
+/* 系列頁優惠區：只列這個系列的優惠；左標題、右精簡卡片（左圖右文），手機上下排 */
+.promo-banner.series{padding:clamp(22px,3vw,36px) 0}
+.promo-banner.series .promo-text h2{font-size:clamp(28px,3.6vw,42px);margin:10px 0 6px}
+.promo-banner.series .promo-tiles{grid-template-columns:1fr;gap:12px}
+.promo-banner.series .promo-tile{display:grid;grid-template-columns:150px 1fr;border-radius:18px}
+.promo-banner.series .promo-pic{aspect-ratio:auto;background:var(--cream)}
+.promo-banner.series .promo-pic img{object-fit:cover}
+.promo-banner.series .promo-info{padding:18px 18px 18px 16px;gap:8px}
+.promo-banner.series .promo-info b{font-size:17px}
+@media(max-width:700px){
+  .promo-banner.series{padding:20px 0 22px}
+  .promo-banner.series .wrap{gap:14px}
+  .promo-banner.series .promo-text h2{font-size:26px;margin:8px 0 4px}
+  .promo-banner.series .promo-text p{font-size:14px}
+  .promo-banner.series .promo-tile{grid-template-columns:104px 1fr}
+  .promo-banner.series .promo-info{padding:12px;gap:6px}
+  .promo-banner.series .promo-info b{font-size:15px}
+  .promo-banner.series .promo-deal{font-size:13px;padding:3px 10px}
+  .promo-banner.series .promo-detail{font-size:13px}
+  .promo-banner.series .promo-cta .btn-ghost{display:none}  /* 圖與品名已連到產品頁 */
+  .promo-banner.series .promo-cta .btn{padding:7px 14px;font-size:13.5px}
+}
+/* 系列頁產品卡片的優惠說明：貼在價格上方 */
+.prod .card-promo{margin:4px 0 0;margin-top:auto;padding:8px 12px;font-size:14px;line-height:1.4}
+.prod .card-promo small{font-size:12.5px}
+.prod .card-promo+.foot{margin-top:0}
