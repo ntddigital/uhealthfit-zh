@@ -85,7 +85,7 @@
   if(CAT&&CAT.items&&!EN){(function(){
     var KEY='uhf_cart_v1', LAST='uhf_cart_last', MAXQ=20, KEEP=3*864e5;
     var over=document.documentElement.classList.contains('promo-over');
-    var items=[], dr=null, ov=null, lastFocus=null;
+    var items=[], dr=null, ov=null, lastFocus=null, isOpen=false; // isOpen 不靠 cart-open class 判斷（那個 class 在 requestAnimationFrame 才加，分頁在背景時不會跑）
     function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
     function money(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
     function ok(id){var e=CAT.items[id];return !!e&&!(over&&e.po);} // 活動結束後，活動期間才有的規格不再接受
@@ -133,12 +133,19 @@
       if(!items.length){
         var last=lastCart();
         body.innerHTML='<div class="cart-empty"><p>購物車是空的。</p>'+(last?'<p class="cart-last">剛才的購物車已送到官方商店結帳頁。還沒完成付款？</p><button type="button" class="btn btn-ghost btn-sm" data-restore>放回購物車</button>':'')+'<a class="btn btn-primary" href="/series/">看六大系列</a></div>';
-        foot.hidden=true; return;
+        foot.hidden=true; keepFocus(); return;
       }
       body.innerHTML=shipHtml()+'<ul class="cart-lines">'+items.map(lineHtml).join('')+'</ul>';
       foot.hidden=false;
       foot.querySelector('.cart-sub b').textContent=money(sum());
       foot.querySelector('.cart-go').href=checkoutUrl();
+      keepFocus();
+    }
+    // 重畫會換掉或藏起剛按的按鈕（例如結帳後藏起整個結帳區），焦點會掉到頁面上；購物車開著時把焦點移回關閉鈕
+    function keepFocus(){
+      var a=document.activeElement;
+      if(!dr||!isOpen||(dr.contains(a)&&a.offsetParent!==null)){return;}
+      var c=dr.querySelector('.cart-x'); if(c){c.focus({preventScroll:true});}
     }
     function build(){
       if(dr){return;}
@@ -156,13 +163,13 @@
       dr.addEventListener('click',function(ev){
         var t=ev.target;
         if(t.closest('.cart-x,[data-cart-close]')){close();return;}
-        if(t.closest('[data-restore]')){var l=lastCart();if(l){items=l;try{localStorage.removeItem(LAST);}catch(e){}save();render();track('cart_restore',gaData());}return;}
+        if(t.closest('[data-restore]')){var l=lastCart();if(l){items=l;try{localStorage.removeItem(LAST);}catch(e){}save();render();track('cart_restore',gaData());var g=dr.querySelector('.cart-go');if(g){g.focus();}}return;}
         var li=t.closest('.cl'); if(!li){return;}
         var id=li.getAttribute('data-id'), x=find(id); if(!x){return;}
         var qb=t.closest('[data-q]');
         if(qb){var d=parseInt(qb.getAttribute('data-q'),10), nq=Math.max(1,Math.min(cap(id),x.q+d));
           if(nq!==x.q){x.q=nq;save();render();gaEvent(d>0?'add_to_cart':'remove_from_cart',id,1,'cart');
-            var f=dr.querySelector('.cl[data-id="'+id+'"] [data-q="'+d+'"]'); if(f&&!f.disabled){f.focus();}}
+            var f=dr.querySelector('.cl[data-id="'+id+'"] [data-q="'+d+'"]'); if(!f||f.disabled){f=dr.querySelector('.cl[data-id="'+id+'"] [data-q="'+(-d)+'"]');} if(f&&!f.disabled){f.focus();}}
           return;}
         if(t.closest('[data-rm]')){items=items.filter(function(y){return y.id!==id;});save();render();gaEvent('remove_from_cart',id,x.q,'cart');var c=dr.querySelector('.cart-x');if(c){c.focus();}}
       });
@@ -175,9 +182,10 @@
         try{localStorage.setItem(LAST,JSON.stringify({items:items,at:Date.now()}));}catch(e){}
         setTimeout(function(){items=[];save();render();},300);
       });
-      // 焦點留在購物車裡（Tab 循環）；Esc 關閉
+      // Esc 關閉：掛在 document 上，焦點不在購物車裡（例如點了空白處）也能關
+      document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&isOpen){close();}});
+      // 焦點留在購物車裡（Tab 循環）
       dr.addEventListener('keydown',function(ev){
-        if(ev.key==='Escape'){close();return;}
         if(ev.key!=='Tab'){return;}
         var f=[].filter.call(dr.querySelectorAll('a[href],button:not([disabled])'),function(el){return el.offsetParent!==null;});
         if(!f.length){return;}
@@ -187,16 +195,16 @@
     }
     function open(byAdd){
       build(); render();
-      if(!dr.hidden){return;}
-      lastFocus=document.activeElement; ov.hidden=false; dr.hidden=false;
-      requestAnimationFrame(function(){document.body.classList.add('cart-open');});
+      if(isOpen){return;}
+      isOpen=true; lastFocus=document.activeElement; ov.hidden=false; dr.hidden=false;
+      requestAnimationFrame(function(){if(isOpen){document.body.classList.add('cart-open');}});
       var x=dr.querySelector('.cart-x'); if(x){x.focus({preventScroll:true});}
       if(items.length&&!byAdd){track('view_cart',gaData());} // 只有訪客自己打開購物車才算 view_cart；加入後自動打開的不算
     }
     function close(){
-      if(!dr||dr.hidden){return;}
-      document.body.classList.remove('cart-open');
-      setTimeout(function(){if(!document.body.classList.contains('cart-open')){ov.hidden=true;dr.hidden=true;}},260);
+      if(!dr||!isOpen){return;}
+      isOpen=false; document.body.classList.remove('cart-open');
+      setTimeout(function(){if(!isOpen){ov.hidden=true;dr.hidden=true;}},260);
       if(lastFocus&&lastFocus.focus&&document.contains(lastFocus)){lastFocus.focus({preventScroll:true});}
     }
     function add(id,src,btn){
