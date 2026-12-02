@@ -580,6 +580,7 @@ img.promo{object-fit:contain!important;object-position:center!important;backgrou
 .promo-banner.stack .promo-text h2{font-size:clamp(30px,4.2vw,48px);margin:10px 0 6px}
 .promo-banner.stack .promo-text p{max-width:none}
 .promo-banner.stack .promo-tiles{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+@media (min-width:701px){.promo-banner.stack.four .promo-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}  /* 四項優惠：桌機 2×2，手機照常一欄 */
 .promo-banner.stack .promo-tile{display:grid;grid-template-columns:128px 1fr;border-radius:18px}
 .promo-banner.stack .promo-pic{aspect-ratio:auto;background:var(--cream)}
 .promo-banner.stack .promo-pic img{object-fit:cover}
