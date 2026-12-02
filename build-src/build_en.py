@@ -6,7 +6,7 @@ and templates; it reuses build.py's helpers (write, clean links, lastmod, CSS/JS
 
 The English copy is NOT a translation of the Chinese pages: it is written for mainstream US readers
 (see build-src/BRIEF_EN.md). Every fact must match the English product pages on uhealthfit.com,
-which is where every "Buy" button goes (product pages: straight to Shopify checkout at shop.uhealthfit.com).
+where every purchase is completed: the cart on these pages (and "Buy now" on product pages) goes to Shopify checkout at shop.uhealthfit.com.
 
 Tracking: uhealthfit.com's own Google Tag Manager container (GTM-KR36VL29), which carries GA4
 G-BM2J1L0NM9 and Meta Pixel 1617768182710522. It loads only on us.uhealthfit.com, behind the same
@@ -17,7 +17,7 @@ import os, json, re, html as H
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SHOP = 'https://uhealthfit.com'                     # English store front (headless): product cards link to /products/<handle>
-CHECKOUT = 'https://shop.uhealthfit.com'            # the Shopify store behind it: product-page Buy buttons use cart permalinks /cart/<variant>:1
+CHECKOUT = 'https://shop.uhealthfit.com'            # the Shopify store behind it: cart checkout and Buy now use cart permalinks /cart/<variant>:<qty>,…
 # Shopify variant IDs, keyed by our product slug → our variant label ('default' for single-variant products).
 # These are the exact variants uhealthfit.com's own product pages put in the cart (its merchandiseId), checked 2026-12-01;
 # shop.uhealthfit.com also has older duplicate eye-patch listings — don't use those. Every permalink below returned a USD checkout.
@@ -36,10 +36,20 @@ VARIANT_IDS = {
  'lifting-serum': {'default': 48365937426602},
  'enerbalance': {'default': 49124698620074},
 }
+def vid(slug, label='default'):
+    v = VARIANT_IDS.get(slug, {}).get(label)
+    if not v: raise SystemExit(f'VARIANT_IDS is missing {slug} / {label!r}')
+    return v
 def cart(slug, label='default'):
-    vid = VARIANT_IDS.get(slug, {}).get(label)
-    if not vid: raise SystemExit(f'VARIANT_IDS is missing {slug} / {label!r}')
-    return f'{CHECKOUT}/cart/{vid}:1'
+    return f'{CHECKOUT}/cart/{vid(slug, label)}:1'
+# The cart (main.js) sends GA4 ecommerce events the way uhealthfit.com does: item_id = variant ID, item_name = uhealthfit.com's own
+# product name, item_category = collection slug (read from its view_item / add_to_cart dataLayer events, 2026-12-02). Same names here,
+# so the GA4 item reports for these pages and for uhealthfit.com line up.
+GA_NAMES = {'eye-patches': 'WiseQuest Eye Patches', 'eye-patches-trial': 'WiseQuest Eye Patches', 'lumiview': 'WiseQuest LUMIVIEW',
+            'eye-cream': 'WiseQuest Herbal Soothing & Repair Eye Cream', 'dentaforte': 'WiseQuest Dentaforte', 'enerbalance': 'WiseQuest EnerBalance',
+            'calmoon': 'WiseQuest CALMOON', 'herbalflow': 'WiseQuest HERBALFLOW', 'soothing-cream': 'WiseQuest Herbal Soothing & Repair Cream',
+            'clarifying-cream': 'WiseQuest Herbal Clarifying Cream', 'lifting-serum': 'WiseQuest Herbal Lifting & Revitalizing Serum'}
+CART_FREE = {'eye': 79, 'other': 200}   # free US shipping: eye patches over $79, everything else over $200 (uhealthfit.com shipping banner)
 U = 'https://uhealthfit.com'                        # image host
 LOGO_EN = f'{U}/uhealthfit/uhealthfit_logo.svg'
 GTM_EN = 'GTM-KR36VL29'                            # uhealthfit.com container (GA4 G-BM2J1L0NM9 + Meta Pixel 1617768182710522 inside)
@@ -444,17 +454,17 @@ P = {
 
 # $6 two-night trial: its own page (like the Chinese products/eye-patches-trial), not counted in "N products".
 # uhealthfit.com has no separate trial product — "2-Day Trial" is the first option on the eye patch page, and the
-# trial is its own Shopify variant, so its Buy button goes straight to checkout (see VARIANT_IDS).
+# trial is its own Shopify variant, so it can go in the cart or straight to checkout (see VARIANT_IDS).
 P['eye-patches-trial'] = dict(P['eye-patches'], name='WiseQuest Eye Patches · 2-Night Trial', short='Eye Patches 2-Night Trial', line='Cooling hydrogel eye patches · trial size',
    badge=('badge-star', '$6 trial'), hook='Try two nights before you decide',
    desc='The same Japanese cooling eye patches, in a two-night trial size. $6, shipping included.',
    long="Not sure whether a cooling eye ritual is for you? That's what the trial is for. It's the same preservative-free hydrogel patch, made in Japan — nine herbs from a classic Chinese eye formula, with borneol and mint for the cooling feel — in a size made for two nights of the full six-patch routine. Try it at bedtime, see how it fits your evenings, then decide.",
    spec='Enough for 2 nights at 6 patches a night', price=6, price_note='2 nights · shipping included', variants=None, trial=False,
-   ship='Shipping included', buy_label='Try 2 nights for $6', flow1=('Straight to checkout', 'with the trial already in your cart'),
+   ship='Shipping included',
    yes=["Trying cooling herbal eye patches for the first time", "Screen-heavy days and a wind-down ritual that isn't another screen", "Wanting to feel the cooling sensation before buying a full box"],
    faq=[("How is the trial different from a full box?", "It's the same patch and the same formula, made in Japan. The trial covers two nights of the full six-patch routine; a box of 60 patches covers about 10 nights."),
         ("What does it cost?", "$6, shipping included."),
-        ("How do I order it?", "Tap the button: it takes you straight to secure checkout at the official store, with the trial already in your cart."),
+        ("How do I order it?", "Add it to your cart — on its own or with anything else — and check out at the official store. Or tap Buy now to go straight to secure checkout with just the trial."),
         ("How many patches do I use a night?", "Six before bed: at the inner corner, outer corner and below each eye — on the skin, never on the eye. Patch test on the inner forearm for 24 hours before first use."),
         ("Is it normal for my eyes to water a little?", "The cooling ingredients can make some people's eyes water a little. If you feel stinging or irritation, remove the patches and rinse with water."),
         ("What if I like them?", "A box of 60 patches is $29.90, and a month of nightly use (3 boxes) is $84. If the ritual isn't for you, you've spent $6.")],
@@ -464,6 +474,51 @@ PRODUCT_PAGES = PRODUCT_ORDER + ['eye-patches-trial']
 def coll_items(k):
     """Products listed under a collection in the nav and on the all-products page (incl. the trial page)."""
     c = COLL[k]; return c['products'] + ([c['trial']] if c.get('trial') else [])
+
+# ───────────────────────────── Cart (same cart as the Chinese pages, main.js) ─────────────────────────────
+# The cart lives in the visitor's browser (localStorage, separate from the Chinese cart: different store, different variant IDs).
+# Check out = one Shopify cart permalink with every line (shop.uhealthfit.com/cart/ID:qty,ID:qty). Names, sizes, prices and
+# images come from js/cart-data-en.js, generated below from P / VARIANT_IDS — change a price here and rebuild.
+def _money(s): return float(str(s).replace('$', '').replace(',', ''))
+
+def cart_variants(slug):
+    """[(size label, price, variant id)]; single-size products get one entry labelled with price_note."""
+    p = P[slug]
+    if p.get('variants'): return [(n, _money(pr), vid(slug, n)) for n, pr, t, best in p['variants']]
+    return [(p['price_note'], float(p['price']), vid(slug))]
+
+def default_vid(slug, label=None):
+    # without a size picker (cards, guides, home), add the size whose price the card shows (eye patches: 1 box $29.90)
+    vs = cart_variants(slug)
+    if label: return next(v for n, pr, v in vs if n == label)
+    return next((v for n, pr, v in vs if abs(pr - float(P[slug]['price'])) < 0.005), vs[0][2])
+
+def add_btn(slug, label, cls='btn btn-primary', src='', style='', variant=None):
+    st = f' style="{style}"' if style else ''; ds = f' data-src="{src}"' if src else ''
+    return f'<button type="button" class="{cls} add-cart" data-add="{default_vid(slug, variant)}" data-product="{slug}"{ds}{st}>{label}</button>'
+
+def cart_catalog():
+    items = {}
+    for slug in ['eye-patches-trial'] + PRODUCT_ORDER:  # trial first: the eye patch page's "2-night trial" size is the same variant
+        p = P[slug]; one = not p.get('variants')
+        for n, price, v in cart_variants(slug):
+            k = str(v)
+            if k in items: continue
+            e = dict(s=slug, n=p['name'], v=n, p=price, img=p['image'].replace('-1200.avif', '-800.avif'), g='eye' if slug in ('eye-patches', 'eye-patches-trial') else 'other',
+                     id=k, gn=GA_NAMES[slug], c=COLL[p['coll']]['slug'])
+            if one: e['one'] = 1
+            else: e['gv'] = f'{GA_NAMES[slug]} · {n}'  # uhealthfit.com's item_variant format, e.g. "WiseQuest Dentaforte · 1 bottle"
+            items[k] = e
+    return {'shop': CHECKOUT, 'free': CART_FREE, 'items': items}
+
+_CART_JS = []
+def cart_js():
+    if not _CART_JS:
+        _CART_JS.append('/* Generated by build-src/build_en.py — do not edit: sizes, prices and GA4 item data for the English cart */\nwindow.UHF_CART='
+                        + json.dumps(cart_catalog(), ensure_ascii=False, separators=(',', ':')) + ';\n')
+    return _CART_JS[0]
+def cart_ver():
+    import hashlib; return hashlib.md5(cart_js().encode('utf8')).hexdigest()[:8]
 
 def price_s(v):
     return f'${v:,.2f}'
@@ -614,7 +669,7 @@ def nav(active=''):
       <li>{a(L('en/about.html'), 'About', 'about')}</li>
       <li>{a(L('en/faq.html'), 'FAQ', 'faq')}</li>
     </ul></nav>
-    <div class="nav-cta"><a class="lang-switch" href="__ALT__" hreflang="zh-Hant" lang="zh-Hant" aria-label="切換到中文網站">中文</a><a class="btn btn-primary btn-sm" href="{L('en/collections/index.html')}">Shop</a><button class="menu-btn" aria-label="Open menu" aria-expanded="false"><span></span></button></div>
+    <div class="nav-cta"><a class="lang-switch" href="__ALT__" hreflang="zh-Hant" lang="zh-Hant" aria-label="切換到中文網站">中文</a><a class="btn btn-primary btn-sm" href="{L('en/collections/index.html')}">Shop</a><button class="cart-btn" type="button" data-cart-open aria-label="Cart" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.6 8H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.4" fill="currentColor"/><circle cx="17" cy="19.5" r="1.4" fill="currentColor"/></svg><span class="cart-count" hidden>0</span></button><button class="menu-btn" aria-label="Open menu" aria-expanded="false"><span></span></button></div>
   </div>
   <div class="mobile-menu"><div class="wrap">
     <a href="{L('en/index.html')}">Home</a>
@@ -651,12 +706,10 @@ def footer(B):
   <div class="cc-btns"><button type="button" class="btn btn-ghost btn-sm" data-cc="0">Necessary only</button><button type="button" class="btn btn-ghost btn-sm" data-cc="a">Analytics only</button><button type="button" class="btn btn-primary btn-sm" data-cc="1">Accept all</button></div>
 </div></div>
 <button class="to-top" type="button" aria-label="Back to top" hidden>↑</button>
+<script src="/js/cart-data-en.js?v={cart_ver()}" defer></script>
 <script src="/js/main.js?v={B.JS_VER}" defer></script>
 </body></html>
 '''
-
-def buy_attrs(slug, label=None):
-    return f'class="btn btn-primary{" btn-sm" if label == "sm" else ""} ext" data-product="{slug}" href="{shop(P[slug]["handle"])}" target="_blank" rel="noopener"'
 
 def product_card(slug, wide=False):
     p = P[slug]
@@ -668,7 +721,7 @@ def product_card(slug, wide=False):
     <div class="hook">{esc(p['hook'])}</div>
     <p class="desc">{esc(p['desc'])}</p>
     <p class="herbs"><b>Key ingredients:</b> {esc(p['key'])}</p>
-    <div class="foot"><div class="price">{price_html(p)}<small>{esc(p['price_note'])}</small></div><div style="display:flex;gap:8px"><a class="btn btn-ghost btn-sm" href="{L(ppath(slug))}">Details</a><a {buy_attrs(slug, 'sm')}>Buy</a></div></div>
+    <div class="foot"><div class="price">{price_html(p)}<small>{esc(p['price_note'])}</small></div><div style="display:flex;gap:8px"><a class="btn btn-ghost btn-sm" href="{L(ppath(slug))}">Details</a>{add_btn(slug, 'Add to cart', 'btn btn-primary btn-sm', src='card')}</div></div>
   </div>
 </article>'''
 
@@ -847,10 +900,10 @@ def build_home(B):
 </div></section>
 
 <section class="sec"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">How buying works</span><h2>Learn here, check out at the official store</h2><p class="lead">This site helps you choose. When you're ready, Buy takes you to the official UHealthFit store — WiseQuest's own store — for secure checkout.</p></div>
+  <div class="sec-head"><span class="eyebrow">How buying works</span><h2>Learn here, check out at the official store</h2><p class="lead">This site helps you choose. Add what you like to your cart, then check out once at the official UHealthFit store — WiseQuest's own store.</p></div>
   <div class="steps">
     <div class="step"><div class="k">1</div><h3>Choose here</h3><p>Read the collection and product pages, or a buying guide, to find the right starting point and quantity.</p><div class="why">Not sure? Take the 30-second quiz.</div></div>
-    <div class="step"><div class="k">2</div><h3>Check out at the official store</h3><p>On a product page, Buy goes straight to secure checkout with your size already chosen. Pay with major cards, Apple Pay, Google Pay or Shop Pay.</p><div class="why">Free US shipping: patches over $79, everything else over $200.</div></div>
+    <div class="step"><div class="k">2</div><h3>Add to cart, check out once</h3><p>Put different products in one cart and tap Check out to pay at the official store — or tap Buy now on a product page for just that item. Pay with major cards, Apple Pay, Google Pay or Shop Pay.</p><div class="why">Free US shipping: patches over $79, everything else over $200.</div></div>
     <div class="step"><div class="k">3</div><h3>Shipped within 48 hours</h3><p>Orders are handled within 48 business hours, with tracking by email. Unopened items can be returned within 30 days.</p><div class="why">Questions? service@uhealthfit.com</div></div>
   </div>
 </div></section>
@@ -859,8 +912,8 @@ def build_home(B):
   <div class="l"><span class="eyebrow">The easiest way to start</span><h2>Try two nights for $6</h2><p>A two-night trial of our Japanese cooling eye patches — enough to see whether the ritual fits your evenings. Shipping is included.</p>
     <div class="big">$6<small> / 2-night trial</small></div>
     <ul><li>Made in Japan · preservative-free · worn on the skin, never on the eye</li><li>Like them? 1 box $29.90 · 3-box month pack $84</li><li>30-day returns on unopened items</li></ul>
-    <a class="btn btn-accent ext" data-product="eye-patches-trial" href="{cart('eye-patches-trial')}" target="_blank" rel="noopener">Try two nights for $6</a>
-    <p style="margin-top:12px;font-size:14px;color:rgba(255,255,255,.85)">Goes straight to secure checkout with the trial in your cart. <a href="{L(ppath('eye-patches-trial'))}" style="color:#fff;font-weight:700;text-decoration:underline">How the trial works →</a></p></div>
+    {add_btn('eye-patches-trial', 'Add the $6 trial to cart', 'btn btn-accent', src='home_trial')}
+    <p style="margin-top:12px;font-size:14px;color:rgba(255,255,255,.85)">Check out at the official store, on its own or with anything else in your cart. <a href="{L(ppath('eye-patches-trial'))}" style="color:#fff;font-weight:700;text-decoration:underline">How the trial works →</a></p></div>
   <div class="r"><img src="{U}/products/eye-patches/2-day-trial.png" alt="WiseQuest Eye Patches two-night trial pack" loading="lazy"></div>
 </div></div></section>
 {journey('home')}
@@ -902,7 +955,7 @@ def build_collections(B):
   <div class="grid-3">{reframe}</div>
 </div></section>
 <section class="sec" id="products"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">{c['name']} · products</span><h2>What to choose, and how to use it</h2><p class="lead">Prices in USD. “Buy” opens the product page in the official store for secure checkout; “Details” has the full ingredient list, directions and FAQs.</p></div>
+  <div class="sec-head"><span class="eyebrow">{c['name']} · products</span><h2>What to choose, and how to use it</h2><p class="lead">Prices in USD. “Add to cart” lets you check out several products together at the official store; “Details” has the full ingredient list, directions and FAQs.</p></div>
   <div class="pgrid{' pgrid-1' if len(c['products']) == 1 else ''}">{cards}</div>
   <div class="pull" style="margin-top:24px">{esc(c['combo'][0])}<small style="font-size:15px;color:var(--ink)">{esc(c['combo'][1])}</small></div>
   <p class="note" style="margin-top:18px;text-align:center">{'Capsules are dietary supplements' + (' and topicals are cosmetics' if not all(P[s]['kind'] == 'supplement' for s in c['products']) else '') if supp else 'These are cosmetics'} — not medicines, and not intended to diagnose, treat, cure or prevent any disease. Individual experiences vary.</p>
@@ -938,23 +991,27 @@ def build_collections_index(B):
 def build_products(B):
     for slug in PRODUCT_PAGES:
         p = P[slug]; k = p['coll']; c = COLL[k]; path = ppath(slug)
-        # Buy goes straight to Shopify checkout (cart permalink); with several sizes, a picker swaps the link (main.js)
+        # Add to cart (check out with other products) + Buy now (straight to Shopify checkout with just this item, cart permalink).
+        # With several sizes, the picker switches both buttons (main.js).
         picker = bool(p.get('variants'))
         if picker:
             best_label, best_price = next(((n, pr) for n, pr, t, b in p['variants'] if b), tuple(p['variants'][0][:2]))
             url = cart(slug, best_label)
             variants = ('<fieldset class="variants pick"><legend>Choose a size</legend>' + ''.join(
-                f'<label class="{"best" if best else ""}"><input type="radio" name="v-{slug}" value="{esc(n)}" data-href="{cart(slug, n)}" data-price="{pr}"{" checked" if best else ""}>'
+                f'<label class="{"best" if best else ""}"><input type="radio" name="v-{slug}" value="{esc(n)}" data-href="{cart(slug, n)}" data-vid="{vid(slug, n)}" data-price="{pr}"{" checked" if best else ""}>'
                 f'<span>{esc(n)}{(" <span class=tag>· " + esc(t) + "</span>") if t else ""}</span><b>{pr}</b></label>' for n, pr, t, best in p['variants']) + '</fieldset>')
         else:
             best_label, best_price, url, variants = '', price_s(p['price']), cart(slug), ''
         dv = f' data-variant="{esc(best_label)}"' if picker else ''
         sel = f' <span class="bb-sel">· {best_price}</span>' if picker else ''
-        trial = (f'<a class="btn btn-ghost btn-block ext" style="margin-top:8px" data-product="{slug}-trial" href="{cart("eye-patches-trial")}" target="_blank" rel="noopener">Start with the $6 two-night trial</a>'
-                 f'<p class="note" style="margin-top:6px"><a href="{L(ppath("eye-patches-trial"))}" style="color:var(--green);font-weight:700">About the trial →</a></p>') if p.get('trial') else ''
-        note = (f'<p class="note" style="margin-top:8px">Buy takes you straight to secure checkout at the official store; prices at checkout apply. '
+        best_vid = default_vid(slug, best_label if picker else None)
+        main_btn = (f'<div class="buy-row"><button type="button" class="btn btn-primary add-cart" data-add="{best_vid}" data-product="{slug}" data-src="pdp">Add to cart{sel}</button>'
+                    f'<a class="btn btn-ghost buy-now ext" data-product="{slug}"{dv} href="{url}" target="_blank" rel="noopener">Buy now</a></div>')
+        trial = (add_btn('eye-patches-trial', 'Start with the $6 two-night trial', 'btn btn-ghost btn-block', src='pdp_trial', style='margin-top:8px')
+                 + f'<p class="note" style="margin-top:6px"><a href="{L(ppath("eye-patches-trial"))}" style="color:var(--green);font-weight:700">About the trial →</a></p>') if p.get('trial') else ''
+        note = (f'<p class="note" style="margin-top:8px">Add to cart to check out together with other products, or tap Buy now for just this one. Checkout happens at the official store; prices at checkout apply. '
                 f'Prefer to look around first? <a class="ext" href="{shop(p["handle"])}" target="_blank" rel="noopener" style="text-decoration:underline">See it in the official store</a>.</p>')
-        f1 = p.get('flow1') or (('Pick a size', 'above — Buy goes straight to checkout') if picker else ('Straight to checkout', 'no extra steps'))
+        f1 = ('Pick a size', 'then add to cart or buy now') if picker else ('Add to cart', 'or buy just this one now')
         cross = ''.join(product_card(x) for x in p['cross'])
         yes = ''.join(f'<li>{esc(x)}</li>' for x in p['yes']); no = ''.join(f'<li>{esc(x)}</li>' for x in p['no'])
         kind_label = 'Dietary supplement' if p['kind'] == 'supplement' else 'Cosmetic'
@@ -971,7 +1028,7 @@ def build_products(B):
     <div class="buybox">
       <div class="row"><div class="price">{price_html(p)}<small>{esc(p['price_note'])} · USD</small></div>{f'<span class="badge {p["badge"][0]}">{p["badge"][1]}</span>' if p.get('badge') else ''}</div>
       {variants}
-      <a class="btn btn-primary btn-block ext" data-product="{slug}"{dv} href="{url}" target="_blank" rel="noopener">{p.get('buy_label', 'Buy now')}{sel}</a>
+      {main_btn}
       {trial}
       <ul class="micro"><li>Secure checkout at the official store</li><li>{p.get('ship') or FREE_SHIP(slug)}</li><li>Ships within 48 business hours</li><li>30-day returns, unopened</li></ul>
       {note}
@@ -1005,7 +1062,7 @@ def build_products(B):
   <div class="pgrid">{cross}</div>
 </div></section>
 {journey('product', product=slug)}
-<div class="buybar"><div class="wrap"><div class="t"><span class="price">{best_price}</span><span class="bb-name">{esc(p['short'])}{(' · ' + esc(best_label)) if picker else (' · ' + esc(p['price_note']))}</span></div><a class="btn btn-primary ext" data-product="{slug}"{dv} href="{url}" target="_blank" rel="noopener">Buy</a></div></div>
+<div class="buybar"><div class="wrap"><div class="t"><span class="price">{best_price}</span><span class="bb-name">{esc(p['short'])}{(' · ' + esc(best_label)) if picker else (' · ' + esc(p['price_note']))}</span></div><button type="button" class="btn btn-primary add-cart" data-add="{best_vid}" data-product="{slug}" data-src="buybar">Add to cart</button></div></div>
 <script type="application/ld+json">{faq_ld(p['faq'])}</script>
 <script type="application/ld+json">{ld}</script>
 '''
@@ -1027,7 +1084,7 @@ def build_products_index(B):
 <section class="hero"><div class="wrap" style="grid-template-columns:1fr"><div>
   <div class="crumbs"><a href="{L('en/index.html')}">Home</a><span>›</span><span>All products</span></div>
   <span class="eyebrow">All products · {len(PRODUCT_ORDER)}</span><h1>The whole WiseQuest line, on one page</h1>
-  <p class="lead" style="max-width:760px">Grouped by concern. “Details” shows the full ingredient list, directions and FAQs; “Buy” opens the product page in the official store for secure checkout. Prices in USD; prices at checkout apply.</p>
+  <p class="lead" style="max-width:760px">Grouped by concern. “Details” shows the full ingredient list, directions and FAQs; “Add to cart” lets you check out several products together at the official store. Prices in USD; prices at checkout apply.</p>
   {chips}
 </div></div></section>
 {secs}
@@ -1062,7 +1119,7 @@ def build_guides(B):
         pp = p.get('primary_product')
         if pp in P:
             prod = P[pp]
-            box = f'<div class="pbox"><img src="{prod["image"].replace("-1200.avif", "-800.avif")}" alt="{esc(prod["name"])}" style="object-fit:contain"><b>{esc(prod["short"])}</b><div class="price">{price_html(prod)}</div><p>{esc(prod["hook"])}</p><a class="btn btn-primary btn-sm btn-block" href="{L(ppath(pp))}">See ingredients &amp; details</a><a class="btn btn-ghost btn-sm btn-block ext" style="margin-top:8px" data-product="{pp}" href="{shop(prod["handle"])}" target="_blank" rel="noopener">Buy now</a></div>'
+            box = f'<div class="pbox"><img src="{prod["image"].replace("-1200.avif", "-800.avif")}" alt="{esc(prod["name"])}" style="object-fit:contain"><b>{esc(prod["short"])}</b><div class="price">{price_html(prod)}</div><p>{esc(prod["hook"])}</p><a class="btn btn-primary btn-sm btn-block" href="{L(ppath(pp))}">See ingredients &amp; details</a>{add_btn(pp, "Add to cart", "btn btn-ghost btn-sm btn-block", src="post", style="margin-top:8px")}</div>'
         else:
             box = f'<div class="pbox"><b>Our approach to herbs</b><p style="margin-top:8px">How we use Chinese herbalism, and where we draw the lines on quality and claims.</p><a class="btn btn-primary btn-sm btn-block" href="{L("en/approach.html")}">Read our approach</a></div>'
         ld = json.dumps({"@context": "https://schema.org", "@type": "Article", "headline": p['title'], "description": p['description'], "image": cover(p, og=True), "datePublished": p.get('date', '2026-11-04'), "inLanguage": "en-US",
@@ -1235,7 +1292,7 @@ def build_about(B):
 </div></section>
 <section class="sec bg-green-light"><div class="wrap" style="max-width:860px">
   <div class="sec-head"><span class="eyebrow">About this site</span><h2>A guide to the WiseQuest line</h2></div>
-  <p class="lead" style="font-size:17px">us.uhealthfit.com explains the WiseQuest line — product details, ingredient explainers and buying guides. When you're ready to buy, our Buy buttons take you to the official UHealthFit store for secure checkout. Questions about an order, shipping or returns: <a href="mailto:service@uhealthfit.com" style="color:var(--green);font-weight:700">service@uhealthfit.com</a>, or see the <a href="{L('en/faq.html')}" style="color:var(--green);font-weight:700">FAQ</a>.</p>
+  <p class="lead" style="font-size:17px">us.uhealthfit.com explains the WiseQuest line — product details, ingredient explainers and buying guides. When you're ready to buy, add products to the cart here and check out securely at the official UHealthFit store. Questions about an order, shipping or returns: <a href="mailto:service@uhealthfit.com" style="color:var(--green);font-weight:700">service@uhealthfit.com</a>, or see the <a href="{L('en/faq.html')}" style="color:var(--green);font-weight:700">FAQ</a>.</p>
 </div></section>
 {journey('about')}
 {sticky()}
@@ -1256,7 +1313,7 @@ FAQS = {
   ("What about contaminants in Chinese herbs?", "It's a fair question for any imported botanical. Our finished products are third-party tested for purity. For product-specific questions, email service@uhealthfit.com."),
   ("Could these interact with my medication?", "Possibly. Several botanicals, including salvia, dong quai and schisandra, can interact with blood thinners such as warfarin, and Calmoon shouldn't be combined with sedatives without medical advice. Bring the label to your doctor or pharmacist.")],
  'Buying, shipping & returns': [
-  ("Can I check out on this site?", "No. This site helps you choose; on our product pages, Buy takes you straight to checkout in our official store at uhealthfit.com — WiseQuest's own store — with the size you picked, for secure checkout with major cards, Apple Pay, Google Pay or Shop Pay."),
+  ("Can I check out on this site?", "Payment happens at our official store at uhealthfit.com — WiseQuest's own store. Add products to the cart on this site, then tap Check out: everything in your cart goes to secure checkout at the official store, where you can pay with major cards, Apple Pay, Google Pay or Shop Pay. Buying just one item? Buy now on its product page goes straight to checkout with the size you picked."),
   ("How much is shipping, and how fast is it?", "Orders are handled within 48 business hours. US shipping is free on eye patches over $79 and on everything else over $200; otherwise the cost is shown at checkout. Eye patches ship from a warehouse near you; capsules and skincare ship by USPS from the US warehouse, so a mixed order can arrive in separate parcels."),
   ("Can I return something?", "Unopened items can be returned within 30 days. Email service@uhealthfit.com to start a return, and see the refund policy in the official store for details."),
   ("What does the $6 trial include?", "Two nights of WiseQuest Eye Patches, shipping included.")],
@@ -1295,5 +1352,7 @@ def build(B):
     """Build every English page. Returns the indexable paths for the sitemap."""
     build_home(B); build_collections(B); build_collections_index(B); build_products(B); build_products_index(B)
     build_guides(B); build_quiz(B); build_approach(B); build_about(B); build_faq(B); build_404(B)
+    os.makedirs(os.path.join(B.DIST, 'js'), exist_ok=True)
+    with open(os.path.join(B.DIST, 'js', 'cart-data-en.js'), 'w', encoding='utf8') as f: f.write(cart_js())  # loaded by the English footer
     return (['en/index.html', 'en/collections/index.html'] + [cpath(k) for k in COLL_ORDER] + ['en/products/index.html'] + [ppath(s) for s in PRODUCT_PAGES]
             + ['en/guides/index.html'] + [gpath(p['slug']) for p in POSTS] + ['en/quiz.html', 'en/approach.html', 'en/about.html', 'en/faq.html'])
