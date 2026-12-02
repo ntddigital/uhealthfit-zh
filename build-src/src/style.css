@@ -923,6 +923,9 @@ body.cc-on .sticky-cta,body.cc-on .buybar{visibility:hidden}
 .buy-row .btn{margin-top:0;padding-left:16px;padding-right:16px}
 .buy-row .btn-primary{flex:1.7}
 .buy-row .btn-ghost{flex:1}
+/* 手機：「加入購物車 · 價格」和「直接結帳」上下排，價格較長的規格（例如 $303.45）也不會撐寬頁面或把字擠成兩行 */
+.pdp .wrap>*{min-width:0}
+@media(max-width:480px){.buy-row{flex-direction:column;gap:8px}.buy-row .btn{flex:none;width:100%}}
 .add-cart.added{background:var(--green-mid)}
 .cart-ov{position:fixed;inset:0;z-index:95;background:rgba(8,32,15,.45);opacity:0;transition:opacity .25s}
 .cart{position:fixed;top:0;right:0;bottom:0;z-index:96;width:min(420px,100vw);background:#fff;display:flex;flex-direction:column;box-shadow:-20px 0 50px rgba(8,32,15,.2);transform:translateX(100%);transition:transform .26s ease}
