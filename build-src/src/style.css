@@ -376,7 +376,7 @@ h3{font-size:20px;font-weight:700}
 .buybar.show{transform:none}
 .buybar .wrap{display:flex;align-items:center;justify-content:space-between;gap:14px}
 .buybar .t{font-weight:700;font-size:15px;display:flex;gap:10px;align-items:baseline;min-width:0}
-.buybar .t .price{font-size:18px;color:var(--ink);font-weight:800}
+.buybar .t .price{font-size:18px;color:var(--ink);font-weight:800;flex:none;overflow:visible}
 .buybar .t span{color:var(--ink-3);font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(max-width:600px){.buybar .t span:not(.price){display:none}.buybar .btn{padding:12px 18px;font-size:15px}}
 .sticky-cta{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:none;gap:10px}
@@ -630,6 +630,8 @@ img.promo{object-fit:contain!important;object-position:center!important;backgrou
 @media(max-width:900px){.pdp-promo{display:flex;flex-direction:column;align-items:center;gap:2px;background:#FDF0E6;border-bottom:1px solid #F1CDB3;color:#8E3B16;padding:10px 16px;text-align:center;font-weight:800;font-size:15px;line-height:1.4;text-decoration:none}.pdp-promo .pp-s{font-weight:600;font-size:12px;color:#A0664A}}
 .buybar .t .bb-promo{color:#8E3B16;font-weight:700;font-size:13px;white-space:nowrap}
 @media(max-width:600px){.buybar .t span.bb-promo{display:inline}}
+/* 手機底部購買列：價格一律完整顯示（不被活動標籤擠成「$238.…」）；外層已有左右 16px，拿掉 .wrap 的 20px 讓出寬度給活動標籤，空間不夠時只截標籤 */
+@media(max-width:600px){.buybar .wrap{padding:0;gap:10px}.buybar .t{gap:8px}}
 .promo-more{margin-top:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .promo-more-h{font-weight:800;color:#8E3B16;font-size:15px}
 .promo-more-h small{display:block;font-weight:600;font-size:12px;color:#A0664A}
