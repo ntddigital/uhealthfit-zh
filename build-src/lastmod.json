@@ -56,11 +56,11 @@
   "date": "2026-12-02"
  },
  "blog/dentaforte-ten-herbs-explained.html": {
-  "hash": "83be0fba1b098609b5a740c83930869d",
+  "hash": "b89ea7f2c3c4d61cc7828d467914ec4d",
   "date": "2026-12-02"
  },
  "blog/dentaforte-which-pack-holiday-offer.html": {
-  "hash": "a5e43651a379f6941487ceca806aba05",
+  "hash": "6a6b04898f24098961d4435bb535afa6",
   "date": "2026-12-02"
  },
  "blog/eye-care-gift-for-parents.html": {
@@ -112,11 +112,11 @@
   "date": "2026-12-02"
  },
  "blog/holiday-feast-bloating-care.html": {
-  "hash": "98b1dd76e6ea8dfe0611ccbae6c79f22",
+  "hash": "9afb16ddbe47220b48ac161b7b89aa43",
   "date": "2026-12-02"
  },
  "blog/holiday-gift-for-parents-herbal.html": {
-  "hash": "4e735aa17c77d7e3757daaae2f086f15",
+  "hash": "f3765c58029356ad6339110fc0c17e0a",
   "date": "2026-12-02"
  },
  "blog/holiday-gift-parents-gum-care.html": {
@@ -124,7 +124,7 @@
   "date": "2026-12-02"
  },
  "blog/holiday-parents-supplement-schedule.html": {
-  "hash": "b4e4f3e052b2933749eed59e9d8ec137",
+  "hash": "8ef1fce953ec10a3b5d4ac560ddc757b",
   "date": "2026-12-02"
  },
  "blog/index.html": {
@@ -136,11 +136,11 @@
   "date": "2026-12-02"
  },
  "blog/nasolabial-lines-serum-guide.html": {
-  "hash": "599c4ea233e5323f090c3d13d2fa15d6",
+  "hash": "8fafc65346d34cd2756d4fb7c0b025e3",
   "date": "2026-12-02"
  },
  "blog/peptide-ceramide-hyaluronic-serum-guide.html": {
-  "hash": "d860fda0007293e1facd9a944cc1c35a",
+  "hash": "d325f90f17ef2978dfb06849b5d3478c",
   "date": "2026-12-02"
  },
  "blog/poria-chinese-yam-everyday-herbs.html": {
@@ -176,8 +176,8 @@
   "date": "2026-12-01"
  },
  "en/collections/dental-health.html": {
-  "hash": "3355d9f92aae2c1b4e070caff8fad8e4",
-  "date": "2026-12-01"
+  "hash": "9f500e5d9aea132ebe27fe400c340e13",
+  "date": "2026-12-02"
  },
  "en/collections/digestive-health.html": {
   "hash": "5119405f73ff007530e568f8a4204b4a",
@@ -196,8 +196,8 @@
   "date": "2026-12-01"
  },
  "en/collections/skin-health.html": {
-  "hash": "0e1f689bb5a22c6a42c8312e238a52a4",
-  "date": "2026-12-01"
+  "hash": "112cfaa453d2cd5b6e9c44a73c1fcc86",
+  "date": "2026-12-02"
  },
  "en/collections/sleep-health.html": {
   "hash": "310ddfad44751fa025957c8d09368e22",
@@ -212,16 +212,24 @@
   "date": "2026-12-01"
  },
  "en/guides/cica-oatmeal-reactive-skin-routine.html": {
-  "hash": "bb1174408adec5b325839e772bda4a04",
-  "date": "2026-12-01"
+  "hash": "3aad76f1bdb4e3eb6a3bf7d93ef7188e",
+  "date": "2026-12-02"
+ },
+ "en/guides/dentaforte-how-many-bottles.html": {
+  "hash": "b7e65fce830de314c216ce7dddeb8e01",
+  "date": "2026-12-02"
+ },
+ "en/guides/dentaforte-ten-herbs-explained.html": {
+  "hash": "ccb5da7fcd7792cf4df0d695baa054b9",
+  "date": "2026-12-02"
  },
  "en/guides/goji-chrysanthemum-eye-nutrition.html": {
   "hash": "429ca1d518334acac663f261eac0a717",
   "date": "2026-12-01"
  },
  "en/guides/gum-care-after-40.html": {
-  "hash": "d9e99500465a759c3e52f04bdf5d654a",
-  "date": "2026-12-01"
+  "hash": "2d18dd5bd2d984cc2bcc73c146d9c327",
+  "date": "2026-12-02"
  },
  "en/guides/herbal-supplement-safety-checklist.html": {
   "hash": "0bb935134436ad460db53ea99bffe5de",
@@ -240,12 +248,16 @@
   "date": "2026-12-01"
  },
  "en/guides/index.html": {
-  "hash": "cddd1f3302d50bb890643bcc2917bb99",
-  "date": "2026-12-01"
+  "hash": "dd85169c33254ed08dc8cc7084421e37",
+  "date": "2026-12-02"
  },
  "en/guides/melatonin-free-sleep-support.html": {
   "hash": "4140c2bd661ac207e37f8df11b206b4a",
   "date": "2026-12-01"
+ },
+ "en/guides/peptides-ceramides-hyaluronic-acid-serum.html": {
+  "hash": "b0ba5ccf996e498bc1d2f588c77f04df",
+  "date": "2026-12-02"
  },
  "en/guides/screen-tired-eyes-evening-routine.html": {
   "hash": "a26e2eb4d7390e898cf73454db926a4c",
@@ -255,9 +267,13 @@
   "hash": "47c6c17d8b4c61a660793e4ef8caa9cc",
   "date": "2026-12-01"
  },
+ "en/guides/smile-lines-serum-guide.html": {
+  "hash": "2e6cc640a3f47987bb017c73577eb756",
+  "date": "2026-12-02"
+ },
  "en/index.html": {
-  "hash": "577ec4db1118ce4e3e8639bc82c7f990",
-  "date": "2026-12-01"
+  "hash": "b53d608e9117dca0fadb5b19daf63f9e",
+  "date": "2026-12-02"
  },
  "en/products/calmoon.html": {
   "hash": "a616fface01c3657047143723953451b",
