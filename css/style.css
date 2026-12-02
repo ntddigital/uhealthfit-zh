@@ -571,6 +571,37 @@ img.promo{object-fit:contain!important;object-position:center!important;backgrou
 .promo-cta{display:flex;gap:8px;flex-wrap:wrap}
 @media(max-width:860px){.promo-banner .wrap{grid-template-columns:1fr}.promo-text p{max-width:none}}
 @media(max-width:520px){.promo-banner.one .promo-tile{grid-template-columns:1fr}}
+/* 三項以上的優惠（.stack）：標題在上、優惠橫排；每項為左圖右文的精簡卡片，手機第一屏可看到全部優惠 */
+.promo-info b a{color:inherit;text-decoration:none}
+.promo-deal{align-self:flex-start;background:#B3262E;color:#fff;font-weight:900;font-size:15px;line-height:1.2;border-radius:999px;padding:5px 12px;letter-spacing:.04em}
+.promo-detail{font-size:14.5px;font-weight:700;color:var(--ink-2);line-height:1.45}
+.promo-banner.stack .wrap{grid-template-columns:1fr;gap:clamp(16px,2.4vw,28px)}
+.promo-banner.stack .promo-text h2{font-size:clamp(30px,4.2vw,48px);margin:10px 0 6px}
+.promo-banner.stack .promo-text p{max-width:none}
+.promo-banner.stack .promo-tiles{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.promo-banner.stack .promo-tile{display:grid;grid-template-columns:128px 1fr;border-radius:18px}
+.promo-banner.stack .promo-pic{aspect-ratio:auto;background:var(--cream)}
+.promo-banner.stack .promo-pic img{object-fit:cover}
+.promo-banner.stack .promo-info{padding:16px 16px 16px 14px;gap:8px}
+.promo-banner.stack .promo-info b{font-size:16px}
+.promo-banner.stack .promo-cta .btn-ghost{display:none}  /* 圖與品名已連到產品頁，只留「立即搶購」 */
+.promo-banner.stack .promo-cta .btn{padding:8px 16px;font-size:14px}
+@media(max-width:700px){
+  .promo-banner.stack{padding:20px 0 22px}
+  .promo-banner.stack .promo-text h2{font-size:28px;margin:8px 0 4px}
+  .promo-banner.stack .promo-text p{font-size:14px}
+  .promo-banner.stack .promo-tiles{grid-template-columns:1fr;gap:10px}
+  .promo-banner.stack .promo-tile{grid-template-columns:96px 1fr}
+  .promo-banner.stack .promo-info{padding:11px 12px;gap:5px}
+  .promo-banner.stack .promo-info b{font-size:15px}
+  .promo-banner.stack .promo-deal{font-size:13px;padding:3px 10px}
+  .promo-banner.stack .promo-detail{font-size:13px}
+  .promo-banner.stack .promo-cta .btn{padding:7px 14px;font-size:13.5px}
+}
+/* 聖誕・元旦配色：深綠底、金色光暈、紅色優惠標籤 */
+.promo-banner.xmas{background:radial-gradient(circle at 10% 15%,rgba(226,181,98,.32) 0,transparent 45%),radial-gradient(circle at 92% 90%,rgba(179,38,46,.28) 0,transparent 40%),linear-gradient(135deg,#0c3326,#15503a 55%,#1d5e43)}
+.promo-banner.xmas .promo-text h2{color:#FFF0D2}
+.promo-banner.xmas .promo-eyebrow{background:rgba(226,181,98,.18);border-color:rgba(226,181,98,.5);color:#F6DFAE}
 /* 首頁促銷橫幅（設計圖版）：圖上按鈕以透明連結覆蓋；手機另外顯示實體按鈕 */
 .promo-hero{padding:clamp(14px,2.4vw,28px) 0 0}
 .promo-art{position:relative;border-radius:clamp(14px,2vw,24px);overflow:hidden;box-shadow:0 30px 60px -36px rgba(90,42,18,.55)}

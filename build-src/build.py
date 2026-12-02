@@ -73,14 +73,14 @@ VARIANT_IDS = {
      '3 盒 · 一個月組':49743208120475,'6 盒 · 兩個月組':49743208153243,'9 盒 · 三個月組':49743208186011,'default':49743208087707},
  '試用裝-2日份-wise-quest-草本冷敷眼貼': {'default':46750933549211},
  'wisquest-草本明目膠囊': {'1 瓶':48229412962459,'2 瓶':48229412995227,'3 瓶':48229413027995},
- 'wisequest-草本舒緩修護眼霜': {'1 瓶':49970490343579,'default':49970490343579},
- 'wisequest-dentaforte': {'1 瓶':50061209796763,'2 瓶':50061209829531,'3 瓶':50061209862299},
+ 'wisequest-草本舒緩修護眼霜': {'1 瓶':49970490343579,'2 瓶 · 第 2 瓶半價':49970490376347,'default':49970490343579},
+ 'wisequest-dentaforte': {'1 瓶':50061209796763,'2 瓶':50061209829531,'3 瓶':50061209862299,'3 瓶 + 送 1 瓶':50061209862299},
  'wisequest-calmoon': {'default':50061217661083},
  'wisequest-herbalflow': {'1 瓶':50062101872795,'2 瓶':50062101905563,'3 瓶':50062101938331},
  'wisequest-草本舒緩修護霜': {'default':48330158768283},
  'wisequest-草本淨顏霜': {'default':48331048747163},
- 'wisequest-herbal-lifting-revitalizing-serum': {'default':50027594121371},
- 'wisequest-enerbalance': {'1 瓶':50006583705755,'2 瓶':50006583738523,'3 瓶':50006583771291},
+ 'wisequest-herbal-lifting-revitalizing-serum': {'1 瓶':50603288756379,'2 瓶 · 第 2 瓶半價':50603288789147,'default':50603288756379},  # 2026-12 商店換了新的 variant
+ 'wisequest-enerbalance': {'1 瓶':50006583705755,'2 瓶 · 第 2 瓶半價':50006583738523,'default':50006583705755},
 }
 def cart_url(handle, label='default'):
     vid=VARIANT_IDS.get(handle,{}).get(label)
@@ -186,7 +186,7 @@ PRODUCTS = {
    long='白天在辦公室不方便貼眼貼，但眼周肌膚一樣需要照顧。這款眼霜以石斛、菊花、決明子、茯苓、當歸根與尤加利葉精油，為脆弱的眼周肌膚做日間的保濕與舒緩，是護眼三寶裡負責「日」的那一件。我們把它定位為護眼，而不是抗老。',
    herbs='石斛、菊花、決明子、茯苓、當歸根、尤加利葉精油', actives='無苯氧乙醇、無化學防腐劑、無人工香精、無合成色素、無酒精', made='原料研發日本・生產灌裝美國', form='外用眼霜', spec='20g / 0.7 oz',
    usage='早晚或白天用眼空檔，取米粒大小輕點眼周，由內向外輕輕按壓至吸收。', caution='僅供外用；避免直接接觸眼睛；開封後建議 6 個月內用完。',
-   price=59, price_note='20g / 0.7 oz', handle='wisequest-草本舒緩修護眼霜', variants=None, trial_handle=None,
+   price=59, price_note='20g / 0.7 oz', handle='wisequest-草本舒緩修護眼霜', variants=[('1 瓶','$59','',True),('2 瓶 · 第 2 瓶半價','$88.50','',False)], trial_handle=None,
    yes=['白天長時間用眼、想隨身照顧眼周的人','花粉季節眼周容易乾燥不適的人','搭配眼貼，想把日夜都顧到的人'], no=['眼周肌膚有傷口者','對精油類成分敏感者（先局部測試）'],
    faq=[('什麼時候擦？擦多少？','每晚入睡前擦在潔淨的肌膚上，白天用眼空檔也可以補擦。每隻眼取米粒大小，沿眼眶骨輕柔點拍，避開眼瞼與睫毛根部。'),('可以取代眼貼嗎？','它是白天的接力，不是取代。晚上有時間時仍建議使用眼貼。'),('會不會長脂肪粒？','質地設計為清爽型，每次用量米粒大小即可。若有疑慮請先小範圍測試。'),('男生可以用嗎？','可以，男女適用。'),('敏感肌可以用嗎？','可以，適合所有膚質，包括敏感肌；配方不含苯氧乙醇、化學防腐劑、人工香精、合成色素與酒精。首次使用仍建議先做局部測試。'),('擦了會刺眼嗎？','配方中的桉葉帶來清涼觸感。請只擦在眼周肌膚、避免直接接觸眼睛；若不慎入眼，請以清水沖洗。'),('一罐可以用多久？','20g，每次只需米粒大小；開封後建議 6 個月內用完。'),('在哪裡製造？','原料研發來自日本，在美國灌裝生產。')],
    image=shop_img('files/Untitled_design_3924dd0b-b2a7-4689-9fe5-931caa8ffc9a.jpg?v=1781959479'), cross=['eye-patches','lumiview','eye-care-trio']),
@@ -255,15 +255,15 @@ PRODUCTS = {
    yes=['35 歲以上、熬夜壓力大、不想看起來很累的人','想找溫和、能長期持續的初老保養','男女皆適用'], no=['對配方任一成分過敏者','肌膚有傷口或正在發炎的部位'],
    faq=[('怎麼用？用量多少？','早晚潔面後、面霜之前使用；取 3–4 滴，輕柔按壓於臉部與頸部至吸收。首次使用請先在前臂內側做 24 小時皮膚測試。'),('適合什麼樣的肌膚狀態？','開始注意到眼周、嘴角或額頭的細紋，熬夜、忙碌後膚色看起來暗沉疲憊，或覺得肌膚不如以前緊緻、上妝不太服貼的人。敏感肌也可以使用，首次請先做局部測試。'),('和 A 醇類精華比呢？','各有定位。這款走東方草本 × 胜肽的溫和路線，適合想長期持續使用的人。'),('多久有感？','光澤感通常先出現，緊緻感需要更長時間累積；效果因人而異。'),('可以和眼霜一起用嗎？','可以。眼周建議用草本舒緩修護眼霜，全臉用精華液。'),('配方的重點成分是什麼？','我們不追求二十種成分的微量堆砌，重點放在四組主要成分：人參讓膚色看起來更有活力、積雪草舒緩、胜肽複合物幫助肌膚看起來更緊緻、神經醯胺 NP ＋透明質酸鎖住水分；再搭配當歸、白芍、茯苓等東方草本。'),('一瓶可以用多久？','30ml 一瓶，早晚使用約 60 天。'),('懷孕或哺乳期可以用嗎？','懷孕或哺乳期間，使用前請先諮詢醫師。')],
    image=shop_img('files/1_9cefe0d6-9848-412c-98c1-462e0c23660b.png?v=1782816030'), cross=['eye-cream','soothing-cream','enerbalance']),
- 'enerbalance': dict(series='vitality', name='EnerBalance 黑膏滋膠囊', en='Herbal Vitality Capsules', badge=('badge-new','現貨'), compare=299,
+ 'enerbalance': dict(series='vitality', name='EnerBalance 黑膏滋膠囊', en='Herbal Vitality Capsules', badge=('badge-new','現貨'),
    hook='不含咖啡因，日日滋養', desc='傳統黑膏滋濃縮成膠囊。七味草本協同配方，支持穩定、持續的日常活力；不含咖啡因與強刺激性成分，無麩質、無添加糖。',
    long='早上一杯，午餐後一杯，下午三點還想再來一杯？EnerBalance 把傳統黑膏滋濃縮成膠囊：西洋參、黃芪、山藥、當歸、陳皮、菊花、玉米鬚七味草本協同，中醫傳統認為可用於日常調養，支持穩定、持續的活力。不含咖啡因，無麩質、無添加糖。',
    herbs='西洋參、黃芪、山藥、當歸、陳皮、菊花、玉米鬚（七味）', actives='不含咖啡因與強刺激性成分；無麩質、無添加糖', made='美國製造', form='全植物膠囊', spec='180 粒／瓶 ≈ 1 個月',
    usage='成人每天 2 次、每次 3 粒，建議隨餐服用。', caution='孕婦、哺乳期、服藥中或有慢性健康狀況者，使用前請諮詢醫師。',
-   price=179, price_note='180 粒 · 約 1 個月 · 原價 $299', handle='wisequest-enerbalance',
-   variants=[('1 瓶','$179','',True),('2 瓶','$340','',False),('3 瓶','$456','單瓶成本最低',False)], trial_handle=None,
+   price=159, price_note='180 粒 · 約 1 個月', handle='wisequest-enerbalance',
+   variants=None, trial_handle=None,  # 2026-12 商店只剩 1 瓶與 2 瓶（第 2 瓶半價，活動品），3 瓶已下架
    yes=['工作壓力大、常覺得精力不足的成年人','想少喝一杯咖啡的人','重視天然草本日常調養的人'], no=['孕婦、哺乳期','正在服用處方藥者（請先諮詢醫師）','18 歲以下'],
-   faq=[('會像咖啡一樣讓人睡不著嗎？','不含咖啡因與強刺激性成分，思路是日常滋養；建議隨餐服用並觀察。'),('黑膏滋是什麼？','傳統的草本膏方，EnerBalance 把它濃縮成膠囊，更方便、更衛生。'),('和傳統黑膏滋有什麼不同？','膏滋是把草本反覆煎煮、去渣濃縮成膏的傳統工藝，開罐後要長期存放、反覆挖取。EnerBalance 保留同樣的七味配方，濃縮進獨立膠囊：每份劑量標準化、常溫保存、方便攜帶，也不用冰糖或蜂蜜收膏。'),('一天要吃多少？','成人每天 2 次、每次 3 粒，每日共 6 粒（約 3,000 mg），建議隨餐服用；一瓶 180 粒共 60 份，約 30 天。'),('現在的價格是多少？','商店目前以 $179 供應（原價 $299），實際金額以官方商店結帳頁顯示為準。'),('適合哪些人？','經常熬夜、工作節奏緊湊的上班族，運動後想多一份日常滋養的人，希望日常溫補的中老年人，以及想減少咖啡因、改用草本支持活力的人。'),('體質偏寒或腸胃比較弱，適合嗎？','中醫傳統認為西洋參性偏涼，單用不一定適合每種體質；EnerBalance 以西洋參搭配性溫的黃芪，再加入山藥、陳皮等健脾草本平衡，設計為較多人都能日常食用的複方。仍不確定時，請先諮詢醫師或中醫師。'),('哪些人不適合？','孕婦及哺乳期女性請勿使用；18 歲以下、正在服用抗凝血藥物（如華法林）或其他藥物、有健康狀況或正在接受醫療照護者，使用前請先諮詢醫師。瓶口封膜破損請勿使用。')],
+   faq=[('會像咖啡一樣讓人睡不著嗎？','不含咖啡因與強刺激性成分，思路是日常滋養；建議隨餐服用並觀察。'),('黑膏滋是什麼？','傳統的草本膏方，EnerBalance 把它濃縮成膠囊，更方便、更衛生。'),('和傳統黑膏滋有什麼不同？','膏滋是把草本反覆煎煮、去渣濃縮成膏的傳統工藝，開罐後要長期存放、反覆挖取。EnerBalance 保留同樣的七味配方，濃縮進獨立膠囊：每份劑量標準化、常溫保存、方便攜帶，也不用冰糖或蜂蜜收膏。'),('一天要吃多少？','成人每天 2 次、每次 3 粒，每日共 6 粒（約 3,000 mg），建議隨餐服用；一瓶 180 粒共 60 份，約 30 天。'),('現在的價格是多少？','商店目前 1 瓶 $159；限時活動請見頁面上方的優惠說明。實際金額以官方商店結帳頁顯示為準。'),('適合哪些人？','經常熬夜、工作節奏緊湊的上班族，運動後想多一份日常滋養的人，希望日常溫補的中老年人，以及想減少咖啡因、改用草本支持活力的人。'),('體質偏寒或腸胃比較弱，適合嗎？','中醫傳統認為西洋參性偏涼，單用不一定適合每種體質；EnerBalance 以西洋參搭配性溫的黃芪，再加入山藥、陳皮等健脾草本平衡，設計為較多人都能日常食用的複方。仍不確定時，請先諮詢醫師或中醫師。'),('哪些人不適合？','孕婦及哺乳期女性請勿使用；18 歲以下、正在服用抗凝血藥物（如華法林）或其他藥物、有健康狀況或正在接受醫療照護者，使用前請先諮詢醫師。瓶口封膜破損請勿使用。')],
    image=f'{IMG}/_optimized/products/enerbalance/enerbalance-product-shot-wide-1200.avif', cross=['calmoon','herbalflow','lifting-serum']),
 }
 PRODUCT_ORDER = ['eye-patches','lumiview','eye-cream','eye-care-trio','dentaforte','calmoon','herbalflow','soothing-cream','clarifying-cream','lifting-serum','enerbalance']
@@ -748,7 +748,33 @@ DETAILS = {
 # ───── 促銷活動 ─────
 # 首頁大橫幅。活動結束：把 PROMO 設成 None，並刪除各產品 DETAILS 裡的 promo_image。
 # 其他產品特價：在該產品 DETAILS 加 promo_image（商店特價圖），再把 slug 加進 items。
-PROMO = None
+PROMO = dict(eyebrow='WiseQuest 年末限時活動', title='聖誕・元旦限時優惠',
+             icon='🎄', label='聖誕元旦優惠', short='聖誕元旦限時',  # 圖示與活動名稱：用在產品頁優惠列、文章優惠框、底部購買列
+             theme='xmas',  # 首頁橫幅配色（style.css 的 .promo-banner.xmas）
+             ends='1/5',  # 活動截止日（顯示在橫幅、產品頁優惠說明、文章提示）
+             # 活動結束的時間點：過了這個時間，訪客瀏覽器會自動隱藏活動區塊與標籤（見 PROMO_GUARD）。取美東 1/6 0:00
+             end_at='2027-01-06T00:00:00-05:00',
+             text='三款草本保健限時優惠，活動至 1/5 止；實際價格以官方商店結帳頁為準。',
+             items=['dentaforte','lifting-serum','enerbalance'],
+             # 各產品的優惠：(卡片標籤, 一句話說明)。標籤會成為產品卡片與產品頁的紅色標籤
+             offers={'dentaforte':('買 3 送 1','DentaForte 草本護齒膠囊買 3 送 1：4 瓶 $686，平均每瓶 $171.50'),
+                     'lifting-serum':('第 2 瓶半價','草本煥顏提升精華液第 2 瓶半價：2 瓶 $283.50'),
+                     'enerbalance':('第 2 瓶半價','EnerBalance 黑膏滋膠囊第 2 瓶半價：首瓶 $159、次瓶 $79.50')},
+             # 首頁橫幅每項優惠下方的說明
+             detail={'dentaforte':'3 瓶 + 送 1 瓶，共 $686（平均每瓶 $171.50）',
+                     'lifting-serum':'2 瓶 $283.50（平均每瓶 $141.75）',
+                     'enerbalance':'首瓶 $159、次瓶 $79.50，2 瓶共 $238.50'},
+             # 手機版產品頁頁首的優惠列：(一句短文案, 點了要選取的規格)；首頁橫幅的「立即搶購」也直接結帳這個規格
+             strip={'dentaforte':('草本護齒膠囊買 3 送 1','3 瓶 + 送 1 瓶'),
+                    'lifting-serum':('煥顏精華第 2 瓶半價','2 瓶 · 第 2 瓶半價'),
+                    'enerbalance':('黑膏滋膠囊第 2 瓶半價','2 瓶 · 第 2 瓶半價')},
+             # 產品頁規格：活動期間改用這組規格（與 zh.uhealthfit.com 商品頁一致）
+             variants={'dentaforte':[('1 瓶','$269','',False),('2 瓶','$511.10','',False),('3 瓶 + 送 1 瓶','$686','買 3 送 1',True)],
+                       'lifting-serum':[('1 瓶','$189','',False),('2 瓶 · 第 2 瓶半價','$283.50','聖誕元旦優惠',True)],
+                       'enerbalance':[('1 瓶','$159','',False),('2 瓶 · 第 2 瓶半價','$238.50','聖誕元旦優惠',True)]},
+             # 文章頂部的優惠提示：文章提到這些產品（名稱或連到產品頁）就顯示該產品的優惠，提到最多次的排前面
+             match={'dentaforte':r'DentaForte|護齒膠囊|products/dentaforte','lifting-serum':r'煥顏|提升精華|products/lifting-serum',
+                    'enerbalance':r'EnerBalance|黑膏滋|products/enerbalance'})
 
 # 活動結束後由瀏覽器自動隱藏活動內容：<html> 加上 promo-over，CSS 隱藏活動區塊，main.js 換回一般圖片
 PROMO_GUARD=''
@@ -1113,13 +1139,13 @@ def write(path, content):
 
 # ───────────────────────────── 首頁 ─────────────────────────────
 def pdp_promo_strip(slug):
-    # 手機版產品頁第一屏的感恩節優惠列（桌機隱藏，桌機的購買框已在首屏）
+    # 手機版產品頁第一屏的活動優惠列（桌機隱藏，桌機的購買框已在首屏）
     o=promo_offer(slug)
     if not o: return ''
     text,pick=(PROMO.get('strip',{}).get(slug) or (o[1],None))
     dp=f' data-pick="{esc(pick)}"' if pick else ''
     return (f'<a class="pdp-promo" href="#buy"{dp}>'
-            f'<span class="pp-t">🍁 感恩節限時｜{esc(text)}</span><span class="pp-s">至 {PROMO["ends"]} 止 · 立即選購 ›</span></a>')
+            f'<span class="pp-t">{PROMO.get("icon","")} {esc(PROMO.get("short","限時優惠"))}｜{esc(text)}</span><span class="pp-s">至 {PROMO["ends"]} 止 · 立即選購 ›</span></a>')
 
 def gallery(slug):
     # 產品頁主圖；有特價圖時特價圖為第一張、原主圖為第二張，以輪播呈現
@@ -1139,7 +1165,7 @@ def post_promo(p, rel):
     ks+=[k for k in (PROMO or {}).get('items',[]) if k not in ks and promo_offer(k) and PRODUCTS[k]['series']==p.get('series')]
     if not ks: return ''
     lis=''.join(f'<li><a href="{rel}products/{k}.html">{esc(promo_offer(k)[1])}</a></li>' for k in ks)
-    return f'<div class="post-promo"><b>🍁 {esc(PROMO["title"])}・感恩節限時優惠（至 {PROMO["ends"]} 止）</b><ul>{lis}</ul><small>活動至 {PROMO["ends"]} 止；實際優惠以官方商店結帳頁為準。</small></div>'
+    return f'<div class="post-promo"><b>{PROMO.get("icon","")} {esc(PROMO["title"])}（至 {PROMO["ends"]} 止）</b><ul>{lis}</ul><small>活動至 {PROMO["ends"]} 止；實際優惠以官方商店結帳頁為準。</small></div>'
 
 def promo_series_banner(k, rel):
     b=(PROMO or {}).get('series_banners',{}).get(k)
@@ -1174,7 +1200,7 @@ def promo_more(rel, skip):
     others=[k for k in PROMO['items'] if k!=skip and promo_offer(k)]
     if not others: return ''
     chips=''.join(f'<a class="promo-chip" href="{rel}products/{k}.html"><img src="{PRODUCTS[k]["image"]}" alt="" loading="lazy"><span><b>{esc(re.sub(r"^[A-Za-z]+ ","",PRODUCTS[k]["name"]))}</b><em>{esc(PROMO.get("chips",{}).get(k) or promo_offer(k)[0])}</em></span><span class="go">看優惠 →</span></a>' for k in others)
-    head='更多感恩節優惠' if skip else f'{len(others)} 項感恩節優惠'
+    head=f'更多{PROMO.get("label","優惠")}' if skip else f'{len(others)} 項{PROMO.get("label","優惠")}'
     return f'<div class="promo-more"><span class="promo-more-h">{head}<small>至 {PROMO["ends"]} 止</small></span><div class="promo-chips">{chips}</div></div>'
 
 def promo_banner(rel):
@@ -1198,13 +1224,24 @@ def promo_banner(rel):
 '''
     tiles=''
     for slug in PROMO['items']:
-        p=PRODUCTS[slug]; off=round((1-p['price']/p['compare'])*100) if p.get('compare') else None
+        p=PRODUCTS[slug]; o=promo_offer(slug); det=PROMO.get('detail',{}).get(slug)
+        pick=(PROMO.get('strip',{}).get(slug) or ('',None))[1]
+        href=cart_url(p['handle'],pick) if pick else buy_url(p,slug)
+        if det:
+            img=f'<img src="{p["image"]}" alt="{esc(p["name"])}" loading="lazy">'
+            mid=f'<span class="promo-deal">{esc(o[0])}</span><div class="promo-detail">{esc(det)}</div>'
+        else:
+            off=round((1-p['price']/p['compare'])*100) if p.get('compare') else None
+            img=f'<img src="{promo_img(slug) or p["image"]}" alt="{esc(p["name"])} 特價" class="promo">'
+            mid=f'<div class="promo-price">{price_str(p,with_compare=True)}{f"<span class=promo-off>{off}% OFF</span>" if off else ""}</div>'
         tiles+=f'''<div class="promo-tile">
-      <a class="promo-pic" href="{rel}products/{slug}.html"><img src="{promo_img(slug) or p['image']}" alt="{esc(p['name'])} 特價" class="promo"></a>
-      <div class="promo-info"><b>{esc(p['name'])}</b><div class="promo-price">{price_str(p,with_compare=True)}{f'<span class="promo-off">{off}% OFF</span>' if off else ''}</div>
-      <div class="promo-cta"><a class="btn btn-ghost btn-sm" href="{rel}products/{slug}.html">了解產品</a><a class="btn btn-primary btn-sm ext" data-product="{slug}" href="{buy_url(p,slug)}">立即搶購</a></div></div>
+      <a class="promo-pic" href="{rel}products/{slug}.html">{img}</a>
+      <div class="promo-info"><b><a href="{rel}products/{slug}.html">{esc(p['name'])}</a></b>{mid}
+      <div class="promo-cta"><a class="btn btn-ghost btn-sm" href="{rel}products/{slug}.html">了解產品</a><a class="btn btn-primary btn-sm ext" data-product="{slug}"{f' data-variant="{esc(pick)}"' if pick else ''} href="{href}">立即搶購</a></div></div>
     </div>'''
-    return f'''<section class="promo-banner{' one' if len(PROMO['items'])==1 else ''}"><div class="wrap">
+    cls=' one' if len(PROMO['items'])==1 else (' stack' if len(PROMO['items'])>=3 else '')
+    if PROMO.get('theme'): cls+=' '+PROMO['theme']
+    return f'''<section class="promo-banner{cls}"><div class="wrap">
   <div class="promo-text"><span class="promo-eyebrow">{esc(PROMO['eyebrow'])}</span><h2>{esc(PROMO['title'])}</h2><p>{esc(PROMO['text'])}</p></div>
   <div class="promo-tiles">{tiles}</div>
 </div></section>
@@ -1376,7 +1413,7 @@ def build_products():
     <h1>{esc(p['name'])}</h1><div class="en">{esc(p['en'])} · {esc(p['made'])}</div>
     <div class="hook">{esc(p['hook'])}</div>
     <div class="buybox" id="buy">
-      {f'<div class="promo-line">🍁 感恩節優惠｜{esc(promo_offer(slug)[1])}<small>活動至 {PROMO["ends"]} 止；實際優惠以官方商店結帳頁為準</small></div>' if promo_offer(slug) else ''}
+      {f'<div class="promo-line">{PROMO.get("icon","")} {esc(PROMO.get("label","限時優惠"))}｜{esc(promo_offer(slug)[1])}<small>活動至 {PROMO["ends"]} 止；實際優惠以官方商店結帳頁為準</small></div>' if promo_offer(slug) else ''}
       <div class="row"><div class="price">{pr}<small>{esc(p['price_note'])} · USD</small></div>{'<span class="badge badge-oos">補貨中</span>' if p.get('oos') else ('<span class="badge badge-star">單次購買 · 無訂閱</span>' if not p.get('is_bundle') else '<span class="badge badge-star">招牌組合</span>')}</div>
       {variants if picker else ''}
       <a class="btn btn-primary btn-block ext" data-product="{slug}"{f' data-variant="{esc(best_label)}"' if picker else ''} href="{url}">{buy_label}{f' <span class="bb-sel">· {best_price}</span>' if picker else ''}</a>
@@ -1419,7 +1456,7 @@ def build_products():
   <div class="pgrid">{cross}</div>
 </div></section>
 {journey(rel,'product',product=slug)}
-<div class="buybar"><div class="wrap"><div class="t"><span class="price">{best_price if picker else pr}</span>{f'<span class="bb-promo">🍁 {esc(promo_offer(slug)[0])}</span>' if promo_offer(slug) else ''}<span class="bb-name">{esc(p['name'])} · {esc(best_label if picker else p['price_note'])}</span></div><a class="btn btn-primary ext" data-product="{slug}"{f' data-variant="{esc(best_label)}"' if picker else ''} href="{url}">{'查看組合' if p.get('is_bundle') else buy_label}</a></div></div>
+<div class="buybar"><div class="wrap"><div class="t"><span class="price">{best_price if picker else pr}</span>{f'<span class="bb-promo">{PROMO.get("icon","")} {esc(promo_offer(slug)[0])}</span>' if promo_offer(slug) else ''}<span class="bb-name">{esc(p['name'])} · {esc(best_label if picker else p['price_note'])}</span></div><a class="btn btn-primary ext" data-product="{slug}"{f' data-variant="{esc(best_label)}"' if picker else ''} href="{url}">{'查看組合' if p.get('is_bundle') else buy_label}</a></div></div>
 <script type="application/ld+json">{faq_ld(p['faq'])}</script>
 {('<script type="application/ld+json">'+ld+'</script>') if ld else ''}
 '''
