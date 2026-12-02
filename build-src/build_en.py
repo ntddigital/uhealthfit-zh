@@ -507,6 +507,7 @@ def cart_catalog():
             e = dict(s=slug, n=p['name'], v=n, p=price, img=p['image'].replace('-1200.avif', '-800.avif'), g='eye' if slug in ('eye-patches', 'eye-patches-trial') else 'other',
                      id=k, gn=GA_NAMES[slug], c=COLL[p['coll']]['slug'])
             if one: e['one'] = 1
+            if slug == 'eye-patches-trial': e['max'] = 1  # same as the Chinese cart: one trial per household (user's decision, 2026-12-02; the English store states no limit)
             else: e['gv'] = f'{GA_NAMES[slug]} · {n}'  # uhealthfit.com's item_variant format, e.g. "WiseQuest Dentaforte · 1 bottle"
             items[k] = e
     return {'shop': CHECKOUT, 'free': CART_FREE, 'items': items}
