@@ -483,12 +483,17 @@ if os.path.isdir(_pdir):
         meta, body = s.split('---END-META---', 1)
         m = json.loads(meta.strip()); m['body'] = body.strip(); POSTS.append(m)
 POST_ORDER = ['holiday-wellness-gifts-for-parents', 'holiday-feast-heavy-feeling', 'holiday-parents-supplement-checklist',
+              'dentaforte-ten-herbs-explained', 'peptides-ceramides-hyaluronic-acid-serum', 'smile-lines-serum-guide', 'dentaforte-how-many-bottles',
               'screen-tired-eyes-evening-routine', 'melatonin-free-sleep-support', 'caffeine-free-energy-american-ginseng',
               'gum-care-after-40', 'senna-free-digestive-support', 'cica-oatmeal-reactive-skin-routine',
               'goji-chrysanthemum-eye-nutrition', 'herbal-supplement-safety-checklist']
 HOME_GUIDES = ['screen-tired-eyes-evening-routine', 'melatonin-free-sleep-support', 'caffeine-free-energy-american-ginseng']
 POSTS.sort(key=lambda p: POST_ORDER.index(p['slug']) if p['slug'] in POST_ORDER else 99)
 POST_COVERS = {
+ 'dentaforte-ten-herbs-explained': (opt('ingredients/prepared-rehmannia'), f'{U}/ingredients/prepared-rehmannia.png'),
+ 'dentaforte-how-many-bottles': (opt('products/dentaforte/dentaforte-product-shot-wide'), f'{U}/products/dentaforte/dentaforte-product-shot-wide.png'),
+ 'peptides-ceramides-hyaluronic-acid-serum': (opt('ingredients/peptide-complex'), f'{U}/ingredients/peptide-complex.png'),
+ 'smile-lines-serum-guide': (opt('products/herbal-lifting-revitalizing-serum/lifting-serum-product-shot-wide'), f'{U}/products/herbal-lifting-revitalizing-serum/lifting-serum-product-shot-wide.png'),
  'holiday-wellness-gifts-for-parents': (f'{U}/_optimized/home/all-products-lineup-1200.avif', f'{U}/home/all-products-lineup.png'),
  'holiday-feast-heavy-feeling': (opt('ingredients/citrus-peel'), f'{U}/ingredients/citrus-peel.png'),
  'holiday-parents-supplement-checklist': (f'{U}/_optimized/all-products-product-shot-wide-1200.avif', f'{U}/all-products-product-shot-wide.png'),
@@ -528,8 +533,13 @@ def register(B):
     B.ALT_SWITCH.update({'about.html': 'en/about.html', 'products/eye-care-trio.html': 'en/collections/eye-health.html',
                          'en/approach.html': 'about.html', 'en/404.html': 'index.html'})
     zh_twin = {'holiday-wellness-gifts-for-parents': 'blog/holiday-gift-for-parents-herbal.html', 'holiday-feast-heavy-feeling': 'blog/holiday-feast-bloating-care.html',
-               'holiday-parents-supplement-checklist': 'blog/holiday-parents-supplement-schedule.html'}  # same topic, written separately: switch target only, no hreflang
+               'holiday-parents-supplement-checklist': 'blog/holiday-parents-supplement-schedule.html',
+               # Dec 2026 counterparts of the Chinese Dentaforte / serum guides (English store has no holiday offer, so the zh promo guides map to evergreen ones)
+               'dentaforte-ten-herbs-explained': 'blog/dentaforte-ten-herbs-explained.html', 'dentaforte-how-many-bottles': 'blog/dentaforte-which-pack-holiday-offer.html',
+               'smile-lines-serum-guide': 'blog/nasolabial-lines-serum-guide.html', 'peptides-ceramides-hyaluronic-acid-serum': 'blog/peptide-ceramide-hyaluronic-serum-guide.html'}  # same topic, written separately: switch target only, no hreflang
     for p in POSTS: B.ALT_SWITCH[gpath(p['slug'])] = zh_twin.get(p['slug'], 'blog/index.html')
+    for en_slug, zh in zh_twin.items():  # and the other way: the Chinese twin's EN button opens the English guide
+        if any(p['slug'] == en_slug for p in POSTS): B.ALT_SWITCH.setdefault(zh, gpath(en_slug))
 
 # ───────────────────────────── Shared fragments ─────────────────────────────
 def head(B, title, desc, path, page_id, og_image=None, noindex=False, extra=''):
@@ -683,9 +693,10 @@ def faq_block(items):
 def faq_ld(items):
     return json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in items]}, ensure_ascii=False)
 
+READ_FIRST = {'dental': 'gum-care-after-40', 'skin': 'cica-oatmeal-reactive-skin-routine'}  # the broad entry guide stays first when newer, narrower guides are added
 def posts_for(k):
-    # evergreen guides first: "read first" slots (collection pages, quiz results, product pages) shouldn't land on a seasonal holiday-* guide
-    return sorted([p for p in POSTS if p.get('collection') == k], key=lambda p: p['slug'].startswith('holiday-'))
+    # read-first guide, then evergreen, then seasonal holiday-*: "read first" slots (collection pages, quiz results, product pages) use [0]
+    return sorted([p for p in POSTS if p.get('collection') == k], key=lambda p: (p['slug'] != READ_FIRST.get(k), p['slug'].startswith('holiday-')))
 
 def journey(stage, coll=None, post=None, product=None):
     cards = []
