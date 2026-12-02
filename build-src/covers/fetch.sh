@@ -16,7 +16,10 @@ for p in \
   products/dentaforte/dentaforte-bottle-front.png products/herbalflow/herbalflow-bottle-front.png \
   products/herbalflow/plan-dietary-fiber.png \
   ingredients/dendrobium.png ingredients/astragalus.png ingredients/panax-ginseng.png \
-  ingredients/chinese-yam.png ingredients/poria.png ingredients/goji.png ingredients/chrysanthemum.png
+  ingredients/chinese-yam.png ingredients/poria.png ingredients/goji.png ingredients/chrysanthemum.png \
+  ingredients/prepared-rehmannia.png ingredients/raw-rehmannia.png ingredients/salvia.png ingredients/schisandra.png \
+  ingredients/dodder-seed.png ingredients/angelica.png ingredients/white-peony.png ingredients/centella-cica.png \
+  ingredients/peptide-complex.png ingredients/ceramides-ha.png
 do
   n=$(echo "$p" | tr '/' '_')
   [ -s "$n" ] || curl -sf -o "$n" "$B/$p" || echo "下載失敗：$p"

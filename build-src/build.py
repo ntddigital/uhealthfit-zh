@@ -250,10 +250,10 @@ PRODUCTS = {
    hook='更緊緻、更有光澤的肌膚', desc='五種東方草本 × 胜肽、神經醯胺 NP、透明質酸，日復一日幫助肌膚看起來更緊緻、更明亮。男女適用，35 歲以上尤其合適。',
    long='你要的不是變年輕，是不要看起來很累。人參、當歸、白芍、茯苓、積雪草五種東方草本，加上胜肽、神經醯胺 NP 與透明質酸，從支撐、屏障、保濕多個面向，幫助肌膚看起來更緊緻、更有光澤——溫和到可以一直用，能持續的才是會留下來的保養。',
    herbs='人參、當歸、白芍、茯苓、積雪草（五種）', actives='胜肽、神經醯胺 NP、透明質酸', made='美國製造', form='外用精華液', spec='早晚使用',
-   usage='潔面後、面霜之前取 3–4 滴，輕柔按壓於臉部與頸部至吸收，早晚各一次。', caution='僅供外用；首次使用先局部測試；白天建議搭配防曬。',
+   usage='潔面後、面霜之前取 2–3 滴，輕柔按壓於臉部與頸部至吸收，早晚各一次。', caution='僅供外用；首次使用先局部測試；白天建議搭配防曬。',
    price=189, price_note='精華液', handle='wisequest-herbal-lifting-revitalizing-serum', variants=None, trial_handle=None,
    yes=['35 歲以上、熬夜壓力大、不想看起來很累的人','想找溫和、能長期持續的初老保養','男女皆適用'], no=['對配方任一成分過敏者','肌膚有傷口或正在發炎的部位'],
-   faq=[('怎麼用？用量多少？','早晚潔面後、面霜之前使用；取 3–4 滴，輕柔按壓於臉部與頸部至吸收。首次使用請先在前臂內側做 24 小時皮膚測試。'),('適合什麼樣的肌膚狀態？','開始注意到眼周、嘴角或額頭的細紋，熬夜、忙碌後膚色看起來暗沉疲憊，或覺得肌膚不如以前緊緻、上妝不太服貼的人。敏感肌也可以使用，首次請先做局部測試。'),('和 A 醇類精華比呢？','各有定位。這款走東方草本 × 胜肽的溫和路線，適合想長期持續使用的人。'),('多久有感？','光澤感通常先出現，緊緻感需要更長時間累積；效果因人而異。'),('可以和眼霜一起用嗎？','可以。眼周建議用草本舒緩修護眼霜，全臉用精華液。'),('配方的重點成分是什麼？','我們不追求二十種成分的微量堆砌，重點放在四組主要成分：人參讓膚色看起來更有活力、積雪草舒緩、胜肽複合物幫助肌膚看起來更緊緻、神經醯胺 NP ＋透明質酸鎖住水分；再搭配當歸、白芍、茯苓等東方草本。'),('一瓶可以用多久？','30ml 一瓶，早晚使用約 60 天。'),('懷孕或哺乳期可以用嗎？','懷孕或哺乳期間，使用前請先諮詢醫師。')],
+   faq=[('怎麼用？用量多少？','早晚潔面後、面霜之前使用；取 2–3 滴，輕柔按壓於臉部與頸部至吸收。首次使用請先在前臂內側做 24 小時皮膚測試。'),('適合什麼樣的肌膚狀態？','開始注意到眼周、嘴角或額頭的細紋，熬夜、忙碌後膚色看起來暗沉疲憊，或覺得肌膚不如以前緊緻、上妝不太服貼的人。敏感肌也可以使用，首次請先做局部測試。'),('和 A 醇類精華比呢？','各有定位。這款走東方草本 × 胜肽的溫和路線，適合想長期持續使用的人。'),('多久有感？','光澤感通常先出現，緊緻感需要更長時間累積；效果因人而異。'),('可以和眼霜一起用嗎？','可以。眼周建議用草本舒緩修護眼霜，全臉用精華液。'),('配方的重點成分是什麼？','我們不追求二十種成分的微量堆砌，重點放在四組主要成分：人參讓膚色看起來更有活力、積雪草舒緩、胜肽複合物幫助肌膚看起來更緊緻、神經醯胺 NP ＋透明質酸鎖住水分；再搭配當歸、白芍、茯苓等東方草本。'),('一瓶可以用多久？','30ml 一瓶，早晚使用約 60 天。'),('懷孕或哺乳期可以用嗎？','懷孕或哺乳期間，使用前請先諮詢醫師。')],
    image=shop_img('files/1_9cefe0d6-9848-412c-98c1-462e0c23660b.png?v=1782816030'), cross=['eye-cream','soothing-cream','enerbalance']),
  'enerbalance': dict(series='vitality', name='EnerBalance 黑膏滋膠囊', en='Herbal Vitality Capsules', badge=('badge-new','現貨'),
    hook='不含咖啡因，日日滋養', desc='傳統黑膏滋濃縮成膠囊。七味草本協同配方，支持穩定、持續的日常活力；不含咖啡因與強刺激性成分，無麩質、無添加糖。',
@@ -280,8 +280,12 @@ POST_BY_SLUG = {p['slug']:p for p in POSTS}
 POST_REDIRECTS = [('thanksgiving-gift-for-parents-herbal','holiday-gift-for-parents-herbal'),
                   ('thanksgiving-parents-supplement-schedule','holiday-parents-supplement-schedule'),
                   ('thanksgiving-feast-bloating-care','holiday-feast-bloating-care')]
-POST_ORDER = ['holiday-gift-for-parents-herbal', 'holiday-parents-supplement-schedule', 'holiday-feast-bloating-care', 'eye-patch-vs-steam-mask-vs-eye-drops', 'beyond-lutein-eye-care', 'eye-patch-how-to-use-guide', 'eye-care-gift-for-parents', 'eye-patch-ingredients-explained', 'eye-patch-herb-research-how-to-read', 'eye-cream-buying-guide', 'eye-patch-which-pack-to-buy', 'contact-lens-eye-drops-eye-patch-guide', 'cassia-chrysanthemum-goji-tea-or-capsule', 'dendrobium-shihu-eye-cream-herb', 'melatonin-free-sleep-aid-guide', 'stress-daytime-relax-night-sleep', 'suanzaoren-calming-herbs-explained', 'gentle-digestive-support-no-senna', 'bloating-after-sitting-herbal-flow', 'gum-care-supplement-for-parents', 'brushing-plus-herbal-support', 'steroid-free-soothing-cream-guide', 'acne-prone-skin-herbal-cream-guide', 'herbal-skincare-which-cream-and-order', 'anti-fatigue-look-serum-guide', 'caffeine-free-energy-herbal-guide', 'winter-tonic-herbal-guide', 'gaozi-paste-vs-capsule', 'american-ginseng-vs-ginseng', 'astragalus-huangqi-guide', 'american-ginseng-cold-constitution', 'poria-chinese-yam-everyday-herbs', 'herbal-supplement-safety-checklist']
+POST_ORDER = ['holiday-gift-parents-gum-care', 'serum-second-half-price-gift-guide', 'dentaforte-which-pack-holiday-offer', 'holiday-gift-for-parents-herbal', 'holiday-parents-supplement-schedule', 'holiday-feast-bloating-care', 'eye-patch-vs-steam-mask-vs-eye-drops', 'beyond-lutein-eye-care', 'eye-patch-how-to-use-guide', 'eye-care-gift-for-parents', 'eye-patch-ingredients-explained', 'eye-patch-herb-research-how-to-read', 'eye-cream-buying-guide', 'eye-patch-which-pack-to-buy', 'contact-lens-eye-drops-eye-patch-guide', 'cassia-chrysanthemum-goji-tea-or-capsule', 'dendrobium-shihu-eye-cream-herb', 'melatonin-free-sleep-aid-guide', 'stress-daytime-relax-night-sleep', 'suanzaoren-calming-herbs-explained', 'gentle-digestive-support-no-senna', 'bloating-after-sitting-herbal-flow', 'gum-care-supplement-for-parents', 'brushing-plus-herbal-support', 'dentaforte-ten-herbs-explained', 'steroid-free-soothing-cream-guide', 'acne-prone-skin-herbal-cream-guide', 'herbal-skincare-which-cream-and-order', 'anti-fatigue-look-serum-guide', 'nasolabial-lines-serum-guide', 'peptide-ceramide-hyaluronic-serum-guide', 'caffeine-free-energy-herbal-guide', 'winter-tonic-herbal-guide', 'gaozi-paste-vs-capsule', 'american-ginseng-vs-ginseng', 'astragalus-huangqi-guide', 'american-ginseng-cold-constitution', 'poria-chinese-yam-everyday-herbs', 'herbal-supplement-safety-checklist']
 POSTS = [POST_BY_SLUG[s] for s in POST_ORDER]
+def series_guide(k):
+    """系列的代表指南：該系列第一篇非季節性文章（meta 有 seasonal 的送禮／優惠文不當入口）。"""
+    ps=[p for p in POSTS if p['series']==k]
+    return next((p for p in ps if not p.get('seasonal')), ps[0])
 POST_GENERAL = dict(name='日常保健', short='日常保健', photo=None)  # 文章 series='general'：適用全系列
 
 def pseries(p):
@@ -329,7 +333,7 @@ SLIDES = {
 def series_hero(k, rel):
     """系列頁頁首輪播：同 uhealthfit.com/zh-TW 首頁 slides——滿版、左文右圖、自動切換。
     第一張是系列介紹（含 h1），後面每個產品一張（花體字標題）。"""
-    s=SERIES[k]; guide=[p for p in POSTS if p['series']==k][0]['slug']
+    s=SERIES[k]; guide=series_guide(k)['slug']
     slides=[f'''<article class="slide slide-intro" aria-label="{esc(s['name'])}">
     <div class="wrap slide-inner">
       <div class="slide-text"><div class="crumbs"><a href="{rel}index.html">首頁</a><span>›</span><a href="{rel}series/index.html">六大系列</a><span>›</span><span>{s['name']}</span></div>
@@ -553,7 +557,7 @@ INGREDIENTS = {
           ('保養','胜肽','棕櫚醯三胜肽-1、棕櫚醯三胜肽-7，幫助肌膚看起來更緊緻。'),
           ('保養','神經醯胺 NP','幫助維持肌膚屏障。'),
           ('保養','透明質酸鈉','補水保濕。')],
-   facts=[('容量','30ml'),('使用','潔面後、面霜之前取 3–4 滴，輕柔按壓於臉部與頸部；早晚皆可')],
+   facts=[('容量','30ml'),('使用','潔面後、面霜之前取 2–3 滴，輕柔按壓於臉部與頸部；早晚皆可')],
    full='Water (Aqua), Glycerin, Caprylic/Capric Triglyceride, Limnanthes alba (Meadowfoam) Seed Oil, Squalane, Camellia sinensis Leaf Extract, Panax Ginseng Root Oil, Paeonia lactiflora Root Oil, Angelica sinensis Root Oil, Poria cocos Oil, Centella asiatica Oil, Glyceryl Stearate, Polysorbate 60, Polyglyceryl-10 Stearate, Bifida Ferment Lysate, Sodium Hyaluronate, Xanthan Gum, Palmitoyl Tripeptide-1, Palmitoyl Tripeptide-7, Ceramide NP, Bisabolol, Panthenol, Tetrahexyldecyl Ascorbate, Tocopherol, Dipotassium Glycyrrhizate, Parfum, Propanediol, Caprylhydroxamic Acid.'),
 }
 INGREDIENTS['eye-patches-trial']=INGREDIENTS['eye-patches']
@@ -741,7 +745,7 @@ DETAILS = {
    showcase=dict(img=u_opt('products/herbal-lifting-revitalizing-serum/herbal-lifting-revitalizing-serum-package'), eyebrow='產品介紹', title='細紋、光澤、彈潤，每個人在意的不一樣',
      text='不追求堆砌二十種成分，而是讓每一種成分各司其職：東方草本負責滋養，胜肽、神經醯胺與透明質酸負責彈潤與保濕。',
      bullets=['初現細紋：眼周、嘴角與額頭的細紋，在拍照與明亮光線下更明顯','暗沉、疲憊：熬夜與忙碌讓膚色看起來平淡、沒有光澤','彈潤感不如從前：妝容的服貼度也和幾年前不同']),
-   how=[('時間','早晚，於潔淨肌膚上、面霜之前。'),('用量','3–4 滴，輕柔按壓於臉部與頸部。'),('第一次使用','先在前臂內側做 24 小時皮膚測試。')],
+   how=[('時間','早晚，於潔淨肌膚上、面霜之前。'),('用量','2–3 滴，輕柔按壓於臉部與頸部。'),('第一次使用','先在前臂內側做 24 小時皮膚測試。')],
    caution='僅供外用，避免直接接觸眼睛。如有不適，請停止使用。敏感肌首次使用前請先做皮膚測試。如懷孕或哺乳，使用前請諮詢醫師。'),
 }
 # 套用到產品資料：主圖、適合誰、注意事項
@@ -975,16 +979,16 @@ def journey(rel, stage, series_key=None, post=None, product=None):
         cards.append(('STEP 1','還不確定從哪裡開始？','6 題、30 秒，找到最值得先照顧的那一件事，並對應到系列與選購指南。',f'{rel}quiz.html','開始 30 秒測驗'))
         cards.append(('STEP 2','先讀一篇選購指南','我們把每個系列「怎麼選」寫成指南——就算不買，也能更懂自己的身體。',f'{rel}blog/index.html','看選購指南'))
     elif stage=='series' and series_key:
-        posts=[p for p in POSTS if p['series']==series_key]
-        cards.append(('讀一讀','這個系列怎麼選',posts[0]['excerpt'],f'{rel}blog/{posts[0]["slug"]}.html','閱讀指南'))
+        g=series_guide(series_key)
+        cards.append(('讀一讀','這個系列怎麼選',g['excerpt'],f'{rel}blog/{g["slug"]}.html','閱讀指南'))
         cards.append(('不確定？','30 秒找到起點','如果你同時在意好幾件事，先做測驗，我們幫你排序。',f'{rel}quiz.html','開始測驗'))
     elif stage=='blog' and post:
         p=PRODUCTS[post['primary_product']]
         cards.append(('下一步','看對應產品',p['hook']+'——'+p['desc'][:40]+'…',f'{rel}products/{post["primary_product"]}.html','查看產品'))
         cards.append(('或是','30 秒測驗','不只在意這一件事？先做測驗，找到最值得先開始的系列。',f'{rel}quiz.html','開始測驗'))
     elif stage=='product' and product:
-        sk=PRODUCTS[product]['series']; posts=[p for p in POSTS if p['series']==sk]
-        cards.append(('延伸閱讀',posts[0]['title'][:22]+('…' if len(posts[0]['title'])>22 else ''),posts[0]['excerpt'],f'{rel}blog/{posts[0]["slug"]}.html','閱讀指南'))
+        sk=PRODUCTS[product]['series']; g=series_guide(sk)
+        cards.append(('延伸閱讀',g['title'][:22]+('…' if len(g['title'])>22 else ''),g['excerpt'],f'{rel}blog/{g["slug"]}.html','閱讀指南'))
         cards.append(('看整個系列',SERIES[sk]['name'],SERIES[sk]['lead'][:48]+'…',f'{rel}series/{sk}.html','前往系列頁'))
     elif stage=='quiz':
         cards.append(('不想測？','直接看六大系列','從最在意的那一件事開始，每個系列都可以單獨開始。',f'{rel}series/index.html','看六大系列'))

@@ -459,6 +459,7 @@ body.has-buybar .sticky-cta{display:none}
 .article table{width:100%;border-collapse:collapse;margin:16px 0 24px;font-size:15px;line-height:1.6}
 .article th,.article td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
 .article th{background:var(--cream);font-weight:700}
+.article :is(th,td).nw{white-space:nowrap}
 .article a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
 .article strong{font-weight:700}
 .article-layout{display:grid;grid-template-columns:minmax(0,760px) 300px;gap:48px;align-items:start}
@@ -552,7 +553,7 @@ footer.site .logo{height:26px;width:auto;margin-bottom:14px}
 img.promo{object-fit:contain!important;object-position:center!important;background:linear-gradient(135deg,#5c3518,#b77836)}
 .badge-sale{background:#C0392B;color:#fff}
 /* 活動結束（<html class="promo-over">，由 PROMO_GUARD 加上）：隱藏所有活動區塊、標籤與優惠說明 */
-.promo-over :is(.promo-hero,.promo-banner,.promo-wide,.promo-more,.pdp-promo,.post-promo,.promo-line,.promo-note,.bb-promo,.badge-sale,.vt-promo){display:none!important}
+.promo-over :is(.promo-hero,.promo-banner,.promo-wide,.promo-more,.pdp-promo,.post-promo,.promo-line,.promo-note,.bb-promo,.badge-sale,.vt-promo,.promo-only){display:none!important}
 /* 首頁促銷大橫幅 */
 .promo-banner{background:radial-gradient(circle at 15% 20%,#c4813c 0,transparent 55%),linear-gradient(135deg,#5a2a12,#8e3b16 55%,#b5652a);color:#fff;padding:clamp(28px,4vw,48px) 0}
 .promo-banner .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(20px,4vw,48px);align-items:center}
