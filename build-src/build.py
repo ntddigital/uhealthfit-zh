@@ -95,8 +95,8 @@ def cart_url(handle, label='default'):
 # 購物車送 GA4 電商事件時，item_id 用 shopify_ZZ_{商品ID}_{規格ID}、item_name 用商店品名，和商店自己送的 add_to_cart 一致，報表才合得起來。
 # 商店重建商品（商品 ID 會變）時要同步更新；build 時會檢查每個可加入購物車的商品都有。
 SHOPIFY_PRODUCTS = {
- '草本冷敷眼貼-十天包裝-贈試用裝一袋-價值-5': (8530311086235,'明目冷敷眼貼'),
- '試用裝-2日份-wise-quest-草本冷敷眼貼': (8546454667419,'試用裝（2日份）- Wise Quest 明目冷敷眼貼'),
+ '草本冷敷眼貼-十天包裝-贈試用裝一袋-價值-5': (8530311086235,'草本冷敷眼貼'),
+ '試用裝-2日份-wise-quest-草本冷敷眼貼': (8546454667419,'試用裝（2日份）- Wise Quest 草本冷敷眼貼'),
  'wisquest-草本明目膠囊': (8959998754971,'Wisequest 草本明目膠囊'),
  'wisequest-草本舒緩修護眼霜': (8991044862107,'Wisequest 草本舒緩修護眼霜'),
  'wisequest-dentaforte': (9494072066203,'Wisequest 草本護齒膠囊'),
@@ -107,7 +107,7 @@ SHOPIFY_PRODUCTS = {
  'wisequest-herbal-lifting-revitalizing-serum': (9485039075483,'Wisequest 草本煥顏提升精華液'),
  'wisequest-enerbalance': (9480387920027,'Wisequest 黑膏滋膠囊'),
 }
-# 免運門檻（美國，官方商店運送說明）：明目冷敷眼貼（含體驗裝）滿 $79、其他商品滿 $200；購物車依此顯示「還差多少免運」
+# 免運門檻（美國，官方商店運送說明）：草本冷敷眼貼（含體驗裝）滿 $79、其他商品滿 $200；購物車依此顯示「還差多少免運」
 FREE_SHIP = {'eye':79, 'other':200}
 EYE_PATCH_SLUGS = ('eye-patches','eye-patches-trial')
 
@@ -171,9 +171,9 @@ SERIES = {
 SERIES_ORDER = ['eye','skin','dental','vitality','sleep','digestive']  # 與 uhealthfit.com 導覽列順序相同
 
 PRODUCTS = {
- 'eye-patches': dict(series='eye', name='WiseQuest 明目冷敷眼貼', en='Herbal Cooling Eye Patches', badge=('badge-star','明星產品'),
+ 'eye-patches': dict(series='eye', name='WiseQuest 草本冷敷眼貼', en='Herbal Cooling Eye Patches', badge=('badge-star','明星產品'),
    hook='清涼、放鬆，睡飽的雙眼', desc='睡前貼在眼周，草本透過肌膚緩緩釋放，讓長時間用眼後的雙眼在夜裡好好休息。不入眼、不含防腐劑，日本製造。',
-   long='一天盯著螢幕十個小時之後，眼睛需要的不只是「這一刻舒服一點」，而是一段真正的休息。明目冷敷眼貼貼在內眼角、外眼角與下眼瞼下方的肌膚上，菊花、決明子、石斛、當歸等九味草本，加上帶來清涼感的冰片與薄荷，透過肌膚緩緩釋放，在你睡著的時候陪著眼睛。',
+   long='一天盯著螢幕十個小時之後，眼睛需要的不只是「這一刻舒服一點」，而是一段真正的休息。草本冷敷眼貼貼在內眼角、外眼角與下眼瞼下方的肌膚上，菊花、決明子、石斛、當歸等九味草本，加上帶來清涼感的冰片與薄荷，透過肌膚緩緩釋放，在你睡著的時候陪著眼睛。',
    herbs='菊花、決明子、石斛、木賊草、葛根、黃耆、川芎、當歸、五味子（九味草本）＋冰片、薄荷（清涼成分）', actives='—（純草本配方）', made='日本製造', form='外用透皮冷敷眼貼', spec='1 盒 60 片（每晚 6 片，約 10 晚）；體驗裝 12 片（約兩晚）',
    usage='清潔眼周後，睡前貼於內眼角、外眼角與下眼瞼下方，建議每晚 6 片，約 30 分鐘或整晚；早上撕下。第一次使用可先從 2 片開始；白天可用 2–4 片做短暫放鬆。', caution='僅供外用；首次使用前先做局部皮膚測試；孕婦請勿使用；如有不適請停止使用。',
    price=29.99, price_note='1 盒 60 片 · 約 10 晚', handle='草本冷敷眼貼-十天包裝-贈試用裝一袋-價值-5',
@@ -182,7 +182,7 @@ PRODUCTS = {
    yes=['每天盯螢幕超過 8 小時的上班族與學生','睡前習慣滑手機、想讓眼睛好好休息的人','想先用 $6 試兩晚再決定的人'], no=['孕婦','眼周肌膚有傷口或正在發炎者','對配方任一成分過敏者'],
    faq=[('會進到眼睛裡嗎？','不會。眼貼貼在眼周肌膚上，不入眼。日本製造、不含防腐劑，過敏回報極少（依品牌內部客服紀錄）。'),('白天可以用嗎？','可以。白天用 2–4 片做一次螢幕空檔的輕量護理；睡前再貼滿。白天不方便貼時，可以改用草本舒緩修護眼霜。'),('為什麼建議睡前使用？','因為這是最容易用滿完整配戴時間的時段：眼貼成為睡前放鬆的一部分，隔天早上再取下即可。白天也可以用，當作一段較短的清涼小歇。'),('剛貼上會泛淚嗎？','部分人剛貼上會泛淚，通常很快緩解，若持續不適請停用。'),('戴隱形眼鏡的人可以用嗎？','可以，請先取下隱形眼鏡再貼。通勤族、學生、長輩、整天看螢幕的人都適合，任何想為眼周留一段清涼、放鬆時光的人都可以使用。'),('可以和眼藥水一起用嗎？','可以，只要稍微錯開時間：建議點完眼藥水約 30 分鐘後再貼，讓眼藥水先吸收。正在使用醫師開立的眼藥，請先諮詢醫師。'),('會過敏嗎？','配方不含防腐劑、力求溫和，但任何草本成分都可能讓部分人的肌膚起反應。首次使用前，請先在前臂內側做 24 小時貼膚測試；肌膚容易敏感的人更應如此。'),('多久會有感覺？','多數人在使用時就能感受到清涼放鬆；整體的舒適感會隨著持續使用慢慢累積，效果因人而異。'),('體驗裝多少錢？','兩晚體驗裝 12 片 $6，是最低門檻的開始；實際金額與運費以官方商店結帳頁為準。')],
    image=shop_img('files/XXT36515.jpg?v=1781960251'), cross=['lumiview','eye-cream','eye-care-trio']),
- 'eye-patches-trial': dict(series='eye', name='WiseQuest 明目冷敷眼貼・兩晚體驗裝', en='Herbal Cooling Eye Patches · 2-Night Trial', badge=('badge-star','$6 體驗'),
+ 'eye-patches-trial': dict(series='eye', name='WiseQuest 草本冷敷眼貼・兩晚體驗裝', en='Herbal Cooling Eye Patches · 2-Night Trial', badge=('badge-star','$6 體驗'),
    hook='先用兩晚，再決定', desc='和正裝同一款日本製冷敷眼貼，一袋 12 片、約兩晚的用量。單獨訂購 $6 免運，每個家庭限購一份。',
    long='還沒用過草本眼貼，不確定自己喜不喜歡那種清涼感？體驗裝就是為這個準備的：和正裝同一款日本製冷敷眼貼，菊花、決明子、石斛、當歸等九味草本，加上帶來清涼感的冰片與薄荷，一袋 12 片，夠你在睡前用兩晚。先感受看看，再決定要不要入手正裝。',
    herbs='菊花、決明子、石斛、木賊草、葛根、黃耆、川芎、當歸、五味子（九味草本）＋冰片、薄荷（清涼成分）', actives='—（純草本配方）', made='日本製造', form='外用透皮冷敷眼貼', spec='每袋 12 片（每晚建議 6 片，約 2 晚）',
@@ -403,13 +403,13 @@ UH_EYE_PATCHES = 'https://uhealthfit.com/zh-TW/products/wisequest-eye-patches'
 UH_EYE_CREAM = 'https://uhealthfit.com/zh-TW/products/wisequest-herbal-soothing-repair-eye-cream'
 REVIEWS = {
  'eye-patches': [
-  dict(author='nancy', verified=True, date='2026-10-09', rating=4, text='眼貼感覺很好，只是運輸時間太長了', item='明目冷敷眼貼', src='官方網站', url=UH_EYE_PATCHES),
-  dict(author='Yin Z.', verified=True, date='2026-10-05', rating=5, text='很好的產品，用在穴位上即可', item='明目冷敷眼貼', src='官方網站', url=UH_EYE_PATCHES),
-  dict(author='Ming Yao', verified=True, date='2026-02-17', rating=5, text='体验很好，清凉润眼，有rosemary的感觉。', item='明目冷敷眼貼', src='官方商店', url='SHOP:eye-patches'),
+  dict(author='nancy', verified=True, date='2026-10-09', rating=4, text='眼貼感覺很好，只是運輸時間太長了', item='草本冷敷眼貼', src='官方網站', url=UH_EYE_PATCHES),
+  dict(author='Yin Z.', verified=True, date='2026-10-05', rating=5, text='很好的產品，用在穴位上即可', item='草本冷敷眼貼', src='官方網站', url=UH_EYE_PATCHES),
+  dict(author='Ming Yao', verified=True, date='2026-02-17', rating=5, text='体验很好，清凉润眼，有rosemary的感觉。', item='草本冷敷眼貼', src='官方商店', url='SHOP:eye-patches'),
   dict(author='QING Liang', verified=True, date='2026-02-16', rating=5, text='感覺很好', item='兩晚體驗裝', src='官方商店', url='SHOP_TRIAL:eye-patches'),
-  dict(author='刘宏庆 刘', verified=True, date='2026-02-05', rating=1, text='还好效不明显', item='明目冷敷眼貼', src='官方商店', url='SHOP:eye-patches'),
+  dict(author='刘宏庆 刘', verified=True, date='2026-02-05', rating=1, text='还好效不明显', item='草本冷敷眼貼', src='官方商店', url='SHOP:eye-patches'),
   dict(author='心敏 羅', verified=True, date='2026-02-01', rating=1, text='不知是否有任何問題，拆開信封袋內空無一物，並沒有任何東西可以試用的。', item='兩晚體驗裝', src='官方商店', url='SHOP_TRIAL:eye-patches'),
-  dict(author='力工 谭', verified=True, date='2025-12-31', rating=5, text='很好', item='明目冷敷眼貼', src='官方商店', url='SHOP:eye-patches'),
+  dict(author='力工 谭', verified=True, date='2025-12-31', rating=5, text='很好', item='草本冷敷眼貼', src='官方商店', url='SHOP:eye-patches'),
   dict(author='A.W.', verified=True, date='2025-11-18', rating=5, text='good', item='兩晚體驗裝', src='官方商店', url='SHOP_TRIAL:eye-patches'),
  ],
  'eye-cream': [
@@ -474,7 +474,7 @@ INGREDIENTS = {
           ('調養','當歸','傳統上用於養血，是中醫最常用的調養草本之一。'),
           ('調養','黃耆','傳統上用於日常調養，常與當歸搭配。')],
    note='以上為中醫傳統觀點的說明，用於理解配方設計，不是醫療效果的宣稱。本品為外用保養品，不是藥品；首次使用請先做局部測試，孕婦請勿使用。',
-   research=dict(text='明目冷敷眼貼配方選用的植物成分，已有日本京都大學、美國康乃爾大學、香港中文大學、台北醫學大學等多國大學及醫院發表眼部相關研究（多為動物或細胞實驗），其中部分成分並有初步人體研究。',
+   research=dict(text='草本冷敷眼貼配方選用的植物成分，已有日本京都大學、美國康乃爾大學、香港中文大學、台北醫學大學等多國大學及醫院發表眼部相關研究（多為動物或細胞實驗），其中部分成分並有初步人體研究。',
      link=('../blog/eye-patch-herb-research-how-to-read.html','看我們怎麼整理這些研究 →'),
      fine='以上為個別成分之研究，非針對本產品，不代表本產品具同等效果。本產品非藥品，不用於診斷、治療或預防任何疾病。'),
    facts=[('清涼成分','冰片、薄荷，帶來貼上時的清涼感'),('劑型','外用透皮冷敷眼貼，貼在眼周肌膚、不入眼'),('製造','日本製造'),('不含','防腐劑'),('規格','每盒 60 片；每晚建議 6 片，約 10 晚')]),
@@ -794,7 +794,7 @@ PROMO = dict(eyebrow='WiseQuest 年末限時活動', title='聖誕・元旦限�
              offers={'dentaforte':('買 3 送 1','DentaForte 草本護齒膠囊買 3 送 1：4 瓶 $645，平均每瓶 $161.25'),
                      'lifting-serum':('第 2 瓶半價','草本煥顏提升精華液第 2 瓶半價：2 瓶 $283'),
                      'enerbalance':('第 2 瓶半價','EnerBalance 黑膏滋膠囊第 2 瓶半價：首瓶 $159、次瓶 $79'),
-                     'eye-patches':('買 6 盒送眼霜','明目冷敷眼貼買 6 盒送草本舒緩修護眼霜 1 瓶；買 9 盒送眼霜 1 瓶＋眼貼 1 盒')},
+                     'eye-patches':('買 6 盒送眼霜','草本冷敷眼貼買 6 盒送草本舒緩修護眼霜 1 瓶；買 9 盒送眼霜 1 瓶＋眼貼 1 盒')},
              # 首頁橫幅每項優惠下方的說明
              detail={'dentaforte':'3 瓶 + 送 1 瓶，共 $645（平均每瓶 $161.25）',
                      'lifting-serum':'2 瓶 $283（平均每瓶 $141.50）',
@@ -1526,17 +1526,17 @@ def build_home():
 </div></section>
 
 <section class="sec"><div class="wrap"><div class="offer-box">
-  <div class="l"><span class="eyebrow">最低門檻的開始</span><h2>先試兩個晚上，再決定要不要走下去</h2><p>護眼系列的入口，是一包兩晚份的明目冷敷眼貼體驗裝——日本製造、不含防腐劑，剛好夠你感受它適不適合自己的睡前習慣。</p>
+  <div class="l"><span class="eyebrow">最低門檻的開始</span><h2>先試兩個晚上，再決定要不要走下去</h2><p>護眼系列的入口，是一包兩晚份的草本冷敷眼貼體驗裝——日本製造、不含防腐劑，剛好夠你感受它適不適合自己的睡前習慣。</p>
     <div class="big">$6<small> / 兩晚體驗裝</small></div>
     <ul><li>日本製造 · 不入眼 · 不含防腐劑 · 過敏回報極少（依品牌內部客服紀錄）</li><li>喜歡再升級：1 盒 $29.99 · 3 盒一個月組 $84（推薦入門）</li><li>所有商品 30 天內未拆封可退</li></ul>
     {add_btn('eye-patches-trial','$6 體驗裝加入購物車','btn btn-accent',src='home_trial',alt_label='以 $6 體驗兩晚')}</div>
-  <div class="r"><img src="{shop_img('files/free-trial-package.jpg?v=1758563648',700)}" alt="WiseQuest 明目冷敷眼貼兩晚體驗裝" loading="lazy"></div>
+  <div class="r"><img src="{shop_img('files/free-trial-package.jpg?v=1758563648',700)}" alt="WiseQuest 草本冷敷眼貼兩晚體驗裝" loading="lazy"></div>
 </div></div></section>
 {journey(rel,'home')}
 {sticky(rel)}
 <script type="application/ld+json">{site_ld()}</script>
 '''
-    write('index.html', head('優健堂 UHealthFit × WiseQuest｜醫師研發草本保健 · 護眼・肌膚・固齒・元氣・睡眠・腸胃','由中國中西醫結合執業醫師黃醫師研發的 WiseQuest 草本保健系列：明目冷敷眼貼、草本明目膠囊、護齒膠囊、助眠膠囊、通腹膠囊、舒緩修護霜等。美國・日本製造，成分全部公開，$6 試用裝起。',rel,'index.html','home')+nav(rel,'home')+body+footer(rel))
+    write('index.html', head('優健堂 UHealthFit × WiseQuest｜醫師研發草本保健 · 護眼・肌膚・固齒・元氣・睡眠・腸胃','由中國中西醫結合執業醫師黃醫師研發的 WiseQuest 草本保健系列：草本冷敷眼貼、草本明目膠囊、護齒膠囊、助眠膠囊、通腹膠囊、舒緩修護霜等。美國・日本製造，成分全部公開，$6 試用裝起。',rel,'index.html','home')+nav(rel,'home')+body+footer(rel))
 
 # ───────────────────────────── 系列頁 ─────────────────────────────
 def build_series():
@@ -1877,7 +1877,7 @@ def build_about_us():
 
 FAQS = {
  '產品與使用':[('這些產品是藥嗎？可以取代我現在的治療或藥物嗎？','不是。膠囊類為膳食補充劑，乳霜、精華液與眼貼為日常保養品，都不是藥品，也不能取代醫師的診斷、治療或處方。若你正在服藥、懷孕或哺乳、或有任何健康疑慮，請在使用前先諮詢醫師或藥師。'),('多久會有感覺？','草本日常養護是累積型的，建議規律使用。效果因人而異，我們不做任何時效或結果的保證。'),('膠囊怎麼吃？需要一直吃下去嗎？','每瓶 180 粒約一個月份，建議每天兩次、每次三粒，隨餐服用（Calmoon 建議午餐後與睡前一小時）。全植物膠囊、全素。建議規律使用，當作每天的日常養護。'),('可以同時用好幾個系列嗎？','可以依需要搭配（例如護眼三寶）。若同時使用多種補充劑或正在服藥，請先與醫師或藥師討論。'),('眼貼會進到眼睛裡嗎？會過敏嗎？','眼貼貼在眼周肌膚上，不入眼。日本製造、不含防腐劑，過敏回報極少（依品牌內部客服紀錄）。第一次使用前建議先做局部皮膚測試；孕婦請勿使用。')],
- '品質與製造':[('產品在哪裡製造？成分安全嗎？','明目冷敷眼貼於日本製造；膠囊、乳霜與精華液於美國依 cGMP 規範生產，生產設施具 FDA 登記（登記不等於 FDA 核准）。產品經第三方純度檢測，成分全部公開，無人工色素與防腐劑、非轉基因。'),('「FDA 登記」是什麼意思？','指我們核查相關企業與生產設施在 FDA 的登記資訊。這與「FDA 核准」不同——膳食補充劑與化妝品不經 FDA 上市前核准。'),('素食者可以吃嗎？','膠囊類皆為全植物膠囊，全素。')],
+ '品質與製造':[('產品在哪裡製造？成分安全嗎？','草本冷敷眼貼於日本製造；膠囊、乳霜與精華液於美國依 cGMP 規範生產，生產設施具 FDA 登記（登記不等於 FDA 核准）。產品經第三方純度檢測，成分全部公開，無人工色素與防腐劑、非轉基因。'),('「FDA 登記」是什麼意思？','指我們核查相關企業與生產設施在 FDA 的登記資訊。這與「FDA 核准」不同——膳食補充劑與化妝品不經 FDA 上市前核准。'),('素食者可以吃嗎？','膠囊類皆為全植物膠囊，全素。')],
  '購買、運送與退貨':[('在這個網站可以直接結帳嗎？','本站專注於幫你「選對」，付款在我們的官方商店完成：把產品加入本站的購物車，按「前往結帳」就會帶著購物車裡的所有產品到官方商店安全結帳（支援 Visa、Mastercard、Apple Pay、Google Pay、PayPal、Shop Pay 等）。只買一項時，也可以在產品頁按「直接結帳」。'),('運費與到貨時間？','訂單於 48 小時內（工作日）處理。美國地區：眼貼滿 USD $79 免運、其他商品滿 USD $200 免運；未達門檻時運費於結帳頁顯示。眼貼與其他商品由不同倉庫出貨，可能分開送達。'),('可以退貨嗎？','收到商品後 30 天內，未拆封、封條完整並附原始包裝的商品可申請退貨；基於衛生考量，已拆封的個人護理商品無法退貨。請先來信 service@uhealthfit.com 取得退貨指引。'),('商店顯示的幣別是美金嗎？','本站所有購買連結都會帶你到官方商店的美國市場（USD）頁面，價格與本站標示一致；若你在美國以外結帳，系統可能依配送地切換幣別，實際金額以結帳頁顯示為準。')],
  '關於平台':[('優健堂 UHealthFit 和 WiseQuest 是什麼關係？','優健堂 UHealthFit 是專注於健康與保健產品的平台，由美國紐約的 Uhealth Trading Inc. 經營；WiseQuest 是平台上由黃醫師研發的草本保健系列。'),('30 秒測驗的結果準嗎？','測驗依你的回答為六個系列排序，目的是幫你找到「先從哪裡開始」，僅供參考，不是醫療診斷。')],
 }
