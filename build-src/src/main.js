@@ -12,6 +12,8 @@
     // 活動期間才有的規格（例如眼霜「2 瓶 · 第 2 瓶半價」）：拿掉；原本選的是它就改選第一個（下方規格選擇會依選取的規格設定購買按鈕）
     [].forEach.call(document.querySelectorAll('.variants.pick input[data-promo-only]'),function(inp){var l=inp.closest('label');if(l){l.remove();}});
     var vp=document.querySelector('.variants.pick'); if(vp&&!vp.querySelector('input:checked')){var f1=vp.querySelector('input');if(f1){f1.checked=true;}}
+    // 活動期間改了預設規格的產品（例如眼貼預設 6 盒）：改選回原本的預設（下方規格選擇會依選取的規格設定購買按鈕與價格）
+    var od=document.querySelector('.variants.pick input[data-off-default]'); if(od){od.checked=true;}
   }
   // 手機選單
   var mb=document.querySelector('.menu-btn'), mm=document.querySelector('.mobile-menu');

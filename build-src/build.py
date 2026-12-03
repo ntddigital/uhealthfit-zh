@@ -815,6 +815,8 @@ PROMO = dict(eyebrow='WiseQuest 年末限時活動', title='聖誕・元旦限�
              variant_tags={'eye-patches':{'6 盒 · 兩個月組':'送眼霜 1 瓶','9 盒 · 三個月組':'送眼霜＋眼貼 1 盒'}},
              # 產品頁規格旁的小標（XN26 漏斗藍圖：6 盒標「送禮推薦」），活動結束後隱藏
              variant_badges={'eye-patches':{'6 盒 · 兩個月組':'送禮推薦'}},
+             # 產品頁預設選取的規格（使用者 2026-12-03 決定：眼貼活動期間預設 6 盒）。活動結束後 main.js 改選回原本的預設（data-off-default）
+             default_variant={'eye-patches':'6 盒 · 兩個月組'},
              # 產品頁規格下方的每晚成本（活動版；一般版見 PER_NIGHT）。以每晚 6 片、1 盒 10 晚計算，9 盒組加贈 1 盒共 100 晚
              per_night={'eye-patches':'以每晚 6 片計算：3 盒約 $2.80／晚；6 盒約 $2.70／晚，再送眼霜；9 盒加贈 1 盒共 10 盒，約 $2.34／晚，再送眼霜。'},
              # 文章頂部的優惠提示：文章提到這些產品（名稱或連到產品頁）就顯示該產品的優惠，提到最多次的排前面
@@ -876,6 +878,7 @@ for _k,_d in DETAILS.items():
     if _d.get('faq'): PRODUCTS[_k]['faq']=_d['faq']
     if _d.get('promo_image'): PRODUCTS[_k]['badge']=('badge-sale','特價')
 PROMO_ONLY={}  # 活動期間才有的規格（PROMO['variants'] 新增的），活動結束後由 main.js 移除
+OFF_DEFAULT={}  # 活動期間改了預設規格的產品：原本的預設規格名稱（產品頁加 data-off-default，活動結束後 main.js 改選它）
 if PROMO:
     for _k,(_tag,_t) in PROMO.get('offers',{}).items(): PRODUCTS[_k]['badge']=('badge-sale',_tag)
     for _k,_v in PROMO.get('variants',{}).items():
@@ -884,6 +887,11 @@ if PROMO:
         PRODUCTS[_k]['variants']=_v
     for _k,_m in PROMO.get('variant_tags',{}).items():
         PRODUCTS[_k]['variants']=[(n,pr,_m.get(n,t),best) for n,pr,t,best in PRODUCTS[_k]['variants']]
+    for _k,_d in PROMO.get('default_variant',{}).items():
+        _vs=PRODUCTS[_k]['variants']
+        if _d not in [n for n,*_ in _vs]: raise SystemExit(f'PROMO default_variant：{_k} 沒有規格「{_d}」')
+        OFF_DEFAULT[_k]=next((n for n,pr,t,b in _vs if b), _vs[0][0])  # 原本的預設，活動結束後改選回它
+        PRODUCTS[_k]['variants']=[(n,pr,t,n==_d) for n,pr,t,b in _vs]
 
 def promo_offer(slug):
     return (PROMO or {}).get('offers',{}).get(slug)
@@ -1670,7 +1678,7 @@ def build_products():
             else:
                 for n,*_ in p['variants']:
                     if n not in VARIANT_IDS.get(p['handle'],{}): raise SystemExit(f'VARIANT_IDS 缺少 {p["handle"]} 的規格「{n}」')
-                variants=(f'<fieldset class="variants pick"><legend>選擇規格</legend>'+''.join(f'<label class="{"best" if best else ""}"><input type="radio" name="v-{slug}" value="{esc(n)}" data-href="{cart_url(p["handle"],n)}" data-vid="{VARIANT_IDS[p["handle"]][n]}" data-price="{pr}"{" checked" if best else ""}{" data-promo-only" if n in PROMO_ONLY.get(slug,()) else ""}><span>{esc(n)}{vtag(t)}{vbadge(slug,n)}</span><b>{pr}</b></label>' for n,pr,t,best in p['variants'])+'</fieldset>'+per_night(slug))
+                variants=(f'<fieldset class="variants pick"><legend>選擇規格</legend>'+''.join(f'<label class="{"best" if best else ""}"><input type="radio" name="v-{slug}" value="{esc(n)}" data-href="{cart_url(p["handle"],n)}" data-vid="{VARIANT_IDS[p["handle"]][n]}" data-price="{pr}"{" checked" if best else ""}{" data-promo-only" if n in PROMO_ONLY.get(slug,()) else ""}{" data-off-default" if OFF_DEFAULT.get(slug)==n else ""}><span>{esc(n)}{vtag(t)}{vbadge(slug,n)}</span><b>{pr}</b></label>' for n,pr,t,best in p['variants'])+'</fieldset>'+per_night(slug))
         trial=''
         if p.get('trial_handle'):
             ts=trial_slug(p)
