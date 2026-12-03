@@ -1033,7 +1033,10 @@ main:focus{outline:none}
 }
 
 /* 首頁頂部的活動主視覺（PROMO['art']）：在優惠產品上方，點了捲到優惠產品 */
-.promo-banner.has-art{padding-top:clamp(14px,2.4vw,28px)}
+.promo-banner.has-art{padding-top:0}
+/* 上金下綠：主視覺在香檳金帶狀區塊，說明與優惠產品在原本的綠底 */
+.promo-art-band{padding:clamp(14px,2.4vw,28px) 0;background:radial-gradient(circle at 12% 8%,rgba(255,255,255,.6) 0,transparent 42%),linear-gradient(180deg,#faf1de,#f0deb6 70%,#e8d09c)}
+.promo-art-band+.wrap{padding-top:clamp(16px,2.4vw,24px)}
 .promo-banner .promo-art{display:block;grid-column:1/-1;box-shadow:0 24px 50px -28px rgba(0,0,0,.65)}
 .promo-banner .promo-art:focus-visible{outline:3px solid #F6DFAE;outline-offset:3px}
 #promo-offers{scroll-margin-top:84px}

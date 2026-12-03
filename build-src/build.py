@@ -1433,8 +1433,10 @@ def promo_banner(rel, art=False):
     if art_html: cls+=' has-art'
     # 主視覺上已有活動名稱與標題，下方只留一句說明
     head='' if art_html else f'<span class="promo-eyebrow">{esc(PROMO["eyebrow"])}</span><p class="promo-title">{esc(PROMO["title"])}</p>'
-    return f'''<section class="promo-banner{cls}"><div class="wrap">
-  {art_html}<div class="promo-text"{' id="promo-offers"' if art_html else ''}>{head}<p>{esc(PROMO['text'])}</p></div>
+    # 主視覺放在淺金色的帶狀區塊（深綠圖配綠底會靠色），下方說明與優惠產品維持綠底
+    band=f'<div class="promo-art-band"><div class="wrap">\n  {art_html}</div></div>' if art_html else ''
+    return f'''<section class="promo-banner{cls}">{band}<div class="wrap">
+  <div class="promo-text"{' id="promo-offers"' if art_html else ''}>{head}<p>{esc(PROMO['text'])}</p></div>
   <div class="promo-tiles">{tiles}</div>
 </div></section>
 '''
