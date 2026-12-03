@@ -416,6 +416,7 @@ body.has-buybar .sticky-cta{display:none}
 .article th,.article td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
 .article th{background:var(--cream);font-weight:700}
 .article :is(th,td).nw{white-space:nowrap}
+@media (max-width:700px){.article td span.nw{white-space:normal}}
 .article a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
 .article strong{font-weight:700}
 .article-layout{display:grid;grid-template-columns:minmax(0,760px) 300px;gap:48px;align-items:start}
