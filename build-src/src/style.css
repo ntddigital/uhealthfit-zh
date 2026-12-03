@@ -1035,6 +1035,14 @@ main:focus{outline:none}
   .scard .go,.post-card .go,.rev-meta a,.herb-in{display:inline-block;padding:10px 0}
   .promo-banner .promo-cta .btn{min-height:42px}
   .lang-switch{min-height:42px}
+  .brand{min-height:44px}
+  /* 行內的文字連結：上下加看不見的 padding 擴大點擊範圍（行內元素的上下 padding 不佔版面，排版不變） */
+  .promo-info b a,.ing-research a,.prod .name a,.lm-more,.lp-foot-links a{padding:9px 0}
+  .post-card h3 a{padding:7px 0}
+  .consent a{padding:12px 0}
+  .chip{min-height:40px}
+  footer.site .cc-open{padding:9px 0}
+  .lp-nav-home{padding:9px 12px}
 }
 
 /* 首頁頂部的活動主視覺（PROMO['art']）：在優惠產品上方，點了捲到優惠產品 */

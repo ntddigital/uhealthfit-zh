@@ -148,7 +148,7 @@
     }
     function lineHtml(x){
       var e=CAT.items[x.id], href=T.pdp+e.s, max=cap(x.id);
-      return '<li class="cl" data-id="'+esc(x.id)+'"><a class="cl-pic" href="'+href+'"><img src="'+esc(e.img)+'" alt="" loading="lazy"></a>'
+      return '<li class="cl" data-id="'+esc(x.id)+'"><a class="cl-pic" href="'+href+'" tabindex="-1" aria-hidden="true"><img src="'+esc(e.img)+'" alt="" loading="lazy"></a>'
         +'<div class="cl-info"><a class="cl-name" href="'+href+'">'+esc(e.n)+'</a><span class="cl-var">'+esc(e.v)+(e.t?' <em class="vt-promo">· '+esc(e.t)+'</em>':'')+'</span>'
         +'<div class="cl-row"><div class="qty" role="group" aria-label="'+T.qty+'"><button type="button" data-q="-1" aria-label="'+T.less+'"'+(x.q<=1?' disabled':'')+'>−</button><span aria-live="polite">'+x.q+'</span><button type="button" data-q="1" aria-label="'+T.more+'"'+(x.q>=max?' disabled':'')+'>+</button></div><b class="cl-price">'+money(e.p*x.q)+'</b></div>'
         +(e.max&&x.q>=e.max?'<small class="cl-note">'+T.limit(e.max)+'</small>':'')+'</div>'

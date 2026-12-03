@@ -7,10 +7,15 @@ import json, os, re, sys, shutil, hashlib, datetime, posixpath, html as H
 from urllib.parse import quote
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-# 依內容產生版本號，加在 CSS／JS 網址後面：內容一改，瀏覽器就會重新下載，不會拿到舊快取
-def _ver(path):
-    return hashlib.md5(open(os.path.join(ROOT,'src',path),'rb').read()).hexdigest()[:8]
-CSS_VER = _ver('style.css'); JS_VER = _ver('main.js')
+# CSS／JS 壓縮在 build-src/minify.py：去註解與不影響語意的空白（原始檔在 build-src/src/ 保持可讀）；
+# JS 壓完會和原始碼逐一比對 token，不一致就退回只去註解與縮排的保守版本
+if ROOT not in sys.path: sys.path.insert(0, ROOT)
+from minify import min_css, min_js
+def _src(path): return open(os.path.join(ROOT,'src',path),encoding='utf8').read()
+CSS_OUT = min_css(_src('style.css')); JS_OUT = min_js(_src('main.js'))
+# 依發佈內容產生版本號，加在 CSS／JS 網址後面：內容一改，瀏覽器就會重新下載，不會拿到舊快取
+def _ver(text): return hashlib.md5(text.encode('utf8')).hexdigest()[:8]
+CSS_VER = _ver(CSS_OUT); JS_VER = _ver(JS_OUT)
 DIST = os.path.dirname(ROOT)  # repo 根目錄
 SHOP = 'https://zh.uhealthfit.com/zh-hant-us'  # 強制美國市場（USD）；根路徑預設為 EUR 市場
 SITE_URL = 'https://us.uhealthfit.com'  # 正式網域（Cloudflare Pages 自訂網域；uhealthfit-zh.pages.dev 為 Cloudflare 預設網址）
@@ -842,8 +847,8 @@ def series_card_img(k, rel):
         if b:
             u,promo=series_photo(k)
             off=SERIES[k]['photo'] if promo else u
-            return f'<img src="{rel}img/{b["sm"]}" alt="" class="banner" data-off-src="{off}"'
-    return series_img(k)
+            return f'<img src="{rel}img/{b["sm"]}" alt="{esc(SERIES[k]["name"])}系列" class="banner" data-off-src="{off}"'
+    return series_img(k, SERIES[k]['name']+'系列')
 
 def series_img(k, alt=''):
     u,promo=series_photo(k)
@@ -1212,7 +1217,7 @@ def post_card(p, rel):
     prod=PRODUCTS[p['primary_product']]; s=pseries(p)
     thumb = post_image(p, rel)
     return f'''<article class="post-card s-{p['series']}" data-series="{p['series']}">
-  <a class="thumb" href="{rel}blog/{p['slug']}.html"><img src="{thumb}" alt="" loading="lazy"></a>
+  <a class="thumb" href="{rel}blog/{p['slug']}.html" tabindex="-1" aria-hidden="true"><img src="{thumb}" alt="{esc(p['title'])}" loading="lazy"></a>
   <div class="body"><div class="meta"><span class="series-tag s-{p['series']}"><span class="dot"></span>{s['name']}</span><span>· 約 {p['reading_min']} 分鐘</span></div>
   <h3><a href="{rel}blog/{p['slug']}.html">{esc(p['title'])}</a></h3><p>{esc(p['excerpt'])}</p>
   <a class="go" style="color:var(--green);font-weight:700;font-size:14px" href="{rel}blog/{p['slug']}.html">閱讀指南 →</a></div>
@@ -1270,15 +1275,6 @@ def img_dims(content):
         end='/>' if tag.endswith('/>') else '>'
         return tag[:-len(end)].rstrip()+f' width="{d[0]}" height="{d[1]}"'+end
     return re.sub(r'<img\b[^>]*>',fix,content)
-
-# ───── CSS／JS 壓縮（輸出到 css/、js/ 時去掉註解與縮排；原始檔在 build-src/src/ 保持可讀）─────
-def min_css(css):
-    css=re.sub(r'/\*.*?\*/','',css,flags=re.S)
-    return '\n'.join(l.strip() for l in css.split('\n') if l.strip())+'\n'
-def min_js(js):
-    # 只拿掉整行註解、空行與行首尾空白，不動程式碼本身；有樣板字串（`）或行尾續行（\）時不處理，避免改到字串內容
-    if '`' in js or re.search(r'\\\n',js): return js
-    return '\n'.join(l.strip() for l in js.split('\n') if l.strip() and not l.strip().startswith('//'))+'\n'
 
 def write(path, content):
     full=os.path.join(DIST,path); os.makedirs(os.path.dirname(full),exist_ok=True)
@@ -1372,7 +1368,7 @@ def promo_more(rel, skip):
     # 設計橫幅只放一項產品；其餘優惠列在橫幅下方
     others=[k for k in PROMO['items'] if k!=skip and promo_offer(k)]
     if not others: return ''
-    chips=''.join(f'<a class="promo-chip" href="{rel}products/{k}.html"><img src="{PRODUCTS[k]["image"]}" alt="" loading="lazy"><span><b>{esc(re.sub(r"^[A-Za-z]+ ","",PRODUCTS[k]["name"]))}</b><em>{esc(PROMO.get("chips",{}).get(k) or promo_offer(k)[0])}</em></span><span class="go">看優惠 →</span></a>' for k in others)
+    chips=''.join(f'<a class="promo-chip" href="{rel}products/{k}.html"><img src="{PRODUCTS[k]["image"]}" alt="{esc(PRODUCTS[k]["name"])}" loading="lazy"><span><b>{esc(re.sub(r"^[A-Za-z]+ ","",PRODUCTS[k]["name"]))}</b><em>{esc(PROMO.get("chips",{}).get(k) or promo_offer(k)[0])}</em></span><span class="go">看優惠 →</span></a>' for k in others)
     head=f'更多{PROMO.get("label","優惠")}' if skip else f'{len(others)} 項{PROMO.get("label","優惠")}'
     return f'<div class="promo-more"><span class="promo-more-h">{head}<small>至 {PROMO["ends"]} 止</small></span><div class="promo-chips">{chips}</div></div>'
 
@@ -1768,7 +1764,7 @@ def build_quiz():
   <h2 style="font-size:clamp(22px,3vw,30px);margin-bottom:8px">{s['name']}：{esc(s['h1'])}</h2>
   <p class="lead" style="font-size:16px">{esc(s['lead'])}</p>
   <div class="rgrid">
-    <div class="rbox"><img src="{main['image']}" alt=""><h3>從這一款開始</h3><p><b>{esc(main['name'])}</b> — {esc(main['hook'])}</p><a class="btn btn-primary btn-sm" href="{rel}products/{s['products'][0]}.html">看產品</a></div>
+    <div class="rbox"><img src="{main['image']}" alt="{esc(main['name'])}"><h3>從這一款開始</h3><p><b>{esc(main['name'])}</b> — {esc(main['hook'])}</p><a class="btn btn-primary btn-sm" href="{rel}products/{s['products'][0]}.html">看產品</a></div>
     <div class="rbox"><h3>先讀這篇選購指南</h3><p>{esc(posts[0]['title'])}</p><p style="font-size:13px">{esc(posts[0]['excerpt'])}</p><a class="btn btn-ghost btn-sm" href="{rel}blog/{posts[0]['slug']}.html">閱讀指南</a></div>
   </div>
   <p><a href="{rel}series/{k}.html" style="color:var(--green);font-weight:700">看整個{s['name']} →</a></p>
@@ -2117,7 +2113,7 @@ def lm_popups(rel):
         if m.get('popup') is False: continue
         out+=f'''<div class="lm-pop" data-lm-key="{key}" role="dialog" aria-modal="false" aria-labelledby="lmpop-{key}" hidden>
   <button class="lm-pop-x" type="button" aria-label="關閉">×</button>
-  <div class="lm-pop-row"><img src="{rel}{m['cover']}" alt="" width="{m['cover_w']}" height="{m['cover_h']}" loading="lazy"><div><span class="eyebrow">免費下載</span><h3 id="lmpop-{key}">{esc(m['inline_h'])}</h3><p>{esc(m['inline_p'])}</p></div></div>
+  <div class="lm-pop-row"><img src="{rel}{m['cover']}" alt="《{esc(m['name'])}》封面" width="{m['cover_w']}" height="{m['cover_h']}" loading="lazy"><div><span class="eyebrow">免費下載</span><h3 id="lmpop-{key}">{esc(m['inline_h'])}</h3><p>{esc(m['inline_p'])}</p></div></div>
   {lm_form(key,'popup',rel)}
 </div>'''
     return out
@@ -2125,7 +2121,7 @@ def lm_popups(rel):
 def lm_side(key, rel):
     # 選購指南側欄：連到對應的免費下載頁
     m=LEAD_MAGNETS[key]
-    return f'<a class="lm-side" href="{rel}{m["path"]}"><img src="{rel}{m["cover"]}" alt="" width="{m["cover_w"]}" height="{m["cover_h"]}" loading="lazy"><span><em>免費下載</em><b>{esc(m["name"])}</b><small>{esc(m["inline_p"])}</small><i>免費領取 →</i></span></a>'
+    return f'<a class="lm-side" href="{rel}{m["path"]}"><img src="{rel}{m["cover"]}" alt="《{esc(m["name"])}》封面" width="{m["cover_w"]}" height="{m["cover_h"]}" loading="lazy"><span><em>免費下載</em><b>{esc(m["name"])}</b><small>{esc(m["inline_p"])}</small><i>免費領取 →</i></span></a>'
 
 def lp_nav(rel):
     return f'''<header class="nav lp-nav"><div class="wrap">
@@ -2280,8 +2276,8 @@ def build_misc(en_pages=()):
     # Cloudflare Pages 轉址：改過網址的文章，舊網址 301 到新網址（含 .html 版本）
     write('_redirects', ''.join(f'/blog/{old} /blog/{new} 301\n/blog/{old}.html /blog/{new} 301\n' for old,new in POST_REDIRECTS))
     os.makedirs(os.path.join(DIST,'css'),exist_ok=True); os.makedirs(os.path.join(DIST,'js'),exist_ok=True)
-    open(os.path.join(DIST,'css','style.css'),'w',encoding='utf8').write(min_css(open(os.path.join(ROOT,'src','style.css'),encoding='utf8').read()))
-    open(os.path.join(DIST,'js','main.js'),'w',encoding='utf8').write(min_js(open(os.path.join(ROOT,'src','main.js'),encoding='utf8').read()))
+    open(os.path.join(DIST,'css','style.css'),'w',encoding='utf8').write(CSS_OUT)
+    open(os.path.join(DIST,'js','main.js'),'w',encoding='utf8').write(JS_OUT)
     write('llms.txt', llms_txt())
     open(os.path.join(DIST,'js','cart-data.js'),'w',encoding='utf8').write(cart_js())  # 購物車資料（中文頁 footer 載入）
     os.makedirs(os.path.join(DIST,'img'),exist_ok=True)
@@ -2293,7 +2289,7 @@ def build_misc(en_pages=()):
 - index.html 首頁 ｜ series/ 六大系列頁 ｜ products/ 11 個單品／組合頁 ｜ blog/ 選購指南首頁＋{len(POSTS)} 篇
 - free/eye-care-7-day.html、free/2027-calendar.html 免費下載頁（廣告落地頁，noindex、不進 sitemap；Email 分別進 Klaviyo List T6wWLP／UfVMEF，觸發 Flow TEef5H（7 天護眼 8 封）／SEFaUZ（月曆寄送 1 封）；build.py 的 LEAD_FLOWS_LIVE 已是 True，Flow 若暫停請改回 False 重建）
 - quiz.html 30 秒測驗（結果→系列／產品／指南；Email 留資送 Klaviyo Email List）｜ about-us.html 關於我們（優健堂）｜ about.html 研發者黃醫師與品牌理念 ｜ faq.html
-- css/style.css、js/main.js 共用（建置時由 build-src/src/ 的原始檔去掉註解與縮排後輸出，要改請改原始檔）｜ sitemap.xml、robots.txt、llms.txt（給 AI 搜尋看的網站摘要，由 build.py 的 llms_txt() 產生）
+- css/style.css、js/main.js 共用（建置時由 build-src/src/ 的原始檔壓縮後輸出：build-src/minify.py 去掉註解與不影響語意的空白，要改請改原始檔；`python3 build-src/minify.py` 可單獨檢查壓縮結果）｜ sitemap.xml、robots.txt、llms.txt（給 AI 搜尋看的網站摘要，由 build.py 的 llms_txt() 產生）
 - 圖片尺寸：build-src/imgdims.json 記錄每張圖的寬高，建置時替 <img> 補上 width／height（避免載入時版面跳動）。換圖或新增圖片後執行 `python3 build-src/imgdims.py` 再重建；建置結束若提示有圖片查不到尺寸，也是跑這一支
 - **en/ 英文頁**（https://us.uhealthfit.com/en/）：首頁、6 個 collections、10 個產品頁、guides 首頁＋{len(build_en.POSTS) if 'build_en' in sys.modules else 8} 篇、quiz、approach（中醫觀念白話說明）、about、faq、en/404.html。不是中文翻譯，而是依美國主流讀者對中醫與草藥的認知角度另外撰寫；撰寫規範見 `build-src/BRIEF_EN.md`。資料與模板在 `build-src/build_en.py`，英文文章在 `build-src/posts-en/`。英文產品頁的「Buy」用 cart permalink 直接進 Shopify 結帳（shop.uhealthfit.com/cart/…，可選規格；variant ID 在 build_en.py 的 VARIANT_IDS），產品卡片等其他地方連 uhealthfit.com 英文商品頁（沒有護眼三寶組合，因為英文商店沒有）；中英對應頁互相輸出 hreflang，導覽列有 EN／中文 切換
 

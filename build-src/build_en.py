@@ -749,12 +749,12 @@ def coll_card(k, short=False):
     c = COLL[k]
     items = ' · '.join(P[s]['short'] for s in c['products'])
     body = '' if short else f'<p>{esc(c["lead"][:120].rsplit(" ", 1)[0])}…</p><div class="items">{esc(items)}</div>'
-    return f'''<a class="scard s-{k}" href="{L(cpath(k))}"><div class="scard-pic"><img src="{c['photo']}" alt="" loading="lazy"></div><span class="series-tag"><span class="dot"></span>{esc(c['tag'])}</span><h3>{c['name']}</h3><div class="hook">{esc(c['h1'])}</div>{body}<span class="go">Explore →</span></a>'''
+    return f'''<a class="scard s-{k}" href="{L(cpath(k))}"><div class="scard-pic"><img src="{c['photo']}" alt="{esc(c['name'])} collection" loading="lazy"></div><span class="series-tag"><span class="dot"></span>{esc(c['tag'])}</span><h3>{c['name']}</h3><div class="hook">{esc(c['h1'])}</div>{body}<span class="go">Explore →</span></a>'''
 
 def post_card(p):
     c = pcoll(p); k = p.get('collection', 'general')
     return f'''<article class="post-card s-{k}" data-series="{k}">
-  <a class="thumb" href="{L(gpath(p['slug']))}"><img src="{cover(p)}" alt="" loading="lazy"></a>
+  <a class="thumb" href="{L(gpath(p['slug']))}" tabindex="-1" aria-hidden="true"><img src="{cover(p)}" alt="{esc(p['title'])}" loading="lazy"></a>
   <div class="body"><div class="meta"><span class="series-tag s-{k}"><span class="dot"></span>{c['name']}</span><span>· {p['reading_min']} min read</span></div>
   <h3><a href="{L(gpath(p['slug']))}">{esc(p['title'])}</a></h3><p>{esc(p['excerpt'])}</p>
   <a class="go" style="color:var(--green);font-weight:700;font-size:14px" href="{L(gpath(p['slug']))}">Read the guide →</a></div>
@@ -1154,7 +1154,7 @@ def build_guides(B):
     <h1>{esc(p['title'])}</h1>
     <div class="meta"><span>UHealthFit editorial team · informed by Dr. Huang's practice</span><span>{p['reading_min']} min read</span><span>Updated {p.get('date', '2026-11-04')}</span></div>
   </div>
-  <div class="article-cover en-cover"><img src="{cover(p)}" alt="" width="1200" height="675" fetchpriority="high"></div>
+  <div class="article-cover en-cover"><img src="{cover(p)}" alt="{esc(p['title'])}" width="1200" height="675" fetchpriority="high"></div>
   <div class="article-layout">
     <article class="article">
       {scroll_tables(p['body'])}
@@ -1197,7 +1197,7 @@ def build_quiz(B):
   <h2 style="font-size:clamp(22px,3vw,30px);margin-bottom:8px">{c['name']}: {esc(c['h1'])}</h2>
   <p class="lead" style="font-size:16px">{esc(c['lead'])}</p>
   <div class="rgrid">
-    <div class="rbox"><img src="{main['image'].replace('-1200.avif', '-800.avif')}" alt="" style="object-fit:contain"><h3>Start with</h3><p><b>{esc(main['short'])}</b> — {esc(main['hook'])}</p><a class="btn btn-primary btn-sm" href="{L(ppath(c['products'][0]))}">See the product</a></div>
+    <div class="rbox"><img src="{main['image'].replace('-1200.avif', '-800.avif')}" alt="{esc(main['name'])}" style="object-fit:contain"><h3>Start with</h3><p><b>{esc(main['short'])}</b> — {esc(main['hook'])}</p><a class="btn btn-primary btn-sm" href="{L(ppath(c['products'][0]))}">See the product</a></div>
     {guide}
   </div>
   <p><a href="{L(cpath(k))}" style="color:var(--green);font-weight:700">Explore {c['name']} →</a></p>
