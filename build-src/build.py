@@ -928,6 +928,24 @@ def cart_js():
     return _CART_JS[0]
 def cart_ver(): return hashlib.md5(cart_js().encode('utf8')).hexdigest()[:8]
 
+def product_offers_ld(slug, url):
+    # 結構化資料的 offers：有規格選擇的產品用 AggregateOffer（最低～最高價＋各規格），單一規格用 Offer。價格同頁面上的規格選擇
+    p=PRODUCTS[slug]; avail="https://schema.org/OutOfStock" if p.get('oos') else "https://schema.org/InStock"
+    buy=shop_url(p['handle']) if p.get('handle') else url
+    if p.get('variants') and cart_addable(slug):
+        vs=cart_variants(slug); prices=[v[1] for v in vs]
+        return {"@type":"AggregateOffer","priceCurrency":"USD","lowPrice":f"{min(prices):.2f}","highPrice":f"{max(prices):.2f}","offerCount":len(vs),"availability":avail,"url":buy,
+                "offers":[{"@type":"Offer","name":f"{p['name']} {n}","priceCurrency":"USD","price":f"{pr:.2f}","availability":avail,"url":buy} for n,pr,*_ in vs]}
+    return {"@type":"Offer","priceCurrency":"USD","price":str(p['price']) if p['price'] else "0","availability":avail,"url":buy}
+
+def site_ld():
+    # 首頁結構化資料：品牌（Organization）與網站（WebSite）。地址、信箱與頁尾顯示的一致
+    org={"@type":"Organization","@id":SITE_URL+"/#organization","name":"優健堂 UHealthFit","alternateName":["UHealthFit","優健堂"],"legalName":"Uhealth Trading Inc.","url":SITE_URL+"/","logo":LOGO,
+         "email":"service@uhealthfit.com","address":{"@type":"PostalAddress","streetAddress":"90 North St, Suite D","addressLocality":"Middletown","addressRegion":"NY","postalCode":"10940","addressCountry":"US"},
+         "brand":{"@type":"Brand","name":"WiseQuest"},"sameAs":["https://uhealthfit.com/","https://zh.uhealthfit.com/"]}
+    web={"@type":"WebSite","@id":SITE_URL+"/#website","name":"優健堂 UHealthFit × WiseQuest","url":SITE_URL+"/","inLanguage":"zh-Hant","publisher":{"@id":SITE_URL+"/#organization"}}
+    return json.dumps({"@context":"https://schema.org","@graph":[org,web]},ensure_ascii=False)
+
 def stats_row(slug):
     st=DETAILS.get(slug,{}).get('stats')
     if not st: return ''
@@ -1016,6 +1034,7 @@ def head(title, desc, rel, canonical_path, page_id, og_image=None, extra=''):
 {TRACKING_HEAD_END}
 </head>
 <body data-page="{page_id}">
+<a class="skip-link" href="#main">跳至主要內容</a>
 {TRACKING_BODY_TOP}
 '''
 
@@ -1059,7 +1078,7 @@ def nav(rel, active=''):
     <a href="__ALT__" hreflang="en" lang="en">English</a>
   </div></div>
 </header>
-<main>
+<main id="main" tabindex="-1">
 '''
 
 def journey(rel, stage, series_key=None, post=None, product=None):
@@ -1226,10 +1245,41 @@ def alt_links(content, path):
                 f'<link rel="alternate" hreflang="x-default" href="{page_url(en)}">')
     return content.replace('<!--HREFLANG-->', tags)
 
+# ───── 圖片尺寸（避免載入時版面跳動，CLS）─────
+# build-src/imgdims.json 記錄每張圖的實際寬高（鍵：外站圖用完整網址，本站圖用 img/檔名）；輸出 HTML 時替沒有寫 width／height 的 <img> 補上。
+# 換了圖片或新增圖片後執行 python3 build-src/imgdims.py 更新，再重建。查不到尺寸的圖不補屬性（建置結束時會列出數量）。
+IMGDIMS_FILE = os.path.join(ROOT,'imgdims.json')
+try: IMG_DIMS = json.load(open(IMGDIMS_FILE,encoding='utf8'))
+except Exception: IMG_DIMS = {}
+IMG_NODIMS = set()
+def img_key(src):
+    src=H.unescape(src)
+    return src if re.match(r'https?://',src) else re.sub(r'^(?:\.\./)+|^/','',src)
+def img_dims(content):
+    def fix(m):
+        tag=m.group(0)
+        if re.search(r'\s(?:width|height)=',tag) or 'data-off-src' in tag: return tag
+        src=re.search(r'\ssrc="([^"]+)"',tag)
+        if not src or src.group(1).startswith('data:'): return tag
+        d=IMG_DIMS.get(img_key(src.group(1)))
+        if not d: IMG_NODIMS.add(img_key(src.group(1))); return tag
+        end='/>' if tag.endswith('/>') else '>'
+        return tag[:-len(end)].rstrip()+f' width="{d[0]}" height="{d[1]}"'+end
+    return re.sub(r'<img\b[^>]*>',fix,content)
+
+# ───── CSS／JS 壓縮（輸出到 css/、js/ 時去掉註解與縮排；原始檔在 build-src/src/ 保持可讀）─────
+def min_css(css):
+    css=re.sub(r'/\*.*?\*/','',css,flags=re.S)
+    return '\n'.join(l.strip() for l in css.split('\n') if l.strip())+'\n'
+def min_js(js):
+    # 只拿掉整行註解、空行與行首尾空白，不動程式碼本身；有樣板字串（`）或行尾續行（\）時不處理，避免改到字串內容
+    if '`' in js or re.search(r'\\\n',js): return js
+    return '\n'.join(l.strip() for l in js.split('\n') if l.strip() and not l.strip().startswith('//'))+'\n'
+
 def write(path, content):
     full=os.path.join(DIST,path); os.makedirs(os.path.dirname(full),exist_ok=True)
     if path.endswith('.html'):
-        content=clean_links(externalize(alt_links(content, path)), path)
+        content=img_dims(clean_links(externalize(alt_links(content, path)), path))
         if not path.endswith('404.html'):
             h=_content_hash(content); e=LASTMOD.get(path)
             if not e or e.get('hash')!=h: LASTMOD[path]={'hash':h,'date':BUILD_DATE}
@@ -1301,13 +1351,15 @@ def promo_more(rel, skip):
     head=f'更多{PROMO.get("label","優惠")}' if skip else f'{len(others)} 項{PROMO.get("label","優惠")}'
     return f'<div class="promo-more"><span class="promo-more-h">{head}<small>至 {PROMO["ends"]} 止</small></span><div class="promo-chips">{chips}</div></div>'
 
-def promo_tile(slug, rel, src='promo'):
+def promo_tile(slug, rel, src='promo', eager=False):
     # 一項優惠的卡片（首頁優惠區、系列頁優惠區共用）
     p=PRODUCTS[slug]; o=promo_offer(slug); det=PROMO.get('detail',{}).get(slug)
     pick=(PROMO.get('strip',{}).get(slug) or ('',None))[1]  # 活動規格（例如眼貼 6 盒）：按鈕直接把它加入購物車
     if det:
-        img=f'<img src="{p["image"]}" alt="{esc(p["name"])}" loading="lazy">'
-        mid=f'<span class="promo-deal">{esc(o[0])}</span><div class="promo-detail">{esc(det)}</div>'
+        lazy='' if eager else ' loading="lazy"'  # 首頁／全部產品頁的優惠區在首屏：不延遲載入
+        img=f'<img src="{p["image"]}" alt="{esc(p["name"])}"{lazy}>'
+        det_html=re.sub(r'（[^（）]*）', lambda m: f'<span class="nw">{m.group(0)}</span>', esc(det))  # 括號裡的單價說明不拆行
+        mid=f'<span class="promo-deal">{esc(o[0])}</span><div class="promo-detail">{det_html}</div>'
     else:
         off=round((1-p['price']/p['compare'])*100) if p.get('compare') else None
         img=f'<img src="{promo_img(slug) or p["image"]}" alt="{esc(p["name"])} 特價" class="promo">'
@@ -1329,7 +1381,7 @@ def promo_series_offers(k, rel):
     text=f'{"、".join(short(x) for x in items)}，活動至 {PROMO["ends"]} 止；實際價格以官方商店結帳頁為準。'
     cls=' '+PROMO['theme'] if PROMO.get('theme') else ''
     return f'''<section class="promo-banner series{cls}"><div class="wrap">
-  <div class="promo-text"><span class="promo-eyebrow">{esc(PROMO['eyebrow'])}</span><h2>{esc(PROMO['title'])}</h2><p>{esc(text)}</p></div>
+  <div class="promo-text"><span class="promo-eyebrow">{esc(PROMO['eyebrow'])}</span><h2 class="promo-title">{esc(PROMO['title'])}</h2><p>{esc(text)}</p></div>
   <div class="promo-tiles">{''.join(promo_tile(x, rel, src='series_promo') for x in items)}</div>
 </div></section>
 '''
@@ -1353,12 +1405,12 @@ def promo_banner(rel):
   <p class="note promo-note">活動至 {PROMO['ends']} 止；實際價格以官方商店結帳頁為準。</p>
 </div></section>
 '''
-    tiles=''.join(promo_tile(slug, rel) for slug in PROMO['items'])
+    tiles=''.join(promo_tile(slug, rel, eager=True) for slug in PROMO['items'])
     cls=' one' if len(PROMO['items'])==1 else (' stack' if len(PROMO['items'])>=3 else '')
     if len(PROMO['items'])==4: cls+=' four'  # 四項排成 2×2
     if PROMO.get('theme'): cls+=' '+PROMO['theme']
     return f'''<section class="promo-banner{cls}"><div class="wrap">
-  <div class="promo-text"><span class="promo-eyebrow">{esc(PROMO['eyebrow'])}</span><h2>{esc(PROMO['title'])}</h2><p>{esc(PROMO['text'])}</p></div>
+  <div class="promo-text"><span class="promo-eyebrow">{esc(PROMO['eyebrow'])}</span><p class="promo-title">{esc(PROMO['title'])}</p><p>{esc(PROMO['text'])}</p></div>
   <div class="promo-tiles">{tiles}</div>
 </div></section>
 '''
@@ -1438,6 +1490,7 @@ def build_home():
 </div></div></section>
 {journey(rel,'home')}
 {sticky(rel)}
+<script type="application/ld+json">{site_ld()}</script>
 '''
     write('index.html', head('優健堂 UHealthFit × WiseQuest｜醫師研發草本保健 · 護眼・肌膚・固齒・元氣・睡眠・腸胃','由中國中西醫結合執業醫師黃醫師研發的 WiseQuest 草本保健系列：明目冷敷眼貼、草本明目膠囊、護齒膠囊、助眠膠囊、通腹膠囊、舒緩修護霜等。美國・日本製造，成分全部公開，$6 試用裝起。',rel,'index.html','home')+nav(rel,'home')+body+footer(rel))
 
@@ -1532,7 +1585,7 @@ def build_products():
         yes=''.join(f'<li>{esc(x)}</li>' for x in p['yes']); no=''.join(f'<li>{esc(x)}</li>' for x in p['no'])
         posts=[q for q in POSTS if q['series']==p['series']]
         pr=price_str(p, with_compare=True)
-        ld=json.dumps({"@context":"https://schema.org","@type":"Product","name":p['name'],"image":p['image'],"description":p['desc'],"brand":{"@type":"Brand","name":"WiseQuest"},"url":page_url(f"products/{slug}.html"),"offers":{"@type":"Offer","priceCurrency":"USD","price":str(p['price']) if p['price'] else "0","availability":"https://schema.org/OutOfStock" if p.get('oos') else "https://schema.org/InStock","url":shop_url(p['handle']) if p.get('handle') else url}},ensure_ascii=False) if not p.get('is_bundle') else ''
+        ld=json.dumps({"@context":"https://schema.org","@type":"Product","name":p['name'],"image":p['image'],"description":p['desc'],"brand":{"@type":"Brand","name":"WiseQuest"},"url":page_url(f"products/{slug}.html"),"offers":product_offers_ld(slug, url)},ensure_ascii=False) if not p.get('is_bundle') else ''
         body=f'''
 {pdp_promo_strip(slug)}<section class="pdp"><div class="wrap">
   {gallery(slug)}
@@ -1667,8 +1720,8 @@ def build_quiz():
   <h2 style="font-size:clamp(22px,3vw,30px);margin-bottom:8px">{s['name']}：{esc(s['h1'])}</h2>
   <p class="lead" style="font-size:16px">{esc(s['lead'])}</p>
   <div class="rgrid">
-    <div class="rbox"><img src="{main['image']}" alt=""><h4>從這一款開始</h4><p><b>{esc(main['name'])}</b> — {esc(main['hook'])}</p><a class="btn btn-primary btn-sm" href="{rel}products/{s['products'][0]}.html">看產品</a></div>
-    <div class="rbox"><h4>先讀這篇選購指南</h4><p>{esc(posts[0]['title'])}</p><p style="font-size:13px">{esc(posts[0]['excerpt'])}</p><a class="btn btn-ghost btn-sm" href="{rel}blog/{posts[0]['slug']}.html">閱讀指南</a></div>
+    <div class="rbox"><img src="{main['image']}" alt=""><h3>從這一款開始</h3><p><b>{esc(main['name'])}</b> — {esc(main['hook'])}</p><a class="btn btn-primary btn-sm" href="{rel}products/{s['products'][0]}.html">看產品</a></div>
+    <div class="rbox"><h3>先讀這篇選購指南</h3><p>{esc(posts[0]['title'])}</p><p style="font-size:13px">{esc(posts[0]['excerpt'])}</p><a class="btn btn-ghost btn-sm" href="{rel}blog/{posts[0]['slug']}.html">閱讀指南</a></div>
   </div>
   <p><a href="{rel}series/{k}.html" style="color:var(--green);font-weight:700">看整個{s['name']} →</a></p>
 </div>'''
@@ -1683,17 +1736,17 @@ def build_quiz():
   {steps}
   <div class="qresult">
     {results}
-    <p class="note" style="margin-top:6px">{second} 結果依你的回答排序，僅供參考。</p>
+    <p class="note" style="margin-top:6px">{second} 結果依你的回答排序，僅供參考。 <button type="button" class="qagain">重新測驗</button></p>
     <div class="email-box ebook-box">
       <div class="ebook-row">
         <div class="ebook-pic"><img data-eb="eye-care" src="{rel}img/ebook-eye-care-cover.jpg" alt="《螢幕族護眼自救指南》封面" width="240" height="311" loading="lazy"><img data-eb="body-balance" src="{rel}img/ebook-body-balance-cover.jpg" alt="《現代人身體調養指南》封面" width="240" height="320" loading="lazy" style="display:none"></div>
         <div class="ebook-copy"><span class="eyebrow">免費電子書 · 黃醫師</span>
-          <div data-eb="eye-care"><h4>《螢幕族護眼自救指南》</h4><ul><li>眼睛為什麼越來越累：眨眼、過熱、眼藥水三個關鍵</li><li>門診最常見的 5 個護眼誤區</li><li>每天能做的 7 件小事、4 種用眼類型對照，加上居家養護小貼士</li></ul></div>
-          <div data-eb="body-balance" style="display:none"><h4>《現代人身體調養指南》</h4><ul><li>眼睛、睡眠、腸胃、生活：四大面向 16 項身體訊號清單</li><li>對照你的狀態，知道這個月該先照顧哪裡</li><li>七天微調養計畫，小到一定做得到</li></ul></div>
+          <div data-eb="eye-care"><h3>《螢幕族護眼自救指南》</h3><ul><li>眼睛為什麼越來越累：眨眼、過熱、眼藥水三個關鍵</li><li>門診最常見的 5 個護眼誤區</li><li>每天能做的 7 件小事、4 種用眼類型對照，加上居家養護小貼士</li></ul></div>
+          <div data-eb="body-balance" style="display:none"><h3>《現代人身體調養指南》</h3><ul><li>眼睛、睡眠、腸胃、生活：四大面向 16 項身體訊號清單</li><li>對照你的狀態，知道這個月該先照顧哪裡</li><li>七天微調養計畫，小到一定做得到</li></ul></div>
           <p class="ebook-note">{'留下 Email，指南 PDF 會連同你的測驗結果寄到信箱。' if EBOOK_EMAIL_FLOW_LIVE else '留下 Email，立即取得指南 PDF 下載連結。'}</p>
         </div>
       </div>
-      <form data-klaviyo-company="{KLAVIYO_COMPANY}" data-klaviyo-list="{KLAVIYO_LIST}" data-ebooks='{EBOOKS_JSON}' novalidate><input type="hidden" name="quiz_result" value=""><input type="hidden" name="lead_magnet" value="body-balance"><input type="email" name="email" placeholder="你的 Email" required aria-label="Email"><button class="btn btn-primary btn-sm" type="submit">免費領取</button></form>
+      <form data-klaviyo-company="{KLAVIYO_COMPANY}" data-klaviyo-list="{KLAVIYO_LIST}" data-ebooks='{EBOOKS_JSON}' novalidate><input type="hidden" name="quiz_result" value=""><input type="hidden" name="lead_magnet" value="body-balance"><label class="sr-only" for="quiz-email">Email</label><input type="email" id="quiz-email" name="email" placeholder="你的 Email" required autocomplete="email" inputmode="email"><button class="btn btn-primary btn-sm" type="submit">免費領取</button></form>
       <p class="consent">送出即表示你同意收到優健堂的健康養護內容與會員消息 Email，可隨時取消訂閱。詳見 <a class="ext" href="https://zh.uhealthfit.com/zh-hant-us/policies/privacy-policy" style="text-decoration:underline">隱私權政策</a>。</p>
       <div class="email-ok">{'✓ 已寄出！請留意信箱（沒看到的話，查看一下垃圾郵件匣）。也可以' if EBOOK_EMAIL_FLOW_LIVE else '✓ 已收到你的 Email！指南已經準備好，'}<a class="ebook-dl" href="#" target="_blank" rel="noopener">{'現在直接下載 PDF →' if EBOOK_EMAIL_FLOW_LIVE else '點這裡下載 PDF →'}</a></div>
     </div>
@@ -1847,7 +1900,7 @@ def build_faq():
 def build_404():
     # Cloudflare Pages 會用根目錄的 404.html 回應不存在的網址（HTTP 404）。資產與連結用根路徑，任何深度的網址都能正確載入。
     rel='/'
-    body=f'''<main>
+    body=f'''<main id="main" tabindex="-1">
 <section class="hero"><div class="wrap">
   <div><span class="eyebrow">404 · 找不到這一頁</span>
     <h1>這個網址不存在，<br><em>但你要找的東西可能還在</em></h1>
@@ -1997,7 +2050,7 @@ def lm_form(key, place, rel, fid='', after=''):
     idattr=f' id="{fid}"' if fid else ''
     return (f'<div class="lm-box"{idattr}>'
             f'<form class="lm-form" data-klaviyo-company="{KLAVIYO_COMPANY}" data-klaviyo-list="{m["list"]}" data-lm="{key}" data-lm-place="{place}"{ebook_attrs(m)} novalidate>'
-            f'<input type="email" name="email" placeholder="輸入你的 Email" required aria-label="Email" autocomplete="email" inputmode="email">'
+            f'<label class="sr-only" for="lm-{key}-{place}">Email</label><input type="email" id="lm-{key}-{place}" name="email" placeholder="輸入你的 Email" required autocomplete="email" inputmode="email">'
             f'<button class="btn btn-primary" type="submit">{btn}</button></form>'
             f'{lm_consent()}'
             f'<div class="email-ok">{ok}<a class="ebook-dl" href="{rel}{m["pdf"]}" target="_blank" rel="noopener">{"現在直接下載 PDF →" if LEAD_FLOWS_LIVE else "點這裡下載 PDF →"}</a>{after}</div></div>')
@@ -2031,7 +2084,7 @@ def lp_nav(rel):
   <a class="brand" href="{rel}index.html" aria-label="優健堂 UHealthFit 首頁"><img src="{LOGO}" alt="優健堂 UHealthFit" width="101" height="34"></a>
   <div class="lp-nav-r"><span class="lp-nav-tag">WiseQuest × 優健堂 · 免費下載</span><a class="lp-nav-home" href="{rel}index.html">回到優健堂 →</a></div>
 </div></header>
-<main class="lp">
+<main class="lp" id="main" tabindex="-1">
 '''
 
 def lp_footer(rel):
@@ -2142,6 +2195,34 @@ def build_lead_pages():
         write(m['path'], head(m['title'], m['desc'], rel, None, 'lm-'+key, f"{SITE_URL}/{m['cover']}")+lp_nav(rel)+body+lp_footer(rel))
 
 
+def llms_txt():
+    # /llms.txt：給 AI 搜尋與助理看的網站摘要（llmstxt.org 格式）。內容全部取自本檔與 build_en.py 的資料，價格、品名改了會跟著更新
+    def price(p): return f"${p['price']:g}" + ('起' if p.get('variants') else '') if p.get('price') else '組合價見官方商店'
+    out=['# 優健堂 UHealthFit × WiseQuest','',
+         '> us.uhealthfit.com 是 WiseQuest 草本保健系列的介紹網站，由優健堂 UHealthFit（Uhealth Trading Inc.，美國紐約州）經營：六大日常養護系列、產品說明與選購指南，繁體中文為主，另有英文頁（/en/）。配方由中國中西醫結合執業醫師黃醫師研發。',
+         '','本站負責介紹與選購說明；購買在官方商店完成（中文頁到 zh.uhealthfit.com，英文頁到 uhealthfit.com）。膠囊類為膳食補充劑，乳霜、精華液與眼貼為日常保養品，都不是藥品，不能診斷、治療或預防任何疾病；價格以官方商店結帳頁為準。客服信箱：service@uhealthfit.com。','',
+         '## 六大系列']
+    out+=[f"- [{SERIES[k]['name']}]({page_url(f'series/{k}.html')}): {SERIES[k]['h1']}" for k in SERIES_ORDER]
+    out+=['','## 產品']
+    out+=[f"- [{PRODUCTS[s]['name']}]({page_url(f'products/{s}.html')}): {PRODUCTS[s]['hook']}（{price(PRODUCTS[s])}）" for s in PRODUCT_PAGES]
+    out+=['','## 選購指南']
+    out+=[f"- [{p['title']}]({page_url('blog/'+p['slug']+'.html')}): {p['description']}" for p in POSTS]
+    out+=['','## 關於與常見問題',
+          f"- [關於我們]({page_url('about-us.html')}): 優健堂 UHealthFit 與 WiseQuest 的關係、品質與製造說明",
+          f"- [研發者黃醫師]({page_url('about.html')}): 黃醫師的背景與品牌理念",
+          f"- [常見問題]({page_url('faq.html')}): 產品性質、使用方式、購買、運送與退貨",
+          f"- [30 秒測驗]({page_url('quiz.html')}): 6 題找出最適合先開始的系列"]
+    en=sys.modules.get('build_en')
+    if en:
+        out+=['','## English pages',f"- [Home]({page_url('en/index.html')}): WiseQuest herbal formulas explained for US readers; checkout at uhealthfit.com"]
+        out+=[f"- [{en.COLL[k]['name']}]({page_url(en.cpath(k))}): {en.COLL[k]['h1']}" for k in en.COLL_ORDER]
+        out+=[f"- [{en.P[s]['name']}]({page_url(en.ppath(s))}): {en.P[s]['hook'].replace('†','')} (${en.P[s]['price']:g})" for s in en.PRODUCT_ORDER]
+        out+=[f"- [{p['title']}]({page_url(en.gpath(p['slug']))}): {p['description']}" for p in en.POSTS]
+        out+=[f"- [Our approach to herbs]({page_url('en/approach.html')}): how the Chinese herbal tradition is used here, in plain terms",
+              f"- [FAQ]({page_url('en/faq.html')}): product types, ordering, shipping and returns"]
+    out+=['','## Optional',f"- [sitemap.xml]({SITE_URL}/sitemap.xml)",f"- [官方商店（中文）]({SHOP})",'- [Official store (English)](https://uhealthfit.com)']
+    return '\n'.join(out)+'\n'
+
 def build_misc(en_pages=()):
     pages=['index.html','about-us.html','about.html','faq.html','quiz.html','blog/index.html','series/index.html','products/index.html']+[f'series/{k}.html' for k in SERIES_ORDER]+[f'products/{s}.html' for s in PRODUCT_PAGES]+[f'blog/{p["slug"]}.html' for p in POSTS]+list(en_pages)
     sm='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+''.join(f'  <url><loc>{page_url(p)}</loc><lastmod>{LASTMOD.get(p,{}).get("date",BUILD_DATE)}</lastmod></url>\n' for p in pages)+'</urlset>\n'
@@ -2150,8 +2231,10 @@ def build_misc(en_pages=()):
     write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n')
     # Cloudflare Pages 轉址：改過網址的文章，舊網址 301 到新網址（含 .html 版本）
     write('_redirects', ''.join(f'/blog/{old} /blog/{new} 301\n/blog/{old}.html /blog/{new} 301\n' for old,new in POST_REDIRECTS))
-    shutil.copy(os.path.join(ROOT,'src','style.css'), os.path.join(DIST,'css','style.css')) if os.path.isdir(os.path.join(DIST,'css')) else (os.makedirs(os.path.join(DIST,'css')), shutil.copy(os.path.join(ROOT,'src','style.css'), os.path.join(DIST,'css','style.css')))
-    os.makedirs(os.path.join(DIST,'js'),exist_ok=True); shutil.copy(os.path.join(ROOT,'src','main.js'), os.path.join(DIST,'js','main.js'))
+    os.makedirs(os.path.join(DIST,'css'),exist_ok=True); os.makedirs(os.path.join(DIST,'js'),exist_ok=True)
+    open(os.path.join(DIST,'css','style.css'),'w',encoding='utf8').write(min_css(open(os.path.join(ROOT,'src','style.css'),encoding='utf8').read()))
+    open(os.path.join(DIST,'js','main.js'),'w',encoding='utf8').write(min_js(open(os.path.join(ROOT,'src','main.js'),encoding='utf8').read()))
+    write('llms.txt', llms_txt())
     open(os.path.join(DIST,'js','cart-data.js'),'w',encoding='utf8').write(cart_js())  # 購物車資料（中文頁 footer 載入）
     os.makedirs(os.path.join(DIST,'img'),exist_ok=True)
     for f in os.listdir(os.path.join(ROOT,'src','img')): shutil.copy(os.path.join(ROOT,'src','img',f), os.path.join(DIST,'img',f))
@@ -2162,7 +2245,8 @@ def build_misc(en_pages=()):
 - index.html 首頁 ｜ series/ 六大系列頁 ｜ products/ 11 個單品／組合頁 ｜ blog/ 選購指南首頁＋{len(POSTS)} 篇
 - free/eye-care-7-day.html、free/2027-calendar.html 免費下載頁（廣告落地頁，noindex、不進 sitemap；Email 分別進 Klaviyo List T6wWLP／UfVMEF，觸發 Flow TEef5H（7 天護眼 8 封）／SEFaUZ（月曆寄送 1 封）；build.py 的 LEAD_FLOWS_LIVE 已是 True，Flow 若暫停請改回 False 重建）
 - quiz.html 30 秒測驗（結果→系列／產品／指南；Email 留資送 Klaviyo Email List）｜ about-us.html 關於我們（優健堂）｜ about.html 研發者黃醫師與品牌理念 ｜ faq.html
-- css/style.css、js/main.js 共用 ｜ sitemap.xml、robots.txt
+- css/style.css、js/main.js 共用（建置時由 build-src/src/ 的原始檔去掉註解與縮排後輸出，要改請改原始檔）｜ sitemap.xml、robots.txt、llms.txt（給 AI 搜尋看的網站摘要，由 build.py 的 llms_txt() 產生）
+- 圖片尺寸：build-src/imgdims.json 記錄每張圖的寬高，建置時替 <img> 補上 width／height（避免載入時版面跳動）。換圖或新增圖片後執行 `python3 build-src/imgdims.py` 再重建；建置結束若提示有圖片查不到尺寸，也是跑這一支
 - **en/ 英文頁**（https://us.uhealthfit.com/en/）：首頁、6 個 collections、10 個產品頁、guides 首頁＋{len(build_en.POSTS) if 'build_en' in sys.modules else 8} 篇、quiz、approach（中醫觀念白話說明）、about、faq、en/404.html。不是中文翻譯，而是依美國主流讀者對中醫與草藥的認知角度另外撰寫；撰寫規範見 `build-src/BRIEF_EN.md`。資料與模板在 `build-src/build_en.py`，英文文章在 `build-src/posts-en/`。英文產品頁的「Buy」用 cart permalink 直接進 Shopify 結帳（shop.uhealthfit.com/cart/…，可選規格；variant ID 在 build_en.py 的 VARIANT_IDS），產品卡片等其他地方連 uhealthfit.com 英文商品頁（沒有護眼三寶組合，因為英文商店沒有）；中英對應頁互相輸出 hreflang，導覽列有 EN／中文 切換
 
 ## 部署
@@ -2184,4 +2268,5 @@ if __name__=='__main__':
     build_home(); build_series(); build_series_index(); build_products(); build_products_index(); build_blog(); build_quiz(); build_about_us(); build_about(); build_faq(); build_404(); build_lead_pages()
     build_misc(build_en.build(_B))
     open(os.path.join(DIST,'.nojekyll'),'w').close()  # 停用 GitHub Pages 的 Jekyll 處理
+    if IMG_NODIMS: print(f'注意：{len(IMG_NODIMS)} 張圖片查不到尺寸，沒有補 width／height。執行 python3 build-src/imgdims.py 後重建。')
     print('built →',DIST)

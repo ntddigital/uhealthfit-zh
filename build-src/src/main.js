@@ -319,7 +319,9 @@
     var checkBar=function(){
       var r=mainBtn.getBoundingClientRect(), vh=window.innerHeight||document.documentElement.clientHeight;
       var seen=Math.max(0,Math.min(r.bottom,vh)-Math.max(r.top,0))/(r.height||1);
-      bar.classList.toggle('show',seen<0.9);
+      // 桌機：購買框還在畫面下方時不顯示（固定列會蓋住正在選的規格），捲過主購買按鈕之後才出現；手機維持原本做法
+      var wide=window.matchMedia&&window.matchMedia('(min-width:768px)').matches;
+      bar.classList.toggle('show',wide?r.bottom<=0:seen<0.9);
     };
     window.addEventListener('scroll',checkBar,{passive:true});
     window.addEventListener('resize',checkBar);
@@ -348,6 +350,14 @@
       i++; if(i<steps.length){show(i);} else {finish();}
     });});
     if(back){back.addEventListener('click',function(){if(i>0){i--;answers.length=i;show(i);}});}
+    // 結果頁的「重新測驗」：清掉作答，回到第 1 題
+    var again=quiz.querySelector('.qagain');
+    if(again){again.addEventListener('click',function(){
+      i=0; answers=[]; result.classList.remove('on'); show(0);
+      quiz.scrollIntoView({behavior:'smooth',block:'start'});
+      var f=quiz.querySelector('.qstep.on .qopts button'); if(f){f.focus({preventScroll:true});}
+      track('quiz_restart',{});
+    });}
     function finish(){
       Object.keys(score).forEach(function(k){score[k]=0;});
       answers.forEach(function(w){Object.keys(w).forEach(function(k){score[k]+=w[k];});});

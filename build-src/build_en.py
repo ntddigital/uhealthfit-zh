@@ -493,6 +493,24 @@ def default_vid(slug, label=None):
     if label: return next(v for n, pr, v in vs if n == label)
     return next((v for n, pr, v in vs if abs(pr - float(P[slug]['price'])) < 0.005), vs[0][2])
 
+def offers_ld(slug):
+    # Structured data: products with a size picker get an AggregateOffer (low–high price + each size), single-size products a plain Offer
+    p = P[slug]; avail = "https://schema.org/InStock" if p.get('in_stock', True) else "https://schema.org/OutOfStock"; url = shop(p['handle'])
+    if p.get('variants'):
+        vs = cart_variants(slug); prices = [pr for n, pr, v in vs]
+        return {"@type": "AggregateOffer", "priceCurrency": "USD", "lowPrice": f'{min(prices):.2f}', "highPrice": f'{max(prices):.2f}', "offerCount": len(vs), "availability": avail, "url": url,
+                "offers": [{"@type": "Offer", "name": f'{p["name"]} — {n}', "priceCurrency": "USD", "price": f'{pr:.2f}', "availability": avail, "url": url} for n, pr, v in vs]}
+    return {"@type": "Offer", "priceCurrency": "USD", "price": f'{p["price"]:.2f}', "availability": avail, "url": url}
+
+def site_ld(B):
+    # Home page structured data: Organization + WebSite (address and email as shown in the footer)
+    site = B.SITE_URL
+    org = {"@type": "Organization", "@id": site + "/#organization", "name": "UHealthFit", "legalName": "Uhealth Trading Inc.", "url": site + "/en/", "logo": LOGO_EN, "email": "service@uhealthfit.com",
+           "address": {"@type": "PostalAddress", "streetAddress": "90 North St, Suite D", "addressLocality": "Middletown", "addressRegion": "NY", "postalCode": "10940", "addressCountry": "US"},
+           "brand": {"@type": "Brand", "name": "WiseQuest"}, "sameAs": ["https://uhealthfit.com/"]}
+    web = {"@type": "WebSite", "@id": site + "/en/#website", "name": "UHealthFit × WiseQuest", "url": site + "/en/", "inLanguage": "en-US", "publisher": {"@id": site + "/#organization"}}
+    return json.dumps({"@context": "https://schema.org", "@graph": [org, web]}, ensure_ascii=False)
+
 def add_btn(slug, label, cls='btn btn-primary', src='', style='', variant=None):
     st = f' style="{style}"' if style else ''; ds = f' data-src="{src}"' if src else ''
     return f'<button type="button" class="{cls} add-cart" data-add="{default_vid(slug, variant)}" data-product="{slug}"{ds}{st}>{label}</button>'
@@ -644,6 +662,7 @@ def head(B, title, desc, path, page_id, og_image=None, noindex=False, extra=''):
 {extra}
 </head>
 <body data-page="{page_id}">
+<a class="skip-link" href="#main">Skip to main content</a>
 '''
 
 def nav(active=''):
@@ -680,7 +699,7 @@ def nav(active=''):
     <a href="__ALT__" hreflang="zh-Hant" lang="zh-Hant">中文網站</a>
   </div></div>
 </header>
-<main>
+<main id="main" tabindex="-1">
 '''
 
 def disclaimer():
@@ -919,6 +938,7 @@ def build_home(B):
 </div></div></section>
 {journey('home')}
 {sticky()}
+<script type="application/ld+json">{site_ld(B)}</script>
 '''
     B.write(path, head(B, 'UHealthFit × WiseQuest | Chinese Herbal Formulas for Modern Routines', 'WiseQuest herbal formulas for eyes, teeth & gums, energy, sleep, skin and digestion — classical botanicals, made in the USA & Japan, third-party tested. Try the eye patches for $6.', path, 'en-home') + nav('home') + body + footer(B))
 
@@ -1017,7 +1037,7 @@ def build_products(B):
         yes = ''.join(f'<li>{esc(x)}</li>' for x in p['yes']); no = ''.join(f'<li>{esc(x)}</li>' for x in p['no'])
         kind_label = 'Dietary supplement' if p['kind'] == 'supplement' else 'Cosmetic'
         ld = json.dumps({"@context": "https://schema.org", "@type": "Product", "name": p['name'], "image": p['og'], "description": p['desc'].replace('†', ''), "brand": {"@type": "Brand", "name": "WiseQuest"}, "url": B.page_url(path),
-                         "offers": {"@type": "Offer", "priceCurrency": "USD", "price": f'{p["price"]:.2f}', "availability": "https://schema.org/InStock" if p.get('in_stock', True) else "https://schema.org/OutOfStock", "url": shop(p['handle'])}}, ensure_ascii=False)
+                         "offers": offers_ld(slug)}, ensure_ascii=False)
         body = f'''
 <section class="pdp"><div class="wrap">
   <div class="gallery contain"><img src="{p['image']}" alt="{esc(p['name'])}" width="1200" height="800" fetchpriority="high"></div>
@@ -1171,13 +1191,13 @@ def build_quiz(B):
     results = ''
     for k in COLL_ORDER:
         c = COLL[k]; main = P[c['products'][0]]; ps = posts_for(k)
-        guide = f'<div class="rbox"><h4>Read this guide first</h4><p>{esc(ps[0]["title"])}</p><p style="font-size:13px">{esc(ps[0]["excerpt"])}</p><a class="btn btn-ghost btn-sm" href="{L(gpath(ps[0]["slug"]))}">Read the guide</a></div>' if ps else ''
+        guide = f'<div class="rbox"><h3>Read this guide first</h3><p>{esc(ps[0]["title"])}</p><p style="font-size:13px">{esc(ps[0]["excerpt"])}</p><a class="btn btn-ghost btn-sm" href="{L(gpath(ps[0]["slug"]))}">Read the guide</a></div>' if ps else ''
         results += f'''<div data-r="{k}" style="display:none">
   <div class="rhead"><span class="dot s-{k}" style="background:var(--sc)"></span><span class="eyebrow">Your starting point</span></div>
   <h2 style="font-size:clamp(22px,3vw,30px);margin-bottom:8px">{c['name']}: {esc(c['h1'])}</h2>
   <p class="lead" style="font-size:16px">{esc(c['lead'])}</p>
   <div class="rgrid">
-    <div class="rbox"><img src="{main['image'].replace('-1200.avif', '-800.avif')}" alt="" style="object-fit:contain"><h4>Start with</h4><p><b>{esc(main['short'])}</b> — {esc(main['hook'])}</p><a class="btn btn-primary btn-sm" href="{L(ppath(c['products'][0]))}">See the product</a></div>
+    <div class="rbox"><img src="{main['image'].replace('-1200.avif', '-800.avif')}" alt="" style="object-fit:contain"><h3>Start with</h3><p><b>{esc(main['short'])}</b> — {esc(main['hook'])}</p><a class="btn btn-primary btn-sm" href="{L(ppath(c['products'][0]))}">See the product</a></div>
     {guide}
   </div>
   <p><a href="{L(cpath(k))}" style="color:var(--green);font-weight:700">Explore {c['name']} →</a></p>
@@ -1193,7 +1213,7 @@ def build_quiz(B):
   {steps}
   <div class="qresult">
     {results}
-    <p class="note" style="margin-top:6px">{second}Results are based only on your answers and are for orientation.</p>
+    <p class="note" style="margin-top:6px">{second}Results are based only on your answers and are for orientation. <button type="button" class="qagain">Retake the quiz</button></p>
   </div>
   <div class="qnav"><button type="button" class="qback" style="visibility:hidden">← Back</button><span class="note">For orientation only · not a medical assessment</span></div>
 </div></div></div></section>
