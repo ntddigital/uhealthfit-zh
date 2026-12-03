@@ -1322,6 +1322,24 @@ def post_promo(p, rel):
     lis=''.join(f'<li><a href="{rel}products/{k}.html">{esc(promo_offer(k)[1])}</a></li>' for k in ks)
     return f'<div class="post-promo"><b>{PROMO.get("icon","")} {esc(PROMO["title"])}（至 {PROMO["ends"]} 止）</b><ul>{lis}</ul><small>活動至 {PROMO["ends"]} 止；實際優惠以官方商店結帳頁為準。</small></div>'
 
+def post_pbox(p, rel):
+    """文章側欄的產品卡（手機版排在文章下方）。
+    meta 有 "promo_card": true、主推產品又在活動中時：卡片改推活動規格（PROMO['strip'] 指定的規格，例如眼貼 6 盒送眼霜），
+    「加入購物車」直接加入那個規格，和首頁優惠卡一樣；另放一張一般版的卡片，活動結束（promo-over）後才顯示。"""
+    slug=p['primary_product']; prod=PRODUCTS[slug]; url=f'{rel}products/{slug}.html'
+    def card(cls, price, mid, vid):
+        return (f'<div class="pbox{cls}"><img src="{prod["image"]}" alt="{esc(prod["name"])}"><b>{esc(prod["name"])}</b>'
+                f'<div class="price">{price}</div>{mid}<a class="btn btn-primary btn-sm btn-block" href="{url}">看產品與成分</a>'
+                f'{add_btn(slug,"加入購物車","btn btn-ghost btn-sm btn-block",vid=vid,src="post",alt_label="前往購買",style="margin-top:8px")}</div>')
+    normal=lambda cls='': card(cls, price_str(prod), f'<p>{esc(prod["hook"])}</p>', None)
+    pick=(PROMO.get('strip',{}).get(slug) or ('',None))[1] if PROMO and p.get('promo_card') and promo_offer(slug) else None
+    if not pick or not cart_addable(slug): return normal()
+    n,pr,t,_=next(v for v in prod['variants'] if v[0]==pick)
+    ship='，已達美國免運門檻' if _money(pr)>=FREE_SHIP['eye' if slug in EYE_PATCH_SLUGS else 'other'] else ''
+    mid=(f'<p><span class="promo-deal">{PROMO.get("icon","")} {esc(promo_offer(slug)[0])}</span></p>'
+         f'<p>{esc(n)}{"，"+esc(t) if t else ""}{ship}。活動至 {PROMO["ends"]} 止，實際以結帳頁為準。</p>')
+    return card(' promo-only', esc(pr), mid, cart_vid(slug,pick))+normal(' promo-fallback')
+
 def promo_series_banner(k, rel):
     b=(PROMO or {}).get('series_banners',{}).get(k)
     if not b: return ''
@@ -1695,14 +1713,14 @@ def build_blog():
         prod=PRODUCTS[p['primary_product']]; s=pseries(p)
         related=''.join(post_card(q,rel) for q in POSTS if q['slug']!=p['slug'] and q['series']==p['series'])
         more=''.join(post_card(q,rel) for q in POSTS if q['series']!=p['series'])[:0]
-        ld=json.dumps({"@context":"https://schema.org","@type":"Article","headline":p['title'],"description":p['description'],"image":post_image(p),"datePublished":p.get('date',TODAY),"author":{"@type":"Organization","name":"優健堂 UHealthFit"},"publisher":{"@type":"Organization","name":"優健堂 UHealthFit","logo":{"@type":"ImageObject","url":LOGO}}},ensure_ascii=False)
+        ld=json.dumps({"@context":"https://schema.org","@type":"Article","headline":p['title'],"description":p['description'],"image":post_image(p),"datePublished":p.get('date',TODAY),**({"dateModified":p['updated']} if p.get('updated') else {}),"author":{"@type":"Organization","name":"優健堂 UHealthFit"},"publisher":{"@type":"Organization","name":"優健堂 UHealthFit","logo":{"@type":"ImageObject","url":LOGO}}},ensure_ascii=False)
         body=f'''
 <section class="sec" style="padding-top:clamp(28px,4vw,52px)"><div class="wrap">
   <div class="article-head">
     <div class="crumbs"><a href="{rel}index.html">首頁</a><span>›</span><a href="{rel}blog/index.html">選購指南</a><span>›</span><a href="{rel}series/{p['series'] if p['series']!='general' else 'index'}.html">{s['name']}</a></div>
     <span class="series-tag s-{p['series']}"><span class="dot"></span>{s['name']} · 選購指南</span>
     <h1>{esc(p['title'])}</h1>
-    <div class="meta"><span>優健堂編輯部 · 內容依黃醫師臨床觀點與品牌產品資料整理</span><span>約 {p['reading_min']} 分鐘</span><span>更新 {p.get('date',TODAY)}</span></div>
+    <div class="meta"><span>優健堂編輯部 · 內容依黃醫師臨床觀點與品牌產品資料整理</span><span>約 {p['reading_min']} 分鐘</span><span>更新 {p.get('updated') or p.get('date',TODAY)}</span></div>
   </div>
   {f'<div class="article-cover"><img src="{post_image(p, rel)}" alt="{esc(p["title"])}" width="1200" height="675" fetchpriority="high"></div>' if 'img/post-' in post_image(p, rel) else ''}
   <div class="article-layout">
@@ -1712,7 +1730,7 @@ def build_blog():
       <div class="disc-inline"><b>免責聲明：</b>本文為一般性資訊與選購觀點，不構成醫療建議；文中產品為膳食補充劑或日常保養品，非藥品，不用於診斷、治療、治癒或預防任何疾病。中醫相關敘述為傳統觀點的說明。效果因人而異；孕婦、哺乳期、服藥中或有健康疑慮者請先諮詢醫師。</div>
     </article>
     <aside class="aside">
-      <div class="pbox"><img src="{prod['image']}" alt="{esc(prod['name'])}"><b>{esc(prod['name'])}</b><div class="price">{price_str(prod)}</div><p>{esc(prod['hook'])}</p><a class="btn btn-primary btn-sm btn-block" href="{rel}products/{p['primary_product']}.html">看產品與成分</a>{add_btn(p['primary_product'],'加入購物車','btn btn-ghost btn-sm btn-block',src='post',alt_label='前往購買',style='margin-top:8px')}</div>
+      {post_pbox(p, rel)}
       {lm_side(lm_series_key(p['series']), rel)}
       <div class="tbox"><h4>這篇在講什麼</h4><ul><li>市面選項各自負責什麼</li><li>選購時看的 4 件事</li><li>WiseQuest 的對應做法</li><li>誠實的期待與何時該就醫</li></ul></div>
       <div class="tbox" style="background:var(--green-light)"><h4>不只在意這一件事？</h4><p style="font-size:14px;color:var(--ink-2);margin-bottom:10px">30 秒測驗幫你排序最值得先開始的系列。</p><a class="btn btn-ghost btn-sm btn-block" href="{rel}quiz.html">開始測驗</a></div>

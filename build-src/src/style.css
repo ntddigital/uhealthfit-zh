@@ -556,6 +556,9 @@ img.promo{object-fit:contain!important;object-position:center!important;backgrou
 .badge-sale{background:#C0392B;color:#fff}
 /* 活動結束（<html class="promo-over">，由 PROMO_GUARD 加上）：隱藏所有活動區塊、標籤與優惠說明 */
 .promo-over :is(.promo-hero,.promo-banner,.promo-wide,.promo-more,.pdp-promo,.post-promo,.promo-line,.promo-note,.bb-promo,.badge-sale,.vt-promo,.promo-only){display:none!important}
+/* 活動期間的替代內容（例如文章側欄的一般版產品卡）：活動結束才顯示 */
+.promo-fallback{display:none}
+.promo-over .promo-fallback{display:block}
 /* 首頁促銷大橫幅 */
 .promo-banner{background:radial-gradient(circle at 15% 20%,#c4813c 0,transparent 55%),linear-gradient(135deg,#5a2a12,#8e3b16 55%,#b5652a);color:#fff;padding:clamp(28px,4vw,48px) 0}
 .promo-banner .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(20px,4vw,48px);align-items:center}

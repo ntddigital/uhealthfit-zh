@@ -501,6 +501,8 @@ footer.site .logo{height:26px;width:auto;margin-bottom:14px}
 img.promo{object-fit:contain!important;object-position:center!important;background:linear-gradient(135deg,#5c3518,#b77836)}
 .badge-sale{background:#C0392B;color:#fff}
 .promo-over :is(.promo-hero,.promo-banner,.promo-wide,.promo-more,.pdp-promo,.post-promo,.promo-line,.promo-note,.bb-promo,.badge-sale,.vt-promo,.promo-only){display:none!important}
+.promo-fallback{display:none}
+.promo-over .promo-fallback{display:block}
 .promo-banner{background:radial-gradient(circle at 15% 20%,#c4813c 0,transparent 55%),linear-gradient(135deg,#5a2a12,#8e3b16 55%,#b5652a);color:#fff;padding:clamp(28px,4vw,48px) 0}
 .promo-banner .wrap{display:grid;grid-template-columns:1fr 1.15fr;gap:clamp(20px,4vw,48px);align-items:center}
 .promo-eyebrow{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:5px 14px;font-size:13px;font-weight:700;letter-spacing:.08em}
