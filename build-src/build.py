@@ -784,7 +784,7 @@ PROMO = dict(eyebrow='WiseQuest 年末限時活動', title='聖誕・元旦限�
              art=dict(alt='WiseQuest 年末限時活動：聖誕・元旦限時優惠，人氣草本好物，暖心陪你迎新年，活動至 1/5 止',
                       desktop=dict(base='holiday-sale-wide', sm=1200, w=2400, h=800),
                       mobile=dict(base='holiday-sale-mobile', sm=750, w=1080, h=1350)),
-             items=['dentaforte','lifting-serum','enerbalance','eye-patches'],
+             items=['eye-patches','dentaforte','lifting-serum','enerbalance'],  # 卡片順序：眼貼是這一檔的主打，排第一張
              # 各產品的優惠：(卡片標籤, 一句話說明)。標籤會成為產品卡片與產品頁的紅色標籤
              offers={'dentaforte':('買 3 送 1','DentaForte 草本護齒膠囊買 3 送 1：4 瓶 $686，平均每瓶 $171.50'),
                      'lifting-serum':('第 2 瓶半價','草本煥顏提升精華液第 2 瓶半價：2 瓶 $283.50'),
