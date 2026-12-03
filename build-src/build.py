@@ -590,15 +590,16 @@ INGREDIENTS = {
 }
 INGREDIENTS['eye-patches-trial']=INGREDIENTS['eye-patches']
 
-def ingredients_section(slug):
-    g=INGREDIENTS.get(slug)
+def ingredients_section(slug, g=None):
+    g=g or INGREDIENTS.get(slug)
     if not g: return ''
     p=PRODUCTS[slug]; capsule='膠囊' in p['name']
     imgs=[ing_img(n) for _,n,_ in g['items']]; show_pics=sum(1 for x in imgs if x)*2>=len(imgs)
+    def role(r): return f'<span class="ing-role">{esc(r)}</span>' if r else ''
     def pic(n,u):
         if not show_pics: return ''
         return f'<div class="ing-pic"><img src="{u}" alt="{esc(n)}" loading="lazy"></div>' if u else f'<div class="ing-pic ing-pic-blank"><span>{esc(n[0])}</span></div>'
-    cards=''.join(f'<div class="ing{" has-pic" if show_pics else ""}">{pic(n,u)}<span class="ing-role">{esc(r)}</span><h3>{esc(n)}</h3><p>{esc(t)}</p></div>' for (r,n,t),u in zip(g['items'],imgs))
+    cards=''.join(f'<div class="ing{" has-pic" if show_pics else ""}">{pic(n,u)}{role(r)}<h3>{esc(n)}</h3><p>{esc(t)}</p></div>' for (r,n,t),u in zip(g['items'],imgs))
     facts=''.join(f'<li><b>{esc(k)}</b><span>{esc(v)}</span></li>' for k,v in g.get('facts',[]))
     full=f'<details class="ing-full"><summary>完整成分表（INCI）</summary><p>{esc(g["full"])}</p></details>' if g.get('full') else ''
     note=g.get('note') or ('以上為中醫傳統觀點的說明，用於理解配方設計，不是醫療效果的宣稱。本品為膳食補充劑，不是藥品。' if capsule
@@ -1667,39 +1668,45 @@ def build_series():
         write(f'series/{k}.html', head(f'{s["name"]}｜{s["h1"]} · 優健堂 UHealthFit × WiseQuest', s['lead'][:150], rel, f'series/{k}.html', f'series-{k}', og_image=s['photo'])+nav(rel,'series')+body+footer(rel))
 
 # ───────────────────────────── 單品頁 ─────────────────────────────
+def pdp_buy(p, slug):
+    # 產品頁購買區：規格選擇、主按鈕、體驗裝按鈕、底部浮動列按鈕。美國產品頁與海外落地頁共用
+    url=pdp_buy_url(p,slug)
+    variants=''
+    if p.get('variants'):
+        if p.get('oos') or p.get('page_url'):
+            variants='<ul class="variants">'+''.join(f'<li class="{"best" if best else ""}"><span>{esc(n)}{vtag(t)}</span><b>{pr}</b></li>' for n,pr,t,best in p['variants'])+'</ul><p class="note">規格於官方商店商品頁選擇；價格以結帳頁顯示為準。</p>'
+        else:
+            for n,*_ in p['variants']:
+                if n not in VARIANT_IDS.get(p['handle'],{}): raise SystemExit(f'VARIANT_IDS 缺少 {p["handle"]} 的規格「{n}」')
+            variants=(f'<fieldset class="variants pick"><legend>選擇規格</legend>'+''.join(f'<label class="{"best" if best else ""}"><input type="radio" name="v-{slug}" value="{esc(n)}" data-href="{cart_url(p["handle"],n)}" data-vid="{VARIANT_IDS[p["handle"]][n]}" data-price="{pr}"{" checked" if best else ""}{" data-promo-only" if n in PROMO_ONLY.get(slug,()) else ""}{" data-off-default" if OFF_DEFAULT.get(slug)==n else ""}><span>{esc(n)}{vtag(t)}{vbadge(slug,n)}</span><b>{pr}</b></label>' for n,pr,t,best in p['variants'])+'</fieldset>'+per_night(slug))
+    trial=''
+    if p.get('trial_handle'):
+        ts=trial_slug(p)
+        trial=add_btn(ts,'先從 $6 兩晚體驗裝開始','btn btn-ghost btn-block',src='pdp_trial',style='margin-top:8px') if ts else f'<a class="btn btn-ghost btn-block ext" style="margin-top:8px" data-product="{slug}-trial" href="{cart_url(p["trial_handle"])}">先從 $6 兩晚體驗裝開始</a>'
+    oos='<p class="note" style="margin-top:10px;color:#B84F08"><b>目前補貨中。</b>商品頁會顯示最新庫存狀態；也可以先讀選購指南，或看同系列的其他產品。</p>' if p.get('oos') else ''
+    buy_label='前往護眼三寶組合頁' if p.get('is_bundle') else ('查看補貨狀態' if p.get('oos') else p.get('buy_label','立即購買'))
+    direct='/cart/' in url  # 購買按鈕直接進結帳（cart permalink）
+    picker=variants.startswith('<fieldset')
+    best_label,best_price=next(((n,pr) for n,pr,t,b in p['variants'] if b),(p['variants'][0][0],p['variants'][0][1])) if picker else ('','')
+    addable=cart_addable(slug)
+    dv=f' data-variant="{esc(best_label)}"' if picker else ''
+    sel=f' <span class="bb-sel">· {best_price}</span>' if picker else ''
+    if addable:
+        # 主按鈕：加入購物車（可和其他產品一起結帳）；旁邊保留「直接結帳」只買這一項（cart permalink）。換規格時 main.js 同步兩個按鈕
+        best_vid=cart_vid(slug, best_label if picker else None)
+        main_btn=(f'<div class="buy-row"><button type="button" class="btn btn-primary add-cart" data-add="{best_vid}" data-product="{slug}" data-src="pdp">加入購物車{sel}</button>'
+                  f'<a class="btn btn-ghost buy-now ext" data-product="{slug}"{dv} href="{url}">直接結帳</a></div>')
+        bar_btn=f'<button type="button" class="btn btn-primary add-cart" data-add="{best_vid}" data-product="{slug}" data-src="buybar">加入購物車</button>'
+    else:
+        main_btn=f'<a class="btn btn-primary btn-block ext" data-product="{slug}"{dv} href="{url}">{buy_label}{sel}</a>'
+        bar_btn=f'<a class="btn btn-primary ext" data-product="{slug}"{dv} href="{url}">{"查看組合" if p.get("is_bundle") else buy_label}</a>'
+    return dict(url=url, variants=variants, picker=picker, trial=trial, oos=oos, addable=addable, main_btn=main_btn, bar_btn=bar_btn, best_label=best_label, best_price=best_price)
+
 def build_products():
     for slug in PRODUCT_PAGES:
         p=PRODUCTS[slug]; s=SERIES[p['series']]; rel='../'
-        url=pdp_buy_url(p,slug)
-        variants=''
-        if p.get('variants'):
-            if p.get('oos') or p.get('page_url'):
-                variants='<ul class="variants">'+''.join(f'<li class="{"best" if best else ""}"><span>{esc(n)}{vtag(t)}</span><b>{pr}</b></li>' for n,pr,t,best in p['variants'])+'</ul><p class="note">規格於官方商店商品頁選擇；價格以結帳頁顯示為準。</p>'
-            else:
-                for n,*_ in p['variants']:
-                    if n not in VARIANT_IDS.get(p['handle'],{}): raise SystemExit(f'VARIANT_IDS 缺少 {p["handle"]} 的規格「{n}」')
-                variants=(f'<fieldset class="variants pick"><legend>選擇規格</legend>'+''.join(f'<label class="{"best" if best else ""}"><input type="radio" name="v-{slug}" value="{esc(n)}" data-href="{cart_url(p["handle"],n)}" data-vid="{VARIANT_IDS[p["handle"]][n]}" data-price="{pr}"{" checked" if best else ""}{" data-promo-only" if n in PROMO_ONLY.get(slug,()) else ""}{" data-off-default" if OFF_DEFAULT.get(slug)==n else ""}><span>{esc(n)}{vtag(t)}{vbadge(slug,n)}</span><b>{pr}</b></label>' for n,pr,t,best in p['variants'])+'</fieldset>'+per_night(slug))
-        trial=''
-        if p.get('trial_handle'):
-            ts=trial_slug(p)
-            trial=add_btn(ts,'先從 $6 兩晚體驗裝開始','btn btn-ghost btn-block',src='pdp_trial',style='margin-top:8px') if ts else f'<a class="btn btn-ghost btn-block ext" style="margin-top:8px" data-product="{slug}-trial" href="{cart_url(p["trial_handle"])}">先從 $6 兩晚體驗裝開始</a>'
-        oos='<p class="note" style="margin-top:10px;color:#B84F08"><b>目前補貨中。</b>商品頁會顯示最新庫存狀態；也可以先讀選購指南，或看同系列的其他產品。</p>' if p.get('oos') else ''
-        buy_label='前往護眼三寶組合頁' if p.get('is_bundle') else ('查看補貨狀態' if p.get('oos') else p.get('buy_label','立即購買'))
-        direct='/cart/' in url  # 購買按鈕直接進結帳（cart permalink）
-        picker=variants.startswith('<fieldset')
-        best_label,best_price=next(((n,pr) for n,pr,t,b in p['variants'] if b),(p['variants'][0][0],p['variants'][0][1])) if picker else ('','')
-        addable=cart_addable(slug)
-        dv=f' data-variant="{esc(best_label)}"' if picker else ''
-        sel=f' <span class="bb-sel">· {best_price}</span>' if picker else ''
-        if addable:
-            # 主按鈕：加入購物車（可和其他產品一起結帳）；旁邊保留「直接結帳」只買這一項（cart permalink）。換規格時 main.js 同步兩個按鈕
-            best_vid=cart_vid(slug, best_label if picker else None)
-            main_btn=(f'<div class="buy-row"><button type="button" class="btn btn-primary add-cart" data-add="{best_vid}" data-product="{slug}" data-src="pdp">加入購物車{sel}</button>'
-                      f'<a class="btn btn-ghost buy-now ext" data-product="{slug}"{dv} href="{url}">直接結帳</a></div>')
-            bar_btn=f'<button type="button" class="btn btn-primary add-cart" data-add="{best_vid}" data-product="{slug}" data-src="buybar">加入購物車</button>'
-        else:
-            main_btn=f'<a class="btn btn-primary btn-block ext" data-product="{slug}"{dv} href="{url}">{buy_label}{sel}</a>'
-            bar_btn=f'<a class="btn btn-primary ext" data-product="{slug}"{dv} href="{url}">{"查看組合" if p.get("is_bundle") else buy_label}</a>'
+        b=pdp_buy(p,slug)
+        url,variants,picker,trial,oos,addable,main_btn,bar_btn,best_label,best_price=(b[k] for k in ('url','variants','picker','trial','oos','addable','main_btn','bar_btn','best_label','best_price'))
         cross=''.join(product_card(c,rel) for c in p['cross'])
         yes=''.join(f'<li>{esc(x)}</li>' for x in p['yes']); no=''.join(f'<li>{esc(x)}</li>' for x in p['no'])
         posts=[q for q in POSTS if q['series']==p['series']]
@@ -2314,6 +2321,150 @@ def build_lead_pages():
         write(m['path'], head(m['title'], m['desc'], rel, None, 'lm-'+key, f"{SITE_URL}/{m['cover']}")+lp_nav(rel)+body+lp_footer(rel))
 
 
+# ───────────────────────────── 海外廣告落地頁（眼貼）─────────────────────────────
+# 台港澳與加澳紐英的廣告專用頁，依《WiseQuest 眼貼商品頁修改清單（台港上線前，2026-12-03）》第 3、4 節改寫：
+# 不寫「明目」、不寫中醫功效、不放研究段落與買家評價，草本只寫一般描述。美國產品頁（products/eye-patches）維持原文。
+# 封閉頁：精簡頁首頁尾、沒有主選單與麵包屑、不連回網站其他頁、不跳免費下載視窗；noindex，不進 sitemap 與 llms.txt。
+# 購物車與結帳沿用網站的（/zh-hant-us/ 結帳可以填海外地址，使用者 2026-12-03 確認）；價格標 USD，實際金額、幣別與運費以結帳頁為準。
+# 推薦區只放眼霜：LumiView 膠囊品名有「明目」，加進購物車也會顯示，客戶決定改名前先不放。
+OVERSEAS = {
+ 'tw-hk': dict(path='tw-hk/eye-patches.html', page='product-eye-patches-twhk', area='台灣・香港・澳門', area_s='台港澳', ship_to='台灣、香港、澳門'),
+ 'intl':  dict(path='intl/eye-patches.html',  page='product-eye-patches-intl', area='加拿大・澳洲・紐西蘭・英國', area_s='加澳紐英', ship_to='加拿大、澳洲、紐西蘭、英國'),
+}
+OV_EYE = dict(
+  hook='清涼、放鬆的睡前時光',
+  desc='睡前貼在眼周，冰片與薄荷帶來清涼感，讓看了一整天螢幕的眼周放鬆一下。不入眼、不含防腐劑，日本製造。',
+  long='一天盯著螢幕十個小時之後，晚上值得一段好好放鬆的時間。草本冷敷眼貼貼在內眼角、外眼角與下眼瞼下方的肌膚上，九味草本加上冰片與薄荷，貼上就有清涼感，陪你度過睡前的放鬆時光。',
+  form='外用冷敷眼貼',
+  yes=['每天盯螢幕超過 8 小時的上班族與學生','睡前習慣滑手機、想在睡前好好放鬆的人','想先用 $6 試兩晚再決定的人'],
+  expect='眼貼帶來的是貼上時的清涼感，和一段睡前的放鬆時光。多數人貼上就能感受到清涼；每個人的感受不同。',
+  ingredients=dict(
+    title='九味草本，加上冰片與薄荷',
+    intro='九味草本是常見的傳統草本組合：菊花、決明子、石斛、木賊草、葛根、黃耆、川芎、當歸、五味子。貼上時的清涼感，來自冰片與薄荷。',
+    items=[('','菊花','常見於花草茶與傳統草本配方。'),
+           ('','決明子','常見於花草茶，常與菊花一起出現。'),
+           ('','木賊草','傳統草本，常見於多種草本配方。'),
+           ('','石斛','傳統草本，常見於滋潤保養配方。'),
+           ('','五味子','名稱來自它酸、甜、苦、辛、鹹五種味道。'),
+           ('','葛根','常見的傳統草本，也是常見的食材。'),
+           ('','川芎','傳統草本，香氣明顯。'),
+           ('','當歸','常見的傳統草本，也常用於燉湯。'),
+           ('','黃耆','常見的傳統草本，常與當歸一起出現。')],
+    note='本品為外用保養品，不是藥品；首次使用請先做局部測試，孕婦請勿使用。',
+    facts=[('清涼成分','冰片、薄荷，帶來貼上時的清涼感'),('劑型','外用冷敷眼貼，貼在眼周肌膚、不入眼'),('製造','日本製造'),('不含','防腐劑'),('規格','每盒 60 片；每晚建議 6 片，約 10 晚')]),
+  # 眼霜推薦卡的說明：「3C 與花粉季節」改「長時間看螢幕或天氣乾燥」（清單第 4 節第 5 項）
+  cream_desc='長時間看螢幕或天氣乾燥、不方便貼眼貼的時候，隨身為脆弱的眼周肌膚保濕與舒緩。無酒精、無人工香精、無合成色素。',
+)
+def ov_faq(o):
+    # 美國頁常見問題的海外版：拿掉眼藥水那題，泛淚、多久有感覺、體驗裝改寫，加上寄送與幣別
+    rewrite={'剛貼上會泛淚嗎？':'部分人剛貼上會泛淚，通常很快就停；若持續不適請停用。',
+             '多久會有感覺？':'多數人在使用時就能感受到清涼；每個人的感受不同。',
+             '體驗裝多少錢？':'兩晚體驗裝 12 片 $6（美元），單獨訂購全球免運；實際金額以官方商店結帳頁為準。'}
+    out=[(q,rewrite.get(q,a)) for q,a in PRODUCTS['eye-patches']['faq'] if q!='可以和眼藥水一起用嗎？']
+    out+=[(f'寄得到{o["ship_to"]}嗎？',f'可以。WiseQuest 官方商店寄送{o["ship_to"]}，結帳時填寫收件地址即可。兩晚體驗裝單獨訂購全球免運；正裝的運費依寄送地區計算，以結帳頁顯示為準。'),
+          ('頁面上的價格是什麼幣別？','頁面上的價格是美元（USD）。結帳在官方商店完成，系統可能依寄送地區顯示當地幣別；實際金額、幣別與運費以結帳頁顯示為準。')]
+    return out
+
+CART_BTN='<button class="cart-btn" type="button" data-cart-open aria-label="購物車" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.6 8H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.4" fill="currentColor"/><circle cx="17" cy="19.5" r="1.4" fill="currentColor"/></svg><span class="cart-count" hidden>0</span></button>'
+
+def ov_nav(o):
+    return f'''<div class="topbar"><span class="tb-l">兩晚體驗裝單獨訂購全球免運 · 正裝運費以結帳頁為準 · 官方商店安全結帳</span><span class="tb-s">體驗裝全球免運 · 官方商店安全結帳</span></div>
+<header class="nav ov-nav"><div class="wrap">
+  <span class="brand"><img src="{LOGO}" alt="優健堂 UHealthFit" width="101" height="34"></span>
+  <div class="nav-cta"><span class="ov-tag"><span class="ov-tag-l">寄送{o['area']}</span><span class="ov-tag-s">寄送{o['area_s']}</span></span>{CART_BTN}</div>
+</div></header>
+<main class="lp ov" id="main" tabindex="-1">
+'''
+
+def ov_footer(rel):
+    return f'''</main>
+<section class="disclaimer" aria-label="聲明"><div class="wrap">
+<p><b>聲明：</b>WiseQuest 草本冷敷眼貼與草本舒緩修護眼霜為外用保養品，不是藥品。首次使用請先做局部測試；眼貼孕婦請勿使用，眼霜懷孕或哺乳期間使用前請諮詢醫師；如有不適請停止使用。</p>
+<p>本頁資訊僅供參考，不能取代醫師或其他專業醫療人員的建議。部分情境圖片可能為示意圖，實際包裝可能與圖片略有差異。所有購買於官方商店完成，價格、運費與幣別以結帳頁顯示為準。</p>
+</div></section>
+<footer class="site lp-foot"><div class="wrap">
+  <div><img class="logo" src="{rel}{LOGO_WHITE}" alt="UHealthFit" width="146" height="26"><p style="margin-top:10px">Uhealth Trading Inc. · 90 North St, Suite D, Middletown, NY 10940, USA · <a href="mailto:service@uhealthfit.com">service@uhealthfit.com</a></p></div>
+  <div class="lp-foot-links"><a class="ext" href="{SHOP}/policies/refund-policy">退貨政策</a><a class="ext" href="{SHOP}/policies/privacy-policy">隱私權政策</a><a class="ext" href="{SHOP}/policies/terms-of-service">服務條款</a></div>
+  <div class="copy">© 2026 Uhealth Trading Inc. 版權所有。購買於 WiseQuest 官方商店完成。</div>
+</div></footer>
+<button class="to-top" type="button" aria-label="回到頂端" hidden>↑</button>
+<script src="{rel}js/cart-data.js?v={cart_ver()}" defer></script>
+<script src="{rel}js/main.js?v={JS_VER}" defer></script>
+</body></html>
+'''
+
+def ov_card(slug, desc):
+    # 推薦卡：不連到美國產品頁，只能加入購物車
+    p=PRODUCTS[slug]
+    badge=f'<span class="badge {p["badge"][0]}">{p["badge"][1]}</span>' if p.get('badge') else ''
+    return f'''<article class="prod wide">
+  <div class="pic">{badge}<img src="{p['image']}" alt="{esc(p['name'])}" loading="lazy"></div>
+  <div class="body">
+    <div class="name">{esc(p['name'])}<small>{esc(p['en'])} · {esc(p['made'])}</small></div>
+    <div class="hook">{esc(p['hook'])}</div>
+    <p class="desc">{esc(desc)}</p>
+    <p class="herbs"><b>主要成分：</b>{esc(p['herbs'])}</p>
+    <p class="herbs"><b>注意：</b>{esc(p['caution'])}</p>
+    <div class="foot"><div class="price">{price_str(p)}<small>{esc(p['price_note'])} · USD</small></div>{add_btn(slug,'加入購物車','btn btn-primary btn-sm',src='ov_card')}</div>
+  </div>
+</article>'''
+
+def build_overseas():
+    slug='eye-patches'; rel='../'; e=OV_EYE
+    p=dict(PRODUCTS[slug], hook=e['hook'], desc=e['desc'], long=e['long'], form=e['form'], yes=e['yes'])
+    b=pdp_buy(p,slug)
+    picker=b['picker']; pr=price_str(p, with_compare=True)
+    yes=''.join(f'<li>{esc(x)}</li>' for x in p['yes']); no=''.join(f'<li>{esc(x)}</li>' for x in p['no'])
+    for k,o in OVERSEAS.items():
+        body=f'''
+{pdp_promo_strip(slug)}<section class="pdp"><div class="wrap">
+  {gallery(slug)}
+  <div>
+    <h1>{esc(p['name'])}</h1><div class="en">{esc(p['en'])} · {esc(p['made'])}</div>
+    <div class="hook">{esc(p['hook'])}</div>
+    <div class="buybox" id="buy">
+      {f'<div class="promo-line">{PROMO.get("icon","")} {esc(PROMO.get("label","限時優惠"))}｜{esc(promo_offer(slug)[1])}<small>活動至 {PROMO["ends"]} 止；實際優惠以官方商店結帳頁為準</small></div>' if promo_offer(slug) else ''}
+      <div class="row"><div class="price">{pr}<small>{esc(p['price_note'])} · USD</small></div><span class="badge badge-star">單次購買 · 無訂閱</span></div>
+      {b['variants'] if picker else ''}
+      {b['main_btn']}
+      {b['trial']}
+      <ul class="micro"><li>安全結帳</li><li>體驗裝單獨訂購全球免運</li><li>48 小時內出貨</li><li>30 天未拆封可退</li></ul>
+      <p class="note">「直接結帳」只買這一項；加入購物車可以和眼霜一起結帳。結帳在 WiseQuest 官方商店完成，頁面價格為美元（USD），實際金額、幣別與運費以結帳頁顯示為準。</p>
+      <ol class="flow"><li><b>選規格</b>在上方選擇數量／組合</li><li><b>安全結帳</b>Visa・Apple Pay・PayPal・Shop Pay</li><li><b>收到貨</b>寄送{o['ship_to']}</li></ol>
+    </div>
+    {stats_row(slug)}
+    <p class="desc">{esc(p['long'])}</p>
+    <ul class="facts"><li>{esc(p['form'])}</li><li>{esc(p['spec'])}</li><li>成分完整列出 · 第三方純度檢測</li><li>30 天內未拆封可退</li></ul>
+  </div>
+</div></section>
+<!--zebra--><section class="sec"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">適合誰</span><h2>這款適合你嗎？</h2></div>
+  <div class="who"><div class="box yes"><h3>適合</h3><ul>{yes}</ul></div><div class="box no"><h3>不適合或請先諮詢醫師</h3><ul>{no}</ul></div></div>
+</div></section>
+{ingredients_section(slug, e['ingredients'])}
+<section class="sec bg-cream"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">成分與用法</span><h2>你知道自己每天用的是什麼</h2></div>
+  <div class="spec">
+    <div class="box"><h3>成分</h3><ul><li><b>草本成分</b><span>{esc(p['herbs'])}</span></li><li><b>其他成分</b><span>{esc(p['actives'])}</span></li><li><b>製造</b><span>{esc(p['made'])}</span></li><li><b>劑型</b><span>{esc(p['form'])}</span></li></ul></div>
+    <div class="box"><h3>用法與注意</h3><ul><li><b>建議用法</b><span>{esc(p['usage'])}</span></li><li><b>規格</b><span>{esc(p['spec'])}</span></li><li><b>注意事項</b><span>{esc(p['caution'])}</span></li></ul></div>
+  </div>
+  <div class="timeline"><div class="ic">⏱</div><div><b>關於感受：</b>{esc(e['expect'])}</div></div>
+</div></section>
+{how_section(slug)}{demo_section(slug)}<!--/zebra-->
+<section class="sec bg-green-light"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">常見問題</span><h2>購買前，你可能想知道</h2></div>
+  <div class="faq-list">{faq_block(ov_faq(o))}</div>
+</div></section>
+<section class="sec"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">搭配推薦</span><h2>白天不方便貼的時候</h2></div>
+  <div class="pgrid pgrid-1">{ov_card('eye-cream', e['cream_desc'])}</div>
+</div></section>
+<div class="buybar"><div class="wrap"><div class="t"><span class="price">{b['best_price'] if picker else pr}</span>{f'<span class="bb-promo">{PROMO.get("icon","")} {esc(promo_offer(slug)[0])}</span>' if promo_offer(slug) else ''}<span class="bb-name">{esc(p['name'])} · {esc(b['best_label'] if picker else p['price_note'])}</span></div>{b['bar_btn']}</div></div>
+'''
+        body=re.sub(r'<!--zebra-->(.*?)<!--/zebra-->',lambda m:zebra(m.group(1)),body,flags=re.S)
+        hd=head(f'{p["name"]}｜{p["hook"]} · 寄送{o["area"]}', p['desc'], rel, None, o['page'], og_image=p['image']).replace(f'<body data-page="{o["page"]}">', f'<body data-page="{o["page"]}" data-overseas="{k}">')
+        write(o['path'], hd+ov_nav(o)+body+ov_footer(rel))
+
 def llms_txt():
     # /llms.txt：給 AI 搜尋與助理看的網站摘要（llmstxt.org 格式）。內容全部取自本檔與 build_en.py 的資料，價格、品名改了會跟著更新
     def price(p): return f"${p['price']:g}" + ('起' if p.get('variants') else '') if p.get('price') else '組合價見官方商店'
@@ -2363,6 +2514,7 @@ def build_misc(en_pages=()):
 ## 結構
 - index.html 首頁 ｜ series/ 六大系列頁 ｜ products/ 11 個單品／組合頁 ｜ blog/ 選購指南首頁＋{len(POSTS)} 篇
 - free/eye-care-7-day.html、free/2027-calendar.html 免費下載頁（廣告落地頁，noindex、不進 sitemap；Email 分別進 Klaviyo List T6wWLP／UfVMEF，觸發 Flow TEef5H（7 天護眼 8 封）／SEFaUZ（月曆寄送 1 封）；build.py 的 LEAD_FLOWS_LIVE 已是 True，Flow 若暫停請改回 False 重建）
+- tw-hk/eye-patches.html、intl/eye-patches.html 海外眼貼廣告落地頁（台港澳、加澳紐英；noindex、不進 sitemap 與 llms.txt，不連回網站其他頁）：文案依台港上線前的合規修改清單改寫，不寫「明目」與中醫功效、不放研究段落與評價；購物車與結帳沿用網站的（/zh-hant-us/）。資料在 build.py 的 OVERSEAS／OV_EYE，美國產品頁的眼貼資料改了要一併檢查
 - quiz.html 30 秒測驗（結果→系列／產品／指南；Email 留資送 Klaviyo Email List）｜ about-us.html 關於我們（優健堂）｜ about.html 研發者黃醫師與品牌理念 ｜ faq.html
 - css/style.css、js/main.js 共用（建置時由 build-src/src/ 的原始檔壓縮後輸出：build-src/minify.py 去掉註解與不影響語意的空白，要改請改原始檔；`python3 build-src/minify.py` 可單獨檢查壓縮結果）｜ sitemap.xml、robots.txt、llms.txt（給 AI 搜尋看的網站摘要，由 build.py 的 llms_txt() 產生）
 - 圖片尺寸：build-src/imgdims.json 記錄每張圖的寬高，建置時替 <img> 補上 width／height（避免載入時版面跳動）。換圖或新增圖片後執行 `python3 build-src/imgdims.py` 再重建；建置結束若提示有圖片查不到尺寸，也是跑這一支
@@ -2384,7 +2536,7 @@ Cloudflare Pages：連結 GitHub repo 的 main 分支，push 後自動部署。�
 if __name__=='__main__':
     import build_en  # 英文頁（/en/）；先登記中英對應，中文頁的語言切換與 hreflang 才找得到英文頁
     _B=sys.modules[__name__]; build_en.register(_B)
-    build_home(); build_series(); build_series_index(); build_products(); build_products_index(); build_blog(); build_quiz(); build_about_us(); build_about(); build_faq(); build_404(); build_lead_pages()
+    build_home(); build_series(); build_series_index(); build_products(); build_products_index(); build_blog(); build_quiz(); build_about_us(); build_about(); build_faq(); build_404(); build_lead_pages(); build_overseas()
     build_misc(build_en.build(_B))
     open(os.path.join(DIST,'.nojekyll'),'w').close()  # 停用 GitHub Pages 的 Jekyll 處理
     if IMG_NODIMS: print(f'注意：{len(IMG_NODIMS)} 張圖片查不到尺寸，沒有補 width／height。執行 python3 build-src/imgdims.py 後重建。')

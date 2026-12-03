@@ -103,6 +103,9 @@
         empty:'購物車是空的。',last:'剛才的購物車已送到官方商店結帳頁。還沒完成付款？',restore:'放回購物車',browse:'看六大系列',home:'/series/',pdp:'/products/',
         close:'關閉購物車',sub:'小計（USD）',go:'前往結帳',keep:'繼續選購',note:'結帳在 WiseQuest 官方商店完成（另開新分頁）。價格、運費與優惠以結帳頁顯示為準。',
         cant:'暫時無法加入購物車，請到產品頁選購',trialMax:function(n){return '體驗裝每個家庭限購 '+n+' 份';},max:function(n){return '這個規格最多 '+n+' 件';}};
+    // 海外廣告落地頁（tw-hk／intl，body 有 data-overseas）：免運只講體驗裝、品項不連回網站、空購物車回到購買區
+    var OV=!EN&&document.body.hasAttribute('data-overseas');
+    if(OV){T.trialFree='體驗裝單獨訂購全球免運';T.browse='回到商品';}
     var over=document.documentElement.classList.contains('promo-over');
     // 升級提示與加購：只有中文購物車、活動期間（規則與文案在 cart-data.js 的 nudge，由 build.py 的 CART_NUDGES 產生）
     var NG=(!EN&&!over&&CAT.nudge)?CAT.nudge:null, curN=[], shownN={};
@@ -217,6 +220,7 @@
       var eye=0,oth=0,hasE=false,hasO=false,onlyTrial=true;
       items.forEach(function(x){var e=CAT.items[x.id],v=e.p*x.q;if(e.g==='eye'){eye+=v;hasE=true;}else{oth+=v;hasO=true;}if(e.s!=='eye-patches-trial'){onlyTrial=false;}});
       var rows=[];
+      if(OV){return onlyTrial?'<div class="cart-ship">'+shipRow(1,T.trialFree)+'</div>':'';} // 海外：美國免運門檻不適用，正裝運費看結帳頁
       if(onlyTrial){rows.push(shipRow(1,T.trialFree));}
       else{
         if(hasE){rows.push(eye>=CAT.free.eye?shipRow(1,T.eyeOk(CAT.free.eye)):shipRow(eye/CAT.free.eye,T.eyeNeed(money(CAT.free.eye-eye),CAT.free.eye)));}
@@ -226,8 +230,10 @@
     }
     function lineHtml(x){
       var e=CAT.items[x.id], href=T.pdp+e.s, max=cap(x.id);
-      return '<li class="cl" data-id="'+esc(x.id)+'"><a class="cl-pic" href="'+href+'" tabindex="-1" aria-hidden="true"><img src="'+esc(e.img)+'" alt="" loading="lazy"></a>'
-        +'<div class="cl-info"><a class="cl-name" href="'+href+'">'+esc(e.n)+'</a><span class="cl-var">'+esc(e.v)+(e.t?' <em class="vt-promo">· '+esc(e.t)+'</em>':'')+'</span>'
+      var pic=OV?'<span class="cl-pic" aria-hidden="true">':'<a class="cl-pic" href="'+href+'" tabindex="-1" aria-hidden="true">',
+          name=OV?'<span class="cl-name" tabindex="-1">'+esc(e.n)+'</span>':'<a class="cl-name" href="'+href+'">'+esc(e.n)+'</a>';
+      return '<li class="cl" data-id="'+esc(x.id)+'">'+pic+'<img src="'+esc(e.img)+'" alt="" loading="lazy">'+(OV?'</span>':'</a>')
+        +'<div class="cl-info">'+name+'<span class="cl-var">'+esc(e.v)+(e.t?' <em class="vt-promo">· '+esc(e.t)+'</em>':'')+'</span>'
         +'<div class="cl-row"><div class="qty" role="group" aria-label="'+T.qty+'"><button type="button" data-q="-1" aria-label="'+T.less+'"'+(x.q<=1?' disabled':'')+'>−</button><span aria-live="polite">'+x.q+'</span><button type="button" data-q="1" aria-label="'+T.more+'"'+(x.q>=max?' disabled':'')+'>+</button></div><b class="cl-price">'+money(e.p*x.q)+'</b></div>'
         +(e.max&&x.q>=e.max?'<small class="cl-note">'+T.limit(e.max)+'</small>':'')+'</div>'
         +'<button type="button" class="cl-rm" data-rm aria-label="'+esc(T.rmOf(e.n))+'">'+T.rm+'</button></li>';
@@ -238,7 +244,7 @@
       dr.querySelector('.cart-n').textContent=n?T.count(n):'';
       if(!items.length){
         var last=lastCart();
-        body.innerHTML='<div class="cart-empty"><p>'+T.empty+'</p>'+(last?'<p class="cart-last">'+T.last+'</p><button type="button" class="btn btn-ghost btn-sm" data-restore>'+T.restore+'</button>':'')+'<a class="btn btn-primary" href="'+T.home+'">'+T.browse+'</a></div>';
+        body.innerHTML='<div class="cart-empty"><p>'+T.empty+'</p>'+(last?'<p class="cart-last">'+T.last+'</p><button type="button" class="btn btn-ghost btn-sm" data-restore>'+T.restore+'</button>':'')+(OV?'<button type="button" class="btn btn-primary" data-cart-close>'+T.browse+'</button>':'<a class="btn btn-primary" href="'+T.home+'">'+T.browse+'</a>')+'</div>';
         foot.hidden=true; keepFocus(); return;
       }
       body.innerHTML=shipHtml()+'<ul class="cart-lines">'+items.map(lineHtml).join('')+'</ul>'+nudgeHtml();
