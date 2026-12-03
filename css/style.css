@@ -927,3 +927,7 @@ footer.site p a[href^="mailto:"]{display:inline-block;padding:10px 0}
 .promo-banner .promo-cta .btn{min-height:42px}
 .lang-switch{min-height:42px}
 }
+.promo-banner.has-art{padding-top:clamp(14px,2.4vw,28px)}
+.promo-banner .promo-art{display:block;grid-column:1/-1;box-shadow:0 24px 50px -28px rgba(0,0,0,.65)}
+.promo-banner .promo-art:focus-visible{outline:3px solid #F6DFAE;outline-offset:3px}
+#promo-offers{scroll-margin-top:84px}

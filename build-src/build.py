@@ -780,6 +780,10 @@ PROMO = dict(eyebrow='WiseQuest 年末限時活動', title='聖誕・元旦限�
              # 活動結束的時間點：過了這個時間，訪客瀏覽器會自動隱藏活動區塊與標籤（見 PROMO_GUARD）。取美東 1/6 0:00
              end_at='2027-01-06T00:00:00-05:00',
              text='四款草本保健限時優惠，活動至 1/5 止；實際價格以官方商店結帳頁為準。',
+             # 首頁頂部的活動主視覺（放在優惠產品上方，點了捲到優惠產品）：桌機 3:1、手機 4:5；圖檔在 build-src/src/img/<base>-<寬>.jpg／.avif
+             art=dict(alt='WiseQuest 年末限時活動：聖誕・元旦限時優惠，人氣草本好物，暖心陪你迎新年，活動至 1/5 止',
+                      desktop=dict(base='holiday-sale-wide', sm=1200, w=2400, h=800),
+                      mobile=dict(base='holiday-sale-mobile', sm=750, w=1080, h=1350)),
              items=['dentaforte','lifting-serum','enerbalance','eye-patches'],
              # 各產品的優惠：(卡片標籤, 一句話說明)。標籤會成為產品卡片與產品頁的紅色標籤
              offers={'dentaforte':('買 3 送 1','DentaForte 草本護齒膠囊買 3 送 1：4 瓶 $686，平均每瓶 $171.50'),
@@ -1386,7 +1390,23 @@ def promo_series_offers(k, rel):
 </div></section>
 '''
 
-def promo_banner(rel):
+def promo_art(rel):
+    # 活動主視覺（PROMO['art']）：手機用直式圖，其餘用寬版圖；點了捲到下方的優惠產品
+    a=(PROMO or {}).get('art')
+    if not a: return ''
+    d=a['desktop']; m=a['mobile']
+    ss=lambda v, ext: f'{rel}img/{v["base"]}-{v["sm"]}.{ext} {v["sm"]}w, {rel}img/{v["base"]}-{v["w"]}.{ext} {v["w"]}w'
+    sm='calc(100vw - 40px)'; sd='(max-width:1160px) calc(100vw - 40px), 1120px'
+    return f'''<a class="promo-art" href="#promo-offers"><picture>
+    <source media="(max-width:700px)" type="image/avif" srcset="{ss(m,'avif')}" sizes="{sm}" width="{m['w']}" height="{m['h']}">
+    <source media="(max-width:700px)" srcset="{ss(m,'jpg')}" sizes="{sm}" width="{m['w']}" height="{m['h']}">
+    <source type="image/avif" srcset="{ss(d,'avif')}" sizes="{sd}">
+    <img src="{rel}img/{d['base']}-{d['sm']}.jpg" srcset="{ss(d,'jpg')}" sizes="{sd}" alt="{esc(a['alt'])}" width="{d['w']}" height="{d['h']}" fetchpriority="high">
+  </picture></a>
+  '''
+
+def promo_banner(rel, art=False):
+    # art=True：優惠產品上方加上活動主視覺（目前只有首頁）
     if not PROMO: return ''
     if PROMO.get('banner'):
         b=PROMO['banner']; slug=b['product']; p=PRODUCTS[slug]; d=b['desktop']; m=b['mobile']
@@ -1409,8 +1429,12 @@ def promo_banner(rel):
     cls=' one' if len(PROMO['items'])==1 else (' stack' if len(PROMO['items'])>=3 else '')
     if len(PROMO['items'])==4: cls+=' four'  # 四項排成 2×2
     if PROMO.get('theme'): cls+=' '+PROMO['theme']
+    art_html=promo_art(rel) if art else ''
+    if art_html: cls+=' has-art'
+    # 主視覺上已有活動名稱與標題，下方只留一句說明
+    head='' if art_html else f'<span class="promo-eyebrow">{esc(PROMO["eyebrow"])}</span><p class="promo-title">{esc(PROMO["title"])}</p>'
     return f'''<section class="promo-banner{cls}"><div class="wrap">
-  <div class="promo-text"><span class="promo-eyebrow">{esc(PROMO['eyebrow'])}</span><p class="promo-title">{esc(PROMO['title'])}</p><p>{esc(PROMO['text'])}</p></div>
+  {art_html}<div class="promo-text"{' id="promo-offers"' if art_html else ''}>{head}<p>{esc(PROMO['text'])}</p></div>
   <div class="promo-tiles">{tiles}</div>
 </div></section>
 '''
@@ -1424,15 +1448,16 @@ def build_home():
     series_cards=''.join(series_card(k,rel) for k in SERIES_ORDER)
     posts=''.join(post_card(p,rel) for p in [POST_BY_SLUG[s] for s in ['eye-patch-vs-steam-mask-vs-eye-drops','melatonin-free-sleep-aid-guide','gum-care-supplement-for-parents']])
     featured=''.join(product_card(s,rel) for s in ['eye-patches','calmoon','dentaforte'])
+    art=bool((PROMO or {}).get('art'))
     body=f'''
-{promo_banner(rel)}<section class="hero"><div class="wrap">
+{promo_banner(rel, art=True)}<section class="hero"><div class="wrap">
   <div><span class="eyebrow">優健堂 UHealthFit × WiseQuest · 醫師研發草本保健</span>
     <h1>不壓制、不依賴，<br><em>從根源支持身體</em></h1>
     <p class="lead">護眼、固齒、舒眠、順暢、肌膚、活力——六大日常養護系列，由中國中西醫結合執業醫師黃醫師研發。傳統草本配方、現代萃取工藝，美國・日本製造，成分全部公開。</p>
     <div class="hero-cta"><a class="btn btn-primary" href="quiz.html">30 秒找到我的起點</a><a class="btn btn-ghost" href="series/index.html">直接看六大系列</a></div>
     <ul class="hero-trust"><li>無添加 · 非轉基因</li><li>第三方純度檢測</li><li>全植物膠囊 · 全素</li></ul>
   </div>
-  <div class="hero-visual cutout"><picture><source type="image/avif" srcset="{IMG}/_optimized/all-products-product-shot-wide-800.avif 800w, {IMG}/_optimized/all-products-product-shot-wide-1200.avif 1200w, {IMG}/_optimized/all-products-product-shot-wide-1448.avif 1448w" sizes="(max-width:900px) 100vw, 600px"><source type="image/webp" srcset="{IMG}/_optimized/all-products-product-shot-wide-800.webp 800w, {IMG}/_optimized/all-products-product-shot-wide-1200.webp 1200w, {IMG}/_optimized/all-products-product-shot-wide-1448.webp 1448w" sizes="(max-width:900px) 100vw, 600px"><img src="{IMG}/all-products-product-shot-wide.png" alt="WiseQuest 全系列產品，膠囊瓶、乳霜罐、精華液與眼貼盒" width="1448" height="1086" fetchpriority="high"></picture></div>
+  <div class="hero-visual cutout"><picture><source type="image/avif" srcset="{IMG}/_optimized/all-products-product-shot-wide-800.avif 800w, {IMG}/_optimized/all-products-product-shot-wide-1200.avif 1200w, {IMG}/_optimized/all-products-product-shot-wide-1448.avif 1448w" sizes="(max-width:900px) 100vw, 600px"><source type="image/webp" srcset="{IMG}/_optimized/all-products-product-shot-wide-800.webp 800w, {IMG}/_optimized/all-products-product-shot-wide-1200.webp 1200w, {IMG}/_optimized/all-products-product-shot-wide-1448.webp 1448w" sizes="(max-width:900px) 100vw, 600px"><img src="{IMG}/all-products-product-shot-wide.png" alt="WiseQuest 全系列產品，膠囊瓶、乳霜罐、精華液與眼貼盒" width="1448" height="1086"{'' if art else ' fetchpriority="high"'}></picture></div>
 </div></section>
 <section class="trustbar" aria-label="品質保證"><div class="wrap"><ul>
   <li>美國・日本製造<small>cGMP 規範生產</small></li><li>第三方純度檢測<small>成品送驗</small></li><li>成分全部公開<small>每一味都查得到</small></li><li>無添加 · 非轉基因<small>無人工色素、防腐劑</small></li><li>執業醫師研發<small>二十年臨床經驗</small></li><li>30 天未拆封可退<small>service@uhealthfit.com</small></li>
