@@ -102,6 +102,11 @@
         close:'關閉購物車',sub:'小計（USD）',go:'前往結帳',keep:'繼續選購',note:'結帳在 WiseQuest 官方商店完成（另開新分頁）。價格、運費與優惠以結帳頁顯示為準。',
         cant:'暫時無法加入購物車，請到產品頁選購',trialMax:function(n){return '體驗裝每個家庭限購 '+n+' 份';},max:function(n){return '這個規格最多 '+n+' 件';}};
     var over=document.documentElement.classList.contains('promo-over');
+    // 升級提示與加購：只有中文購物車、活動期間（規則與文案在 cart-data.js 的 nudge，由 build.py 的 CART_NUDGES 產生）
+    var NG=(!EN&&!over&&CAT.nudge)?CAT.nudge:null, curN=[], shownN={};
+    // 送禮備註：只有中文購物車。結帳時用 cart permalink 的 note 參數帶到官方商店，顯示在訂單的備註欄
+    var GIFT=!EN, NOTE_KEY='uhf_cart_note', NOTE_MAX=200,
+        G={sum:'🎁 送禮備註（選填）',ph:'想讓官方商店知道的事，例如：這是一份禮物',help:'備註會附在訂單上給官方商店參考；收件地址請在結帳頁填寫。'};
     var items=[], dr=null, ov=null, lastFocus=null, isOpen=false; // isOpen 不靠 cart-open class 判斷（那個 class 在 requestAnimationFrame 才加，分頁在背景時不會跑）
     function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
     function money(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
@@ -130,6 +135,77 @@
     }
     function gaEvent(name,id,q,src){var d=gaData([{id:id,q:q}]);if(src){d.cart_source=src;}ecom(name,d);}
     function checkoutUrl(){var u=CAT.shop+'/cart/'+items.map(function(x){return x.id+':'+x.q;}).join(',');try{return shopHref(u);}catch(e){return u;}}
+
+    // ── 升級提示與加購 ──
+    // 一次最多一個升級提示（把散裝規格換成組合規格：贈品綁在組合規格上，數量相加拿不到）和一個加購，放在品項下方、「前往結帳」上方。
+    // GA4：顯示送 cart_nudge_shown（同一頁同一個提示只送一次）、按下送 cart_nudge_accepted，參數 nudge_id／nudge_type（upgrade／addon）。
+    function amt(n){n=Math.round(Math.abs(n)*100)/100;return '$'+(n%1?n.toFixed(2):String(n));}
+    function fill(s,v){return s.replace(/\{(\w+)\}/g,function(m,k){return v[k]!=null?v[k]:m;});}
+    function upNudge(){
+      for(var i=0;i<NG.up.length;i++){
+        var f=NG.up[i], loose=0, cost=0, drop=[], j;
+        items.forEach(function(x){var u=f.loose[x.id];if(u){loose+=u*x.q;cost+=CAT.items[x.id].p*x.q;drop.push(x.id);}});
+        if(loose){
+          var st=null; for(j=0;j<f.steps.length;j++){if(f.steps[j].n>=loose){st=f.steps[j];break;}}
+          if(!st){continue;} // 散裝比最大的組合還多：不提示
+          var diff=CAT.items[st.id].p-cost, m=st.msg[String(loose)]||(loose===st.n&&st.msg.same)||(diff<=0&&st.msg.cheaper)||st.msg.less;
+          if(m){return {k:f.k+'_'+st.n,type:'upgrade',to:st.id,drop:drop,btn:st.btn,text:fill(m,{more:st.n-loose,diff:amt(diff),save:amt(diff)})};}
+          continue;
+        }
+        for(j=1;j<f.steps.length;j++){ // 沒有散裝、有上一級組合：換掉其中一組（例如 6 盒組 → 9 盒組）
+          var a=f.steps[j-1], b=f.steps[j];
+          if(b.msg.from&&find(a.id)&&!find(b.id)){return {k:f.k+'_'+a.n+'to'+b.n,type:'upgrade',to:b.id,dec:a.id,drop:[],btn:b.btn,text:fill(b.msg.from,{diff:amt(CAT.items[b.id].p-CAT.items[a.id].p)})};}
+        }
+      }
+      return null;
+    }
+    function addNudge(){
+      for(var i=0;i<NG.add.length;i++){
+        var a=NG.add[i], has=function(id){return !!find(id);};
+        if(has(a.id)||!ok(a.id)){continue;}
+        if(a.any&&!a.any.some(has)){continue;}
+        if(a.unless&&a.unless.some(has)){continue;}
+        if(a.none&&items.some(function(x){return CAT.items[x.id].g===a.none;})){continue;}
+        return {k:a.k,type:'addon',to:a.id,btn:a.btn,text:a.msg};
+      }
+      return null;
+    }
+    function nudgeHtml(){
+      curN=NG?[upNudge(),addNudge()].filter(Boolean):[];
+      if(!curN.length){return '';}
+      return '<div class="cart-nudges">'+curN.map(function(n){
+        var up=n.type==='upgrade';
+        return '<div class="cn'+(up?'':' cn-add')+'"><p><span class="cn-tag">'+esc(up?NG.tag:'加購')+'</span>'+esc(n.text)+'</p>'
+          +'<button type="button" class="btn btn-sm '+(up?'btn-primary':'btn-ghost')+'" data-nudge="'+esc(n.k)+'">'+esc(n.btn)+'</button></div>';
+      }).join('')+'</div>';
+    }
+    function nudgeSeen(){curN.forEach(function(n){if(!shownN[n.k]){shownN[n.k]=1;track('cart_nudge_shown',{nudge_id:n.k,nudge_type:n.type});}});}
+    function takeNudge(k){
+      var n=null; curN.forEach(function(x){if(x.k===k){n=x;}}); if(!n){return;}
+      if(n.type==='addon'){add(n.to,'cart_nudge');}
+      else{
+        // 散裝規格整個拿掉（或上一級組合減一組），組合規格放在原本的位置
+        var out=[], at=-1, gone=[];
+        items.forEach(function(x){
+          if(n.drop.indexOf(x.id)>=0){if(at<0){at=out.length;}gone.push({id:x.id,q:x.q});return;}
+          if(x.id===n.dec){if(at<0){at=out.length;}gone.push({id:x.id,q:1});if(x.q>1){out.push({id:x.id,q:x.q-1});}return;}
+          out.push(x);
+        });
+        var t=null; out.forEach(function(x){if(x.id===n.to){t=x;}});
+        if(t){t.q=Math.min(cap(n.to),t.q+1);}else{out.splice(at<0?out.length:at,0,{id:n.to,q:1});}
+        items=out; save(); render();
+        gone.forEach(function(g){gaEvent('remove_from_cart',g.id,g.q,'cart_nudge');});
+        gaEvent('add_to_cart',n.to,1,'cart_nudge');
+      }
+      track('cart_nudge_accepted',{nudge_id:n.k,nudge_type:n.type});
+      var l=dr&&dr.querySelector('.cl[data-id="'+n.to+'"] .cl-name'); if(l){l.focus({preventScroll:false});} // 焦點移到換進來的品項
+    }
+
+    // ── 送禮備註 ──
+    function noteGet(){try{return localStorage.getItem(NOTE_KEY)||'';}catch(e){return '';}}
+    function noteSet(v){try{if(v){localStorage.setItem(NOTE_KEY,v);}else{localStorage.removeItem(NOTE_KEY);}}catch(e){}}
+    function noteNow(){var ta=dr&&dr.querySelector('.cart-gift textarea');return ta?ta.value.trim().slice(0,NOTE_MAX):'';}
+    function noteFill(v){var ta=dr&&dr.querySelector('.cart-gift textarea');if(ta){ta.value=v||'';ta.closest('details').open=!!v;}}
 
     function badge(){var n=count();[].forEach.call(document.querySelectorAll('.cart-count'),function(b){b.textContent=n>99?'99+':n;b.hidden=!n;});
       [].forEach.call(document.querySelectorAll('[data-cart-open]'),function(b){b.setAttribute('aria-label',n?T.items(n):T.cart);});}
@@ -163,10 +239,11 @@
         body.innerHTML='<div class="cart-empty"><p>'+T.empty+'</p>'+(last?'<p class="cart-last">'+T.last+'</p><button type="button" class="btn btn-ghost btn-sm" data-restore>'+T.restore+'</button>':'')+'<a class="btn btn-primary" href="'+T.home+'">'+T.browse+'</a></div>';
         foot.hidden=true; keepFocus(); return;
       }
-      body.innerHTML=shipHtml()+'<ul class="cart-lines">'+items.map(lineHtml).join('')+'</ul>';
+      body.innerHTML=shipHtml()+'<ul class="cart-lines">'+items.map(lineHtml).join('')+'</ul>'+nudgeHtml();
       foot.hidden=false;
       foot.querySelector('.cart-sub b').textContent=money(sum());
       foot.querySelector('.cart-go').href=checkoutUrl();
+      if(isOpen){nudgeSeen();}
       keepFocus();
     }
     // 重畫會換掉或藏起剛按的按鈕（例如結帳後藏起整個結帳區），焦點會掉到頁面上；購物車開著時把焦點移回關閉鈕
@@ -183,15 +260,19 @@
       dr.innerHTML='<div class="cart-head"><h2 id="cart-h">'+T.title+'<span class="cart-n"></span></h2><button type="button" class="cart-x" aria-label="'+T.close+'">×</button></div>'
         +'<div class="cart-body"></div>'
         +'<div class="cart-foot"><div class="cart-sub"><span>'+T.sub+'</span><b></b></div>'
+        +(GIFT?'<details class="cart-gift"><summary>'+G.sum+'</summary><label class="sr-only" for="cart-gift-note">'+G.sum+'</label>'
+          +'<textarea id="cart-gift-note" rows="2" maxlength="'+NOTE_MAX+'" placeholder="'+G.ph+'"></textarea><small>'+G.help+'</small></details>':'')
         +'<a class="btn btn-primary btn-block cart-go" href="#" target="_blank" rel="noopener">'+T.go+'</a>'
         +'<button type="button" class="cart-more" data-cart-close>'+T.keep+'</button>'
         +'<p class="cart-note">'+T.note+'</p></div>';
       document.body.appendChild(ov); document.body.appendChild(dr);
+      if(GIFT){noteFill(noteGet());dr.querySelector('.cart-gift textarea').addEventListener('input',function(){noteSet(this.value.slice(0,NOTE_MAX));});}
       ov.addEventListener('click',close);
       dr.addEventListener('click',function(ev){
         var t=ev.target;
         if(t.closest('.cart-x,[data-cart-close]')){close();return;}
-        if(t.closest('[data-restore]')){var l=lastCart();if(l){items=l;try{localStorage.removeItem(LAST);}catch(e){}save();render();track('cart_restore',gaData());var g=dr.querySelector('.cart-go');if(g){g.focus();}}return;}
+        if(t.closest('[data-restore]')){var l=lastCart();if(l){items=l;try{var ln=JSON.parse(localStorage.getItem(LAST)||'null');if(GIFT&&ln&&ln.note&&!noteNow()){noteSet(ln.note);noteFill(ln.note);}localStorage.removeItem(LAST);}catch(e){}save();render();track('cart_restore',gaData());var g=dr.querySelector('.cart-go');if(g){g.focus();}}return;}
+        var ng=t.closest('[data-nudge]'); if(ng){takeNudge(ng.getAttribute('data-nudge'));return;}
         var li=t.closest('.cl'); if(!li){return;}
         var id=li.getAttribute('data-id'), x=find(id); if(!x){return;}
         var qb=t.closest('[data-q]');
@@ -202,13 +283,16 @@
         if(t.closest('[data-rm]')){items=items.filter(function(y){return y.id!==id;});save();render();gaEvent('remove_from_cart',id,x.q,'cart');var c=dr.querySelector('.cart-x');if(c){c.focus();}}
       });
       // 前往結帳：送 GA4 begin_checkout_redirect（不送 begin_checkout，避免和商店結帳頁送的重複）；購物車清空並備份，沒付款可以放回
-      dr.querySelector('.cart-go').addEventListener('click',function(){
+      // 有送禮備註時：備註不寫進連結的 href（GA4 的外連點擊會記下 href，備註可能含個人資料），按下時才組進網址另開分頁
+      dr.querySelector('.cart-go').addEventListener('click',function(ev){
         if(!items.length){return;}
-        var d=gaData(); d.product='cart'; d.page=page; d.item_count=count();
+        var nt=GIFT?noteNow():'';
+        if(nt){ev.preventDefault();try{var cu=new URL(checkoutUrl());cu.searchParams.set('note',nt);window.open(cu.toString(),'_blank','noopener');}catch(e){window.open(checkoutUrl(),'_blank','noopener');}}
+        var d=gaData(); d.product='cart'; d.page=page; d.item_count=count(); if(GIFT){d.gift_note=nt?1:0;}
         track('begin_checkout_redirect',d);
         if(!EN&&window.fbq){fbq('trackCustom','ShopRedirect');}
-        try{localStorage.setItem(LAST,JSON.stringify({items:items,at:Date.now()}));}catch(e){}
-        setTimeout(function(){items=[];save();render();},300);
+        try{var bk={items:items,at:Date.now()};if(nt){bk.note=nt;}localStorage.setItem(LAST,JSON.stringify(bk));}catch(e){}
+        setTimeout(function(){items=[];save();if(GIFT){noteSet('');noteFill('');}render();},300);
       });
       // Esc 關閉：掛在 document 上，焦點不在購物車裡（例如點了空白處）也能關
       document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&isOpen){close();}});
@@ -227,6 +311,7 @@
       isOpen=true; lastFocus=document.activeElement; ov.hidden=false; dr.hidden=false;
       requestAnimationFrame(function(){if(isOpen){document.body.classList.add('cart-open');}});
       var x=dr.querySelector('.cart-x'); if(x){x.focus({preventScroll:true});}
+      nudgeSeen();
       if(items.length&&!byAdd){ecom('view_cart',gaData());} // 只有訪客自己打開購物車才算 view_cart；加入後自動打開的不算
     }
     function close(){

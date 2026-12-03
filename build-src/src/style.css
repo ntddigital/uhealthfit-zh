@@ -226,6 +226,8 @@ h3{font-size:20px;font-weight:700}
 .variants.pick label>span{flex:1;min-width:0}
 .variants.pick label b{font-family:var(--font-en)}
 .variants.pick label .tag{font-size:12px;color:var(--green);font-weight:700}
+.vb-badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;background:#B3262E;color:#fff;font-size:11.5px;font-weight:700;line-height:1.6;vertical-align:1px;white-space:nowrap}
+.per-night{font-size:13px;line-height:1.6;color:var(--ink-2);margin:-2px 0 12px}
 .variants.pick input{accent-color:var(--green);width:18px;height:18px;margin:0;flex:none}
 .variants.pick label:has(input:checked){border-color:var(--green);background:var(--green-light);box-shadow:inset 0 0 0 1px var(--green)}
 .variants.pick label:has(input:focus-visible){outline:2px solid var(--green);outline-offset:2px}
@@ -977,6 +979,22 @@ body.cart-open .buybar,body.cart-open .sticky-cta,body.cart-open .lm-pop,body.ca
 .cart-sub b{font-family:var(--font-en);font-size:20px}
 .cart-more{display:block;width:100%;margin-top:6px;border:0;background:none;color:var(--green);font-weight:700;font-size:15px;padding:8px;cursor:pointer;font-family:var(--font)}
 .cart-note{font-size:12px;color:var(--ink-3);margin-top:2px;line-height:1.6;text-align:center}
+/* 購物車升級提示與加購（活動期間，中文購物車）：放在品項下方、結帳區上方 */
+.cart-nudges{display:grid;gap:10px;margin-top:14px}
+.cn{display:grid;gap:8px;border:1px solid #F0D9B5;background:#FFF8EC;border-radius:12px;padding:10px 14px}
+.cn p{margin:0;font-size:13.5px;line-height:1.6;color:var(--ink)}
+.cn-tag{display:block;font-size:12px;font-weight:700;color:#B3262E;margin-bottom:2px}
+.cn .btn{justify-self:start;padding:7px 16px;font-size:14px;min-height:40px}
+.cn-add{background:#fff;border-color:var(--line)}
+.cn-add .cn-tag{color:var(--green)}
+.promo-over .cart-nudges{display:none}
+/* 送禮備註（選填）：結帳時帶到官方商店訂單的備註 */
+.cart-gift{margin:-4px 0 12px;font-size:14px}
+.cart-gift summary{cursor:pointer;color:var(--ink-2);font-weight:700;padding:4px 0}
+.cart-gift summary:hover{color:var(--green)}
+.cart-gift textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:16px;line-height:1.5;resize:vertical}
+.cart-gift textarea:focus{outline:2px solid var(--green);outline-offset:1px;border-color:var(--green)}
+.cart-gift small{display:block;margin-top:4px;font-size:12px;color:var(--ink-3);line-height:1.5}
 @media(max-width:480px){.cart-body{padding:14px 16px}.cart-foot{padding-left:16px;padding-right:16px}.cl{grid-template-columns:60px minmax(0,1fr) auto;gap:10px}.cl-pic img{width:60px;height:60px}}
 /* 系列頁優惠區：只列這個系列的優惠；左標題、右精簡卡片（左圖右文），手機上下排 */
 .promo-banner.series{padding:clamp(22px,3vw,36px) 0}

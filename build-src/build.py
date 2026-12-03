@@ -110,6 +110,8 @@ SHOPIFY_PRODUCTS = {
 # 免運門檻（美國，官方商店運送說明）：草本冷敷眼貼（含體驗裝）滿 $79、其他商品滿 $200；購物車依此顯示「還差多少免運」
 FREE_SHIP = {'eye':79, 'other':200}
 EYE_PATCH_SLUGS = ('eye-patches','eye-patches-trial')
+# 產品頁規格下方的每晚成本（一般版；活動期間另見 PROMO['per_night']）。眼貼每晚 6 片、1 盒 60 片 = 10 晚
+PER_NIGHT = {'eye-patches':'以每晚 6 片計算：1 盒約 $3.00／晚、3 盒約 $2.80、6 盒約 $2.70、9 盒約 $2.60。'}
 
 # ───────────────────────────── 資料 ─────────────────────────────
 SERIES = {
@@ -811,6 +813,10 @@ PROMO = dict(eyebrow='WiseQuest 年末限時活動', title='聖誕・元旦限�
                        'enerbalance':[('1 瓶','$159','',False),('2 瓶 · 第 2 瓶半價','$238','聖誕元旦優惠',True)]},
              # 規格不變、只在規格旁加活動標籤（活動結束後隱藏）：眼貼贈品沿用商店原本的 6 盒／9 盒規格結帳
              variant_tags={'eye-patches':{'6 盒 · 兩個月組':'送眼霜 1 瓶','9 盒 · 三個月組':'送眼霜＋眼貼 1 盒'}},
+             # 產品頁規格旁的小標（XN26 漏斗藍圖：6 盒標「送禮推薦」），活動結束後隱藏
+             variant_badges={'eye-patches':{'6 盒 · 兩個月組':'送禮推薦'}},
+             # 產品頁規格下方的每晚成本（活動版；一般版見 PER_NIGHT）。以每晚 6 片、1 盒 10 晚計算，9 盒組加贈 1 盒共 100 晚
+             per_night={'eye-patches':'以每晚 6 片計算：3 盒約 $2.80／晚；6 盒約 $2.70／晚，再送眼霜；9 盒加贈 1 盒共 10 盒，約 $2.34／晚，再送眼霜。'},
              # 文章頂部的優惠提示：文章提到這些產品（名稱或連到產品頁）就顯示該產品的優惠，提到最多次的排前面
              match={'dentaforte':r'DentaForte|護齒膠囊|products/dentaforte','lifting-serum':r'煥顏|提升精華|products/lifting-serum',
                     'enerbalance':r'EnerBalance|黑膏滋|products/enerbalance','eye-patches':r'冷敷眼貼|products/eye-patches'})
@@ -828,6 +834,15 @@ if PROMO:
     for _v in PROMO.get('variants',{}).values(): PROMO_TAGS|={t for n,pr,t,b in _v if t}
 def vtag(t):
     return (' <span class='+('"tag vt-promo"' if t in PROMO_TAGS else 'tag')+'>· '+esc(t)+'</span>') if t else ''
+def vbadge(slug, n):
+    # 產品頁規格旁的活動小標（例如眼貼 6 盒「送禮推薦」），活動結束後由 CSS 隱藏
+    b=(PROMO or {}).get('variant_badges',{}).get(slug,{}).get(n)
+    return f' <span class="vb-badge promo-only">{esc(b)}</span>' if b else ''
+def per_night(slug):
+    # 產品頁規格下方的每晚成本：活動期間顯示活動版，活動結束後改顯示一般版
+    normal=PER_NIGHT.get(slug); promo=(PROMO or {}).get('per_night',{}).get(slug)
+    if promo: return f'<p class="per-night promo-only">{esc(promo)}</p>'+(f'<p class="per-night promo-fallback">{esc(normal)}</p>' if normal else '')
+    return f'<p class="per-night">{esc(normal)}</p>' if normal else ''
 
 DETAILS['eye-patches-trial'].update(how_title=DETAILS['eye-patches']['how_title'], how=DETAILS['eye-patches']['how'])
 
@@ -908,6 +923,50 @@ def add_btn(slug, label, cls='btn btn-primary', vid=None, src='', alt_label=None
         return f'<a class="{cls} ext" data-product="{slug}"{st} href="{buy_url(p,slug)}">{alt_label or label}</a>'
     return f'<button type="button" class="{cls} add-cart" data-add="{vid or cart_vid(slug)}" data-product="{slug}"{ds}{st}>{label}</button>'
 
+# ───── 購物車升級提示與加購（XN26 節日推廣漏斗藍圖第 3 節，2026-12-03）─────
+# 一次最多顯示一個升級提示（換成組合規格）和一個加購，放在購物車品項下方、「前往結帳」上方。
+# 贈品綁在組合規格上，數量相加拿不到贈品，所以「換成…」是把散裝規格直接換成組合規格，不是加數量。
+# up：每一組依序檢查。loose 是散裝規格與它等於幾件；steps 是組合規格與它等於幾件，取第一個「件數 ≥ 散裝件數」的組合。
+#     msg 依情況取用：'1'／'3' 等＝散裝剛好這麼多件；same＝散裝件數等於組合件數；cheaper＝換了反而便宜；less＝其他；
+#     from＝沒有散裝、但有上一級組合時（例如 6 盒組 → 9 盒組，換掉其中一組）。
+#     {more}＝還差幾件、{diff}＝要再加多少錢、{save}＝換了少付多少，由 main.js 依購物車內容帶入。
+# add：加購。any＝購物車有其中任一項才顯示；unless＝已有其中任一項就不顯示；none＝購物車沒有這個分組（g）的商品才顯示。
+# 活動結束（PROMO=None，或過了 end_at 的 promo-over）整組關閉；只放進中文購物車（英文頁是另一個商店）。
+# 金額依商店 2026-12-03 價格；商店改價時要一起改這裡的文案。
+def _nv(slug, label=None): return str(cart_vid(slug, label))
+CART_NUDGES = None
+if PROMO:
+    CART_NUDGES = dict(
+      tag=f'{PROMO.get("icon","")} {PROMO["label"]}（至 {PROMO["ends"]}）',
+      up=[dict(k='eye', loose={_nv('eye-patches','1 盒 · 60 片'):1, _nv('eye-patches','3 盒 · 一個月組'):3}, steps=[
+            dict(id=_nv('eye-patches','6 盒 · 兩個月組'), n=6, btn='換成 6 盒組', msg={
+                 'less':'再加 {more} 盒就送草本眼霜 1 瓶（價值 $59）。換成 6 盒組 $162，比兩個 3 盒（$168）還少 $6。',
+                 'same':'同樣 6 盒，換成 6 盒組少付 {save}，還送眼霜。'}),
+            dict(id=_nv('eye-patches','9 盒 · 三個月組'), n=9, btn='換成 9 盒組', msg={
+                 'from':'再加 {diff} 換 9 盒組：多送眼貼 1 盒，共 10 盒，每晚約 $2.34。',
+                 'less':'換成 9 盒組 $234（再加 {diff}）：送草本眼霜 1 瓶，再多送眼貼 1 盒，共 10 盒，每晚約 $2.34。',
+                 'cheaper':'換成 9 盒組 $234 反而少付 {save}：送草本眼霜 1 瓶，再多送眼貼 1 盒，共 10 盒。',
+                 'same':'同樣 9 盒，換成 9 盒組少付 {save}，還送眼霜＋眼貼 1 盒。'})]),
+          dict(k='dentaforte', loose={_nv('dentaforte','1 瓶'):1, _nv('dentaforte','2 瓶'):2}, steps=[
+            dict(id=_nv('dentaforte','3 瓶 + 送 1 瓶'), n=4, btn='換成 4 瓶組', msg={
+                 '1':'4 瓶 $645，平均每瓶 $161.25；買 3 送 1，約一人 4 個月份量。',
+                 'less':'再加 {diff}，多 {more} 瓶（買 3 送 1）。',
+                 'cheaper':'換成 4 瓶組反而少付 {save}，還多 {more} 瓶（買 3 送 1）。',
+                 'same':'同樣 4 瓶，換成 4 瓶組少付 {save}（買 3 送 1）。'})]),
+          dict(k='enerbalance', loose={_nv('enerbalance','1 瓶'):1}, steps=[
+            dict(id=_nv('enerbalance','2 瓶 · 第 2 瓶半價'), n=2, btn='換成 2 瓶組', msg={
+                 '1':'第 2 瓶 $79：2 瓶 $238，還達到美國 $200 免運。',
+                 'same':'同樣 2 瓶，換成 2 瓶組少付 {save}（第 2 瓶半價）。'})]),
+          dict(k='serum', loose={_nv('lifting-serum','1 瓶'):1}, steps=[
+            dict(id=_nv('lifting-serum','2 瓶 · 第 2 瓶半價'), n=2, btn='換成 2 瓶組', msg={
+                 '1':'第 2 瓶 $94：2 瓶 $283，還達到美國 $200 免運。',
+                 'same':'同樣 2 瓶，換成 2 瓶組少付 {save}（第 2 瓶半價）。'})])],
+      add=[dict(k='eye_cream', id=_nv('eye-cream','1 瓶'), any=[_nv('eye-patches','6 盒 · 兩個月組'), _nv('eye-patches','9 盒 · 三個月組')],
+                unless=[_nv('eye-cream','1 瓶'), _nv('eye-cream','2 瓶')], btn='加 1 瓶眼霜',
+                msg='一瓶自己用，一瓶給爸媽：再加 1 瓶草本眼霜 $59。'),
+           dict(k='trial', id=_nv('eye-patches-trial'), none='eye', btn='加入體驗裝',
+                msg='順便放一份 $6 兩晚體驗裝，先試試涼感。')])
+
 def cart_catalog():
     items={}
     for slug in PRODUCT_PAGES:
@@ -928,7 +987,13 @@ def cart_catalog():
             if t and t in PROMO_TAGS: e['t']=t  # 活動標籤（例如「送眼霜 1 瓶」）：活動結束後由 CSS 隱藏
             if n in PROMO_ONLY.get(slug,()): e['po']=1  # 活動期間才有的規格：活動結束後 main.js 從購物車拿掉
             items[k]=e
-    return {'shop':SHOP, 'free':FREE_SHIP, 'items':items}
+    cat={'shop':SHOP, 'free':FREE_SHIP, 'items':items}
+    if CART_NUDGES:
+        ids=[s['id'] for u in CART_NUDGES['up'] for s in u['steps']]+[i for u in CART_NUDGES['up'] for i in u['loose']]+[a['id'] for a in CART_NUDGES['add']]
+        for i in ids:
+            if i not in items: raise SystemExit(f'CART_NUDGES 的規格 {i} 不在購物車資料裡')
+        cat['nudge']=CART_NUDGES
+    return cat
 
 _CART_JS=[]
 def cart_js():
@@ -1468,8 +1533,10 @@ def build_home():
     posts=''.join(post_card(p,rel) for p in [POST_BY_SLUG[s] for s in ['eye-patch-vs-steam-mask-vs-eye-drops','melatonin-free-sleep-aid-guide','gum-care-supplement-for-parents']])
     featured=''.join(product_card(s,rel) for s in ['eye-patches','calmoon','dentaforte'])
     art=bool((PROMO or {}).get('art'))
+    # 節日區塊的位置在活動結束後改放月曆名單入口（XN26 漏斗藍圖：1/6 起首頁改放月曆）；活動期間先藏起來，過了 end_at 由 CSS 顯示
+    cal=lm_inline('solar-calendar-2027', rel, cls='promo-fallback' if PROMO else '')
     body=f'''
-{promo_banner(rel, art=True)}<section class="hero"><div class="wrap">
+{promo_banner(rel, art=True)}{cal}<section class="hero"><div class="wrap">
   <div><span class="eyebrow">優健堂 UHealthFit × WiseQuest · 醫師研發草本保健</span>
     <h1>不壓制、不依賴，<br><em>從根源支持身體</em></h1>
     <p class="lead">護眼、固齒、舒眠、順暢、肌膚、活力——六大日常養護系列，由中國中西醫結合執業醫師黃醫師研發。傳統草本配方、現代萃取工藝，美國・日本製造，成分全部公開。</p>
@@ -1603,7 +1670,7 @@ def build_products():
             else:
                 for n,*_ in p['variants']:
                     if n not in VARIANT_IDS.get(p['handle'],{}): raise SystemExit(f'VARIANT_IDS 缺少 {p["handle"]} 的規格「{n}」')
-                variants=(f'<fieldset class="variants pick"><legend>選擇規格</legend>'+''.join(f'<label class="{"best" if best else ""}"><input type="radio" name="v-{slug}" value="{esc(n)}" data-href="{cart_url(p["handle"],n)}" data-vid="{VARIANT_IDS[p["handle"]][n]}" data-price="{pr}"{" checked" if best else ""}{" data-promo-only" if n in PROMO_ONLY.get(slug,()) else ""}><span>{esc(n)}{vtag(t)}</span><b>{pr}</b></label>' for n,pr,t,best in p['variants'])+'</fieldset>')
+                variants=(f'<fieldset class="variants pick"><legend>選擇規格</legend>'+''.join(f'<label class="{"best" if best else ""}"><input type="radio" name="v-{slug}" value="{esc(n)}" data-href="{cart_url(p["handle"],n)}" data-vid="{VARIANT_IDS[p["handle"]][n]}" data-price="{pr}"{" checked" if best else ""}{" data-promo-only" if n in PROMO_ONLY.get(slug,()) else ""}><span>{esc(n)}{vtag(t)}{vbadge(slug,n)}</span><b>{pr}</b></label>' for n,pr,t,best in p['variants'])+'</fieldset>'+per_night(slug))
         trial=''
         if p.get('trial_handle'):
             ts=trial_slug(p)
@@ -2099,9 +2166,9 @@ def lm_form(key, place, rel, fid='', after=''):
             f'{lm_consent()}'
             f'<div class="email-ok">{ok}<a class="ebook-dl" href="{rel}{m["pdf"]}" target="_blank" rel="noopener">{"現在直接下載 PDF →" if LEAD_FLOWS_LIVE else "點這裡下載 PDF →"}</a>{after}</div></div>')
 
-def lm_inline(key, rel):
+def lm_inline(key, rel, cls=''):
     m=LEAD_MAGNETS[key]
-    return f'''<section class="sec-tight"><div class="wrap"><div class="lm-inline" data-lm-key="{key}">
+    return f'''<section class="sec-tight{' '+cls if cls else ''}"><div class="wrap"><div class="lm-inline" data-lm-key="{key}">
   <a href="{rel}{m['path']}" class="lm-inline-pic"><img src="{rel}{m['cover']}" alt="《{m['name']}》封面" width="{m['cover_w']}" height="{m['cover_h']}" loading="lazy"></a>
   <div><span class="eyebrow">免費下載</span><h2>{esc(m['inline_h'])}</h2><p>{esc(m['inline_p'])}</p>{lm_form(key,'inline',rel)}</div>
 </div></div></section>
@@ -2300,7 +2367,7 @@ Cloudflare Pages：連結 GitHub repo 的 main 分支，push 後自動部署。�
 上線前：
 1. 自訂網域 us.uhealthfit.com 已上線，SITE_URL 已設為正式網域；
 2. 追蹤碼已安裝（build.py 的 GTM_ID／GA4_ID／META_PIXEL_ID，與 zh.uhealthfit.com 相同），只在正式網域 us.uhealthfit.com 載入：GTM GTM-W58N8HRV、GA4 G-M63Z9F6FR7（gtag.js）、Meta Pixel 2216128798841618。js/main.js 會在加入購物車時送出 GA4 add_to_cart（items 用商店的 shopify_ZZ_產品ID_規格ID 格式，另帶 cart_source 標示按鈕位置）與 Meta AddToCart（只帶金額）、移除時送 remove_from_cart、打開購物車送 view_cart、按「放回購物車」送 cart_restore，按結帳或「直接結帳」時送出 begin_checkout_redirect（帶金額與件數；GA4 的自訂事件不收 items，所以 begin_checkout_redirect 與 cart_restore 沒有商品明細，結帳的商品明細看商店送的 begin_checkout）與 ShopRedirect（網站不送 begin_checkout，避免和商店重複計算）、測驗完成送 quiz_complete、留資送 generate_lead 與 Lead；
-3. 購物車：中文頁的購買按鈕是「加入購物車」，內容存在訪客瀏覽器的 localStorage（uhf_cart_v1），結帳時用 Shopify cart permalink（zh.uhealthfit.com/zh-hant-us/cart/規格ID:數量,…）把多個商品一次帶進官方商店結帳，結帳後清空並保留 3 天的「放回購物車」；產品頁另有「直接結帳」只買單一項。商品資料（名稱、規格、價格、圖片、免運門檻分組）由 build.py 的 cart_catalog() 從 PRODUCTS／PROMO／VARIANT_IDS／SHOPIFY_PRODUCTS 產生到 js/cart-data.js，商店改價或改規格時改 build.py 再重建即可；免運門檻依商店運送政策（眼貼滿 $79、其他滿 $200，見 FREE_SHIP）；試用裝每戶限 1 份。活動限定規格（PROMO_ONLY）在活動結束後會自動從購物車移除。購物車結帳、「直接結帳」和其他連到 zh.uhealthfit.com 的連結（例如文章內文的商品頁連結）：訪客若從廣告或帶 UTM 的連結進站，會原樣帶上原本的 UTM 與點擊編號（fbclid、gclid 等）；沒有來源時不加任何參數（兩個子網域共用 GA4 資源與 _ga cookie，自製 UTM 會把自然流量的來源改記成 uhealthfit-site／referral；請在 GA4 管理 → 資料串流 → 列出不想要的參照連結 加入 uhealthfit.com）。Meta 事件不帶產品、頁面或電子書類別；
+3. 購物車：中文頁的購買按鈕是「加入購物車」，內容存在訪客瀏覽器的 localStorage（uhf_cart_v1），結帳時用 Shopify cart permalink（zh.uhealthfit.com/zh-hant-us/cart/規格ID:數量,…）把多個商品一次帶進官方商店結帳，結帳後清空並保留 3 天的「放回購物車」；產品頁另有「直接結帳」只買單一項。商品資料（名稱、規格、價格、圖片、免運門檻分組）由 build.py 的 cart_catalog() 從 PRODUCTS／PROMO／VARIANT_IDS／SHOPIFY_PRODUCTS 產生到 js/cart-data.js，商店改價或改規格時改 build.py 再重建即可；免運門檻依商店運送政策（眼貼滿 $79、其他滿 $200，見 FREE_SHIP）；試用裝每戶限 1 份。活動限定規格（PROMO_ONLY）在活動結束後會自動從購物車移除。活動期間購物車另有升級提示與加購（build.py 的 CART_NUDGES，依 XN26 節日推廣漏斗藍圖第 3 節）：一次最多一個升級提示（把散裝規格直接換成組合規格，因為贈品綁在組合規格上）和一個加購，GA4 送 cart_nudge_shown／cart_nudge_accepted（參數 nudge_id、nudge_type；要在 GA4 報表看這兩個參數，需先在 GA4 管理 → 自訂定義建立事件範圍的自訂維度），換購時另送 remove_from_cart／add_to_cart（cart_source=cart_nudge），活動結束自動關閉。中文購物車另有「送禮備註（選填）」：結帳時以 cart permalink 的 note 參數帶到官方商店，顯示在訂單的備註欄；備註不寫進連結的 href（GA4 外連點擊會記下 href），按下結帳時才組進網址另開分頁；begin_checkout_redirect 帶 gift_note=1／0，不帶備註內容。購物車結帳、「直接結帳」和其他連到 zh.uhealthfit.com 的連結（例如文章內文的商品頁連結）：訪客若從廣告或帶 UTM 的連結進站，會原樣帶上原本的 UTM 與點擊編號（fbclid、gclid 等）；沒有來源時不加任何參數（兩個子網域共用 GA4 資源與 _ga cookie，自製 UTM 會把自然流量的來源改記成 uhealthfit-site／referral；請在 GA4 管理 → 資料串流 → 列出不想要的參照連結 加入 uhealthfit.com）。Meta 事件不帶產品、頁面或電子書類別；
 4. Klaviyo：公開 company_id Xxa5rp、List TKC3Bu（Email List, single opt-in）；留資會帶 quiz_result 屬性，可用來建 Flow。
 5. 英文頁追蹤：只裝 uhealthfit.com 的 GTM 容器 GTM-KR36VL29（容器內含 GA4 G-BM2J1L0NM9 與 Meta Pixel 1617768182710522，不另外放 Pixel 基本碼，避免 PageView 重複），只在 us.uhealthfit.com 載入，並沿用 uhealthfit.com 的同意邏輯：`functions/en/_middleware.js`（Cloudflare Pages Function，只跑 /en/*）依訪客 IP 設定 uh-ip-country cookie；歐盟／英國與華盛頓州、內華達州、康乃狄克州（消費者健康資料法）先顯示同意列，選了才載入 GTM，其他地區直接載入；Global Privacy Control 一律關閉行銷。英文頁也有購物車（js/cart-data-en.js 由 build_en.py 的 cart_catalog() 產生，存在 localStorage 的 uhf_cart_en_v1，和中文購物車分開），結帳用 shop.uhealthfit.com 的 cart permalink 一次帶入多項；產品頁另有「Buy now」只買單一項。加入／移除／打開購物車照 uhealthfit.com 的格式推進 dataLayer（add_to_cart／remove_from_cart／view_cart，item_id 為規格 ID、item_name 用 uhealthfit.com 的品名），由 GTM 容器裡原本的 GA4 事件代碼與 Meta AddToCart 代碼送出（Meta 需行銷同意），和在 uhealthfit.com 加入購物車完全一樣。按結帳或 Buy now 送 begin_checkout_redirect、放回購物車送 cart_restore、測驗完成送 quiz_complete（gtag 帶 send_to G-BM2J1L0NM9）；英文頁不直接呼叫 fbq、不收 Email。部署後請到 /en/ 確認瀏覽器有 uh-ip-country cookie（沒有的話代表 Function 沒有部署，頁面會對所有人顯示同意列）。GA4 G-BM2J1L0NM9 的資料串流也請把 us.uhealthfit.com 列入「不想要的參照連結」或跨網域設定，避免結帳 session 記成 us.uhealthfit.com 參照。
 '''
