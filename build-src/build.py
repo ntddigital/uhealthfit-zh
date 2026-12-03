@@ -1316,6 +1316,9 @@ def post_promo(p, rel):
     # 文章所屬系列的活動產品一律列出（例如護眼系列文章：眼貼與眼霜的優惠都顯示），即使內文沒提到
     ks+=[k for k in (PROMO or {}).get('items',[]) if k not in ks and promo_offer(k) and PRODUCTS[k]['series']==p.get('series')]
     if not ks: return ''
+    # 主打（PROMO['items'] 第一項，這一檔是眼貼）有列出時一律排第一
+    lead=PROMO['items'][0] if PROMO.get('items') else None
+    if lead in ks: ks=[lead]+[k for k in ks if k!=lead]
     lis=''.join(f'<li><a href="{rel}products/{k}.html">{esc(promo_offer(k)[1])}</a></li>' for k in ks)
     return f'<div class="post-promo"><b>{PROMO.get("icon","")} {esc(PROMO["title"])}（至 {PROMO["ends"]} 止）</b><ul>{lis}</ul><small>活動至 {PROMO["ends"]} 止；實際優惠以官方商店結帳頁為準。</small></div>'
 
