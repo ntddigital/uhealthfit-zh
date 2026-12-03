@@ -417,6 +417,46 @@ let covers: [Cover] = [
             text(s, font(19, "Regular"), .white, CGRect(x: 114, y: y + 5, width: 400, height: 30))
         }
     },
+    // ── 海外區塊（tw-hk／intl）的指南封面：標籤用「眼周保養／肌膚保養」，不放膠囊與淨顏霜（build-src/BRIEF_OV.md）
+    Cover(slug: "ov-eye-patch-how-to-use-guide", pal: "eye", bg: "eye-spa", pillText: "使用教學 · 眼周保養", title: "冷敷眼貼怎麼貼？", sub: "位置、片數、時間，\n一次看懂", titleSize: 62, textWidth: 560) { pal in
+        imageFit("products_eye-patches_eye-patches-box-front", CGRect(x: 760, y: 110, width: 300, height: 420))
+        for (i, s) in ["內眼角", "外眼角", "下眼瞼下方", "30 分鐘或整晚"].enumerated() { chip(s, centerX: CGFloat([676, 786, 918, 1080][i]), y: 590, pal) }
+    },
+    Cover(slug: "ov-eye-patch-which-pack-to-buy", pal: "eye", bg: "eye-spa", pillText: "選購指南 · 眼周保養", title: "冷敷眼貼買哪一盒？", sub: "從兩晚體驗裝到 9 盒，每晚約 $2.6–$3", titleSize: 54, textWidth: 1000) { pal in
+        panel(CGRect(x: 195, y: 318, width: 910, height: 270))
+        let items: [(String, String, String, CGFloat)] = [("products_eye-patches_2-day-trial", "體驗裝", "2 晚", 100), ("products_eye-patches_eye-patches-box-front", "1 盒", "10 晚", 120),
+                                                       ("products_eye-patches_3-boxes", "3 盒", "30 晚", 140), ("products_eye-patches_six-boxes", "6 盒", "60 晚", 155), ("products_eye-patches_9-boxes", "9 盒", "90 晚", 170)]
+        for (i, it) in items.enumerated() {
+            let cx = 300 + CGFloat(i) * 175
+            imageFit(it.0, CGRect(x: cx - 80, y: 500 - it.3, width: 160, height: it.3))
+            label(it.1, centerX: cx, y: 510, size: 22, color: pal.ink)
+            label(it.2, centerX: cx, y: 542, size: 19, color: pal.accent)
+        }
+    },
+    Cover(slug: "ov-eye-cream-buying-guide", pal: "eye", bg: "vanity-pink", pillText: "選購指南 · 眼周保養", title: "眼霜怎麼選？", sub: "白天的眼周保養：\n保濕、舒緩，擦了就能走", titleSize: 66, textWidth: 520) { pal in
+        imageFit("products_herbal-soothing-repair-eye-cream_eye-cream-product-shot-wide", CGRect(x: 600, y: 95, width: 560, height: 470))
+        for (i, s) in ["保濕", "舒緩", "米粒大小", "開封 6 個月內"].enumerated() { chip(s, centerX: CGFloat([672, 762, 872, 1028][i]), y: 590, pal) }
+    },
+    Cover(slug: "ov-eye-care-gift-for-parents", pal: "holiday", bg: "holiday-lights", pillText: "聖誕・新年 · 送禮指南", title: "送爸媽的\n眼周保養禮物", sub: "晚上眼貼、白天眼霜，\n一份每天用得到的禮物", titleSize: 56, textWidth: 520) { pal in
+        glowAt(CGPoint(x: 900, y: 430), 330, hex("#FFE7B0"), 0.3)
+        giftBox(CGRect(x: 1010, y: 400, width: 150, height: 116), box: hex("#A8322D"), ribbon: hex("#D9B25F"))
+        imageFit("products_eye-patches_eye-patches-box-front", CGRect(x: 690, y: 250, width: 190, height: 266))
+        imageFit("products_herbal-soothing-repair-eye-cream_herbal-soothing-repair-eye-cream-jar-front", CGRect(x: 865, y: 380, width: 150, height: 136))
+    },
+    Cover(slug: "ov-skincare-order-guide", pal: "skin", bg: "vanity-pink", pillText: "選購指南 · 肌膚保養", title: "修護霜、精華液、\n眼霜怎麼選？", sub: "依膚況挑選，\n擦的順序也一次看懂", titleSize: 54, textWidth: 500) { pal in
+        let items = [("products_herbal-lifting-revitalizing-serum_herbal-lifting-revitalizing-serum-bottle-front", "想要光澤"),
+                     ("products_herbal-soothing-repair-eye-cream_herbal-soothing-repair-eye-cream-jar-front", "眼周乾燥"),
+                     ("products_herbal-soothing-repair-cream_herbal-soothing-repair-cream-jar-front", "乾燥・換季")]
+        for (i, it) in items.enumerated() {
+            let cx = 680 + CGFloat(i) * 175
+            imageFit(it.0, CGRect(x: cx - 82, y: 180, width: 164, height: 330))
+            chip(it.1, centerX: cx, y: 532, pal)
+        }
+    },
+    Cover(slug: "ov-anti-fatigue-look-serum-guide", pal: "skin", bg: "vanity-pink", pillText: "選購指南 · 肌膚保養", title: "35 歲後\n精華液怎麼選？", sub: "不要看起來很累：\n光澤、水潤、緊緻感", titleSize: 58, textWidth: 520) { pal in
+        product(SERUM, cx: 880, bottom: 560, h: 400)
+        for (i, s) in ["光澤", "水潤", "緊緻感"].enumerated() { chip(s, centerX: CGFloat([770, 880, 1000][i]), y: 590, pal) }
+    },
 ]
 
 for c in covers where ONLY == nil || ONLY == c.slug {

@@ -4,7 +4,7 @@
 ## 結構
 - index.html 首頁 ｜ series/ 六大系列頁 ｜ products/ 11 個單品／組合頁 ｜ blog/ 選購指南首頁＋39 篇
 - free/eye-care-7-day.html、free/2027-calendar.html 免費下載頁（廣告落地頁，noindex、不進 sitemap；Email 分別進 Klaviyo List T6wWLP／UfVMEF，觸發 Flow TEef5H（7 天護眼 8 封）／SEFaUZ（月曆寄送 1 封）；build.py 的 LEAD_FLOWS_LIVE 已是 True，Flow 若暫停請改回 False 重建）
-- tw-hk/eye-patches.html、intl/eye-patches.html 海外眼貼廣告落地頁（台港澳、加澳紐英；noindex、不進 sitemap 與 llms.txt，不連回網站其他頁）：文案依台港上線前的合規修改清單改寫，不寫「明目」與中醫功效、不放研究段落與評價；購物車與結帳沿用網站的（/zh-hant-us/）。資料在 build.py 的 OVERSEAS／OV_EYE，美國產品頁的眼貼資料改了要一併檢查
+- tw-hk/、intl/ 海外廣告區塊（台港澳、加澳紐英；noindex、不進 sitemap 與 llms.txt，只在區塊內互連）：總覽、眼周／肌膚兩個系列頁、四款外用產品頁（眼貼、眼霜、修護霜、精華液）、選購指南（build-src/posts-ov/）。文案依 build-src/BRIEF_OV.md：不寫「明目」與中醫、不放研究與評價；建置時會掃描禁用字詞與區塊外連結。購物車與結帳沿用網站的（/zh-hant-us/）。資料在 build.py 的 OVERSEAS／OV_SERIES／OV_COPY，美國產品資料改了要一併檢查
 - quiz.html 30 秒測驗（結果→系列／產品／指南；Email 留資送 Klaviyo Email List）｜ about-us.html 關於我們（優健堂）｜ about.html 研發者黃醫師與品牌理念 ｜ faq.html
 - css/style.css、js/main.js 共用（建置時由 build-src/src/ 的原始檔壓縮後輸出：build-src/minify.py 去掉註解與不影響語意的空白，要改請改原始檔；`python3 build-src/minify.py` 可單獨檢查壓縮結果）｜ sitemap.xml、robots.txt、llms.txt（給 AI 搜尋看的網站摘要，由 build.py 的 llms_txt() 產生）
 - 圖片尺寸：build-src/imgdims.json 記錄每張圖的寬高，建置時替 <img> 補上 width／height（避免載入時版面跳動）。換圖或新增圖片後執行 `python3 build-src/imgdims.py` 再重建；建置結束若提示有圖片查不到尺寸，也是跑這一支

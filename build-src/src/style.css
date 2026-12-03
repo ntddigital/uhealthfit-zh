@@ -682,6 +682,11 @@ img.promo{object-fit:contain!important;object-position:center!important;backgrou
 @media(max-width:520px){.lp-nav-tag{display:none}.lp-nav-home{font-size:13px;padding:5px 12px}}
 /* 海外廣告落地頁（tw-hk／intl）：精簡頁首，只有標誌、寄送地區與購物車 */
 .ov-nav .wrap{height:60px}
+.ov-links{display:flex;gap:2px;font-size:15px;font-weight:500;color:var(--ink-2);margin-right:auto}
+.ov-links a{padding:8px 12px;border-radius:8px;white-space:nowrap}
+.ov-links a:hover,.ov-links a.active{color:var(--green);background:var(--green-light)}
+@media(max-width:860px){.ov-nav .wrap{height:auto;flex-wrap:wrap;row-gap:0;padding-top:10px}.ov-links{order:3;width:calc(100% + 12px);margin-left:-12px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;font-size:14px}.ov-links::-webkit-scrollbar{display:none}}
+.ov-gh{font-size:clamp(20px,2.4vw,24px);margin:36px 0 16px}.ov-gh:first-child{margin-top:0}
 .ov-tag{font-size:13px;color:var(--ink-3);font-weight:500;white-space:nowrap}
 .ov-tag-s{display:none}
 @media(max-width:520px){.ov-tag-l{display:none}.ov-tag-s{display:inline}}

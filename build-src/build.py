@@ -447,8 +447,8 @@ def reviews_section(slug):
   <div class="rev-grid">{cards}</div>
 </div></section>
 '''
-def demo_section(slug):
-    d=DEMOS.get(slug)
+def demo_section(slug, d=None):
+    d=d or DEMOS.get(slug)
     if not d: return ''
     steps=''.join(f'<li><b>Step {i+1}　{esc(t)}</b><span>{esc(x)}</span></li>' for i,(t,x) in enumerate(d['steps']))
     return f'''<section class="sec"><div class="wrap demo">
@@ -1039,8 +1039,8 @@ def zebra(html):
     def f(m):
         n[0]+=1; return '<section class="sec'+('' if n[0]%2 else ' bg-cream')+'"'
     return re.sub(r'<section class="sec(?: bg-cream| bg-green-light)?"',f,html)
-def showcase_section(slug, rel='../'):
-    sc=DETAILS.get(slug,{}).get('showcase')
+def showcase_section(slug, rel='../', sc=None):
+    sc=sc or DETAILS.get(slug,{}).get('showcase')
     if not sc: return ''
     img=f"{rel}img/{sc['img'][4:]}" if sc['img'].startswith('img:') else sc['img']  # img:檔名 = 本站 build-src/src/img/
     ratio=f' style="aspect-ratio:{sc["ratio"]}"' if sc.get('ratio') else ''
@@ -2321,22 +2321,57 @@ def build_lead_pages():
         write(m['path'], head(m['title'], m['desc'], rel, None, 'lm-'+key, f"{SITE_URL}/{m['cover']}")+lp_nav(rel)+body+lp_footer(rel))
 
 
-# ───────────────────────────── 海外廣告落地頁（眼貼）─────────────────────────────
-# 台港澳與加澳紐英的廣告專用頁，依《WiseQuest 眼貼商品頁修改清單（台港上線前，2026-12-03）》第 3、4 節改寫：
-# 不寫「明目」、不寫中醫功效、不放研究段落與買家評價，草本只寫一般描述。美國產品頁（products/eye-patches）維持原文。
-# 封閉頁：精簡頁首頁尾、沒有主選單與麵包屑、不連回網站其他頁、不跳免費下載視窗；noindex，不進 sitemap 與 llms.txt。
+# ───────────────────────────── 海外廣告區塊（tw-hk／intl）─────────────────────────────
+# 台港澳（/tw-hk/）與加澳紐英（/intl/）的廣告專用區塊：總覽頁、兩個系列頁、四款外用產品頁、選購指南。兩區塊內容相同，只差寄送地區。
+# 文案依《WiseQuest 眼貼商品頁修改清單（台港上線前，2026-12-03）》與 build-src/BRIEF_OV.md：
+# 不寫「明目」、不談中醫、不放研究段落與買家評價，草本只寫一般描述。美國頁面維持原文。
+# 封閉區塊：只在區塊內互相連結，不連回網站其他頁、不跳免費下載視窗；noindex，不進 sitemap 與 llms.txt。
 # 購物車與結帳沿用網站的（/zh-hant-us/ 結帳可以填海外地址，使用者 2026-12-03 確認）；價格標 USD，實際金額、幣別與運費以結帳頁為準。
-# 推薦區只放眼霜：LumiView 膠囊品名有「明目」，加進購物車也會顯示，客戶決定改名前先不放。
+# 膠囊（LumiView 品名有「明目」，加進購物車也會顯示）、護眼三寶與淨顏霜（易長痘肌膚定位）不放，客戶決定前不加。
+# 指南文章在 build-src/posts-ov/（格式同 posts/，meta 多 src＝原文 slug，沿用封面圖）；文中連結寫佔位符 [[p:產品]]、[[s:系列]]、[[g:指南]]、[[hub]]。
 OVERSEAS = {
- 'tw-hk': dict(path='tw-hk/eye-patches.html', page='product-eye-patches-twhk', area='台灣・香港・澳門', area_s='台港澳', ship_to='台灣、香港、澳門'),
- 'intl':  dict(path='intl/eye-patches.html',  page='product-eye-patches-intl', area='加拿大・澳洲・紐西蘭・英國', area_s='加澳紐英', ship_to='加拿大、澳洲、紐西蘭、英國'),
+ 'tw-hk': dict(sid='twhk', area='台灣・香港・澳門', area_s='台港澳', ship_to='台灣、香港、澳門'),
+ 'intl':  dict(sid='intl', area='加拿大・澳洲・紐西蘭・英國', area_s='加澳紐英', ship_to='加拿大、澳洲、紐西蘭、英國'),
 }
-OV_EYE = dict(
+OV_ORDER = ['eye-patches','eye-cream','soothing-cream','lifting-serum']
+OV_CART_SLUGS = OV_ORDER+['eye-patches-trial']  # 購物車品項可以連到海外產品頁的商品（體驗裝連到眼貼頁）
+OV_SERIES = {
+ 'eye': dict(name='眼周保養', en='Eye Area Care', products=['eye-patches','eye-cream'], img=PRODUCTS['eye-patches']['image'],
+   h1='睡前一段清涼，白天一點滋潤', hook='眼貼＋眼霜，眼周的日夜保養',
+   lead='晚上貼上草本冷敷眼貼，冰片與薄荷帶來清涼感，陪你度過睡前的放鬆時光；白天不方便貼的時候，用草本眼霜為眼周肌膚保濕。兩款都是外用保養品。',
+   steps_title=('怎麼搭配','晚上貼、白天擦'),
+   steps=[('睡前','草本冷敷眼貼：清潔眼周後，貼在內眼角、外眼角與下眼瞼下方的肌膚，約 30 分鐘或整晚。'),
+          ('白天','草本舒緩修護眼霜：取米粒大小，沿眼眶骨輕輕點拍至吸收。'),
+          ('第一次','先從 $6 兩晚眼貼體驗裝開始，單獨訂購全球免運。')],
+   faq=[('眼貼和眼霜要一起用嗎？','可以分開用，也可以一起用：晚上有時間就貼眼貼，白天不方便貼的時候擦眼霜。兩款都是外用保養品，不是藥品。'),
+        ('第一次買，從哪裡開始？','先從 $6 兩晚眼貼體驗裝開始，單獨訂購全球免運；用了喜歡，再選 3 盒或 6 盒。'),
+        ('孕婦可以用嗎？','眼貼孕婦請勿使用；眼霜在懷孕或哺乳期間，使用前請先諮詢醫師。')]),
+ 'skin': dict(name='肌膚保養', en='Skin Care', products=['soothing-cream','lifting-serum'], img=PRODUCTS['lifting-serum']['image'],
+   h1='保濕、舒緩，再加一點光澤', hook='修護霜＋精華液，每天的基礎保養',
+   lead='草本舒緩修護霜負責每天的保濕與舒緩，臉部和身體都能用；草本煥顏提升精華液幫助肌膚看起來更緊緻、更有光澤。兩款都是外用保養品，成分完整列出。',
+   steps_title=('擦的順序','精華液 → 眼霜 → 修護霜'),
+   steps=[('精華液','潔面、化妝水之後，取 2–3 滴煥顏提升精華液，輕柔按壓於臉部與頸部。'),
+          ('眼霜','眼周肌膚比較薄，取米粒大小的眼霜，沿眼眶骨輕輕點拍。'),
+          ('修護霜','最後取約豌豆大小的舒緩修護霜，塗抹於臉部或身體需要保濕的部位。'),
+          ('白天','保養之後記得防曬。')],
+   faq=[('修護霜和精華液怎麼選？','想先把保濕顧好、或想找一罐全家都能用的霜，從舒緩修護霜開始；在意肌膚看起來是否有光澤、緊緻，再加上煥顏提升精華液。兩款可以一起用：先精華液，再修護霜。'),
+        ('敏感肌可以用嗎？','兩款都可以，首次使用請先在前臂內側做 24 小時皮膚測試。'),
+        ('男生可以用嗎？','可以，男女適用。')]),
+}
+OV_SERIES_OF = {s:k for k,v in OV_SERIES.items() for s in v['products']}
+
+# 各產品的海外文案：有寫的欄位蓋過 PRODUCTS／DETAILS（美國頁），沒寫的沿用
+OV_COPY = {
+ 'eye-patches': dict(
   hook='清涼、放鬆的睡前時光',
   desc='睡前貼在眼周，冰片與薄荷帶來清涼感，讓看了一整天螢幕的眼周放鬆一下。不入眼、不含防腐劑，日本製造。',
   long='一天盯著螢幕十個小時之後，晚上值得一段好好放鬆的時間。草本冷敷眼貼貼在內眼角、外眼角與下眼瞼下方的肌膚上，九味草本加上冰片與薄荷，貼上就有清涼感，陪你度過睡前的放鬆時光。',
   form='外用冷敷眼貼',
   yes=['每天盯螢幕超過 8 小時的上班族與學生','睡前習慣滑手機、想在睡前好好放鬆的人','想先用 $6 試兩晚再決定的人'],
+  no=['孕婦','眼周肌膚有傷口者','對配方任一成分過敏者'],
+  # 使用示範：美國頁第 3 步「靜靜休息」改成只寫放鬆與清涼感
+  demo=dict(DEMOS['eye-patches'], title='簡單 3 步，睡前的草本放鬆時光',
+    steps=[('即開即用','撕開包裝，取出草本眼貼。'),('輕輕一貼','順著眼周曲線，貼在內眼角、外眼角與下眼瞼下方的肌膚上，不入眼，帶來清涼感。'),('靜靜放鬆','閉上眼睛，享受貼上時的清涼感。白天可短暫使用，睡前可貼整晚。')]),
   expect='眼貼帶來的是貼上時的清涼感，和一段睡前的放鬆時光。多數人貼上就能感受到清涼；每個人的感受不同。',
   ingredients=dict(
     title='九味草本，加上冰片與薄荷',
@@ -2352,39 +2387,153 @@ OV_EYE = dict(
            ('','黃耆','常見的傳統草本，常與當歸一起出現。')],
     note='本品為外用保養品，不是藥品；首次使用請先做局部測試，孕婦請勿使用。',
     facts=[('清涼成分','冰片、薄荷，帶來貼上時的清涼感'),('劑型','外用冷敷眼貼，貼在眼周肌膚、不入眼'),('製造','日本製造'),('不含','防腐劑'),('規格','每盒 60 片；每晚建議 6 片，約 10 晚')]),
-  # 眼霜推薦卡的說明：「3C 與花粉季節」改「長時間看螢幕或天氣乾燥」（清單第 4 節第 5 項）
-  cream_desc='長時間看螢幕或天氣乾燥、不方便貼眼貼的時候，隨身為脆弱的眼周肌膚保濕與舒緩。無酒精、無人工香精、無合成色素。',
-)
-def ov_faq(o):
-    # 美國頁常見問題的海外版：拿掉眼藥水那題，泛淚、多久有感覺、體驗裝改寫，加上寄送與幣別
-    rewrite={'剛貼上會泛淚嗎？':'部分人剛貼上會泛淚，通常很快就停；若持續不適請停用。',
-             '多久會有感覺？':'多數人在使用時就能感受到清涼；每個人的感受不同。',
-             '體驗裝多少錢？':'兩晚體驗裝 12 片 $6（美元），單獨訂購全球免運；實際金額以官方商店結帳頁為準。'}
-    out=[(q,rewrite.get(q,a)) for q,a in PRODUCTS['eye-patches']['faq'] if q!='可以和眼藥水一起用嗎？']
-    out+=[(f'寄得到{o["ship_to"]}嗎？',f'可以。WiseQuest 官方商店寄送{o["ship_to"]}，結帳時填寫收件地址即可。兩晚體驗裝單獨訂購全球免運；正裝的運費依寄送地區計算，以結帳頁顯示為準。'),
-          ('頁面上的價格是什麼幣別？','頁面上的價格是美元（USD）。結帳在官方商店完成，系統可能依寄送地區顯示當地幣別；實際金額、幣別與運費以結帳頁顯示為準。')]
+  # 美國頁常見問題的海外版：拿掉眼藥水那題，泛淚、多久有感覺、體驗裝改寫
+  faq=[(q,{'剛貼上會泛淚嗎？':'部分人剛貼上會泛淚，通常很快就停；若持續不適請停用。',
+           '多久會有感覺？':'多數人在使用時就能感受到清涼；每個人的感受不同。',
+           '體驗裝多少錢？':'兩晚體驗裝 12 片 $6（美元），單獨訂購全球免運；實際金額以官方商店結帳頁為準。'}.get(q,a))
+       for q,a in PRODUCTS['eye-patches']['faq'] if q!='可以和眼藥水一起用嗎？'],
+  cross=['eye-cream'], cross_title='白天不方便貼的時候'),
+ 'eye-cream': dict(
+  hook='白天的眼周保濕與舒緩',
+  usage='早晚或白天看螢幕的空檔，取米粒大小輕點眼周，由內向外輕輕按壓至吸收。',
+  desc='長時間看螢幕或天氣乾燥、不方便貼眼貼的時候，隨身為脆弱的眼周肌膚保濕與舒緩。無酒精、無人工香精、無合成色素。',
+  long='白天在辦公室不方便貼眼貼，但眼周肌膚一樣需要照顧。這款眼霜以石斛、菊花、決明子、茯苓、當歸根與尤加利葉精油，為眼周肌膚做日間的保濕與舒緩，擦上帶一點清涼感。晚上貼眼貼、白天擦眼霜，眼周的日夜保養就都顧到了。',
+  yes=['白天長時間看螢幕、想隨身照顧眼周肌膚的人','天氣乾燥時，眼周肌膚容易覺得乾的人','搭配眼貼，想把日夜都顧到的人'],
+  showcase=dict(img=DETAILS['eye-cream']['showcase']['img'], eyebrow='產品介紹', title='不方便貼眼貼的時候，點一點就好',
+    text='辦公室、通勤或出差時不方便貼眼貼，指尖取米粒大小，沿眼眶骨輕輕點拍，30 秒完成一次眼周保養。',
+    bullets=['看了一下午螢幕的空檔','飛行、出差的旅途中','晚上出門前的眼周保養']),
+  expect='眼霜帶來的是擦上時的滋潤與清涼感，適合當作每天的眼周保濕步驟。每個人的膚質與感受不同。',
+  ingredients=dict(
+    title='五種草本，加上尤加利葉精油',
+    intro='眼霜選用和眼貼同一系列的草本，做成輕透的乳霜，讓不方便貼眼貼的白天，也能用指尖完成一次眼周保養。',
+    items=[('','石斛','傳統草本，常見於滋潤保養配方。'),
+           ('','菊花','常見於花草茶與傳統草本配方。'),
+           ('','決明子','常見於花草茶，常與菊花一起出現。'),
+           ('','茯苓','常見的傳統草本，也常用於燉湯與點心。'),
+           ('','當歸根','常見的傳統草本，也常用於燉湯。'),
+           ('','尤加利葉精油','帶來清涼的使用感受。')],
+    note='本品為外用保養品，不是藥品；首次使用請先做局部測試。',
+    facts=INGREDIENTS['eye-cream']['facts']),
+  faq=[('什麼時候擦？擦多少？','每晚入睡前擦在潔淨的肌膚上，白天看螢幕的空檔也可以補擦。每隻眼取米粒大小，沿眼眶骨輕柔點拍，避開眼瞼與睫毛根部。'),
+       ('可以取代眼貼嗎？','它是白天的接力，不是取代。晚上有時間時，可以貼草本冷敷眼貼。'),
+       ('男生可以用嗎？','可以，男女適用。'),
+       ('敏感肌可以用嗎？','可以，適合所有膚質，包括敏感肌；配方不含苯氧乙醇、化學防腐劑、人工香精、合成色素與酒精。首次使用仍建議先做局部測試。'),
+       ('擦了會刺眼嗎？','配方中的尤加利葉精油帶來清涼觸感。請只擦在眼周肌膚、避免直接接觸眼睛；若不慎入眼，請以清水沖洗。'),
+       ('一罐可以用多久？','20g，每次只需米粒大小；開封後建議 6 個月內用完。'),
+       ('在哪裡製造？','原料研發來自日本，在美國灌裝生產。')],
+  cross=['eye-patches'], cross_title='睡前，換成眼貼'),
+ 'soothing-cream': dict(
+  spec='30g · 早晚使用約 60 天',
+  desc='七種草本＋透明質酸、維生素 E，為乾燥、換季時的肌膚保濕與舒緩，幫助維持肌膚屏障。臉部與身體都能用，早晚各一次。',
+  long='一罐放在家裡、全家都用得到的霜：肌膚乾燥緊繃時、換季時、曬後或戶外活動後。蒲公英、紫草、白芷、積雪草、苦參、尤加利、薄荷七種草本，加上透明質酸、維生素 E 與維生素 C 衍生物，做的是保濕、舒緩與屏障保養，擦上有清涼感。成分完整列出，溫和到可以天天用。',
+  yes=['換季時肌膚容易乾燥、緊繃的人','想找一罐全家可用的草本保濕霜','曬後、戶外活動後想讓肌膚清涼保濕的人'],
+  no=['對配方任一成分（含精油類）過敏者','有傷口的部位'],
+  caution='僅供外用；避開眼睛與傷口；首次使用先做局部測試；如有不適請停止使用。',
+  showcase=dict(img=DETAILS['soothing-cream']['showcase']['img'], eyebrow='產品介紹', title='一罐面霜，陪你一天的每個時刻',
+    text='東方植萃加上透明質酸與維生素 E、C 衍生物，溫和到可以天天用，臉部和身體都適用。',
+    bullets=['早晨：潔面後使用，尤加利與薄荷帶來清涼感，吸收後可以接著上底妝','夜晚：睡前塗稍厚一層，醒來時肌膚感覺柔軟、舒適','換季、曬後：天氣轉變或戶外活動後，帶來清涼、保濕的膚感','從頭到腳：手肘、膝蓋、乾燥的雙手，任何感到緊繃的部位']),
+  expect='修護霜帶來的是擦上時的滋潤與清涼膚感，適合當作每天的保濕步驟。每個人的膚質與感受不同。',
+  faq=[('什麼時候用？用多少？','早晚各一次，在潔面、化妝水或精華液之後使用；取約豌豆大小，輕柔按壓於需要的部位。夜晚可以塗稍厚一層。'),
+       ('小孩可以用嗎？','設計為全家可用；嬰幼兒或膚況特殊者，使用前請先諮詢醫師，並先小範圍測試。'),
+       ('可以擦臉嗎？','可以，全身可用；臉部建議先局部測試。'),
+       ('可以當妝前保養嗎？','可以。早晨潔面後使用，尤加利與薄荷帶來清涼觸感，吸收後可以接著上底妝。'),
+       ('除了臉，身體哪裡可以用？','手肘、膝蓋、乾燥的雙手，任何覺得乾燥、緊繃的部位都可以；換季、曬後或戶外活動後，也可以用來帶來清涼與舒適。'),
+       ('一罐可以用多久？','30g 一罐，早晚使用約 60 天。'),
+       ('第一次使用要注意什麼？','先在前臂內側做 24 小時皮膚測試；僅供外用，避開眼睛與傷口。這是日常保養品，不是藥品。')],
+  cross=['lifting-serum','eye-cream'], cross_title='常一起選的產品'),
+ 'lifting-serum': dict(
+  hook='讓肌膚看起來更緊緻、更有光澤',
+  spec='30ml · 早晚使用約 60 天',
+  desc='五種東方草本 × 胜肽、神經醯胺 NP、透明質酸，幫助肌膚看起來更緊緻、更有光澤，保持水潤。男女適用，35 歲以上尤其合適。',
+  long='你要的不是變年輕，是不要看起來很累。人參、當歸、白芍、茯苓、積雪草五種東方草本，加上胜肽、神經醯胺 NP 與透明質酸，幫助肌膚保持水潤、看起來更緊緻、更有光澤。溫和到可以每天用，能持續的才是會留下來的保養。',
+  yes=['35 歲以上、熬夜忙碌、不想看起來很累的人','想找溫和、可以每天用的精華液','男女皆適用'],
+  no=['對配方任一成分過敏者','肌膚有傷口的部位'],
+  showcase=dict(img=DETAILS['lifting-serum']['showcase']['img'], eyebrow='產品介紹', title='光澤、彈潤、緊緻感，每個人在意的不一樣',
+    text='不追求堆砌二十種成分，而是讓每一種成分各司其職：東方草本負責滋養，胜肽、神經醯胺與透明質酸負責彈潤與保濕。',
+    bullets=['膚色看起來暗沉：熬夜與忙碌讓臉看起來沒有光澤','彈潤感不如從前：妝容的服貼度也和幾年前不同','肌膚容易乾：在冷氣房待一整天，臉摸起來緊繃']),
+  expect='光澤感與水潤感通常是最先注意到的；每個人的膚質與感受不同。白天使用後建議搭配防曬。',
+  faq=[('怎麼用？用量多少？','早晚潔面後、面霜之前使用；取 2–3 滴，輕柔按壓於臉部與頸部至吸收。首次使用請先在前臂內側做 24 小時皮膚測試。'),
+       ('適合什麼樣的肌膚？','覺得膚色看起來暗沉、沒精神，或肌膚不如以前彈潤、上妝不太服貼的人都適合。敏感肌也可以使用，首次請先做局部測試。'),
+       ('和 A 醇類精華比呢？','各有定位。這款走東方草本 × 胜肽的溫和路線，適合想每天使用的人。'),
+       ('多久有感？','光澤感通常是最先注意到的；每個人的膚質與感受不同。'),
+       ('可以和眼霜一起用嗎？','可以。眼周用草本舒緩修護眼霜，全臉用精華液。'),
+       ('配方的重點成分是什麼？','我們不追求二十種成分的微量堆砌，重點放在四組主要成分：人參讓膚色看起來更有活力、積雪草舒緩、胜肽複合物幫助肌膚看起來更緊緻、神經醯胺 NP ＋透明質酸鎖住水分；再搭配當歸、白芍、茯苓等東方草本。'),
+       ('一瓶可以用多久？','30ml 一瓶，早晚使用約 60 天。'),
+       ('懷孕或哺乳期可以用嗎？','懷孕或哺乳期間，使用前請先諮詢醫師。')],
+  cross=['soothing-cream','eye-cream'], cross_title='常一起選的產品'),
+}
+def ov_p(slug):
+    c=OV_COPY[slug]
+    return dict(PRODUCTS[slug], **{x:c[x] for x in ('hook','desc','long','form','spec','yes','no','caution','usage') if x in c})
+def ov_faq(o, slug):
+    ship=(f'可以。WiseQuest 官方商店寄送{o["ship_to"]}，結帳時填寫收件地址即可。兩晚體驗裝單獨訂購全球免運；正裝的運費依寄送地區計算，以結帳頁顯示為準。' if slug=='eye-patches'
+          else f'可以。WiseQuest 官方商店寄送{o["ship_to"]}，結帳時填寫收件地址即可；運費依寄送地區計算，以結帳頁顯示為準。')
+    return OV_COPY[slug]['faq']+[(f'寄得到{o["ship_to"]}嗎？',ship),
+        ('頁面上的價格是什麼幣別？','頁面上的價格是美元（USD）。結帳在官方商店完成，系統可能依寄送地區顯示當地幣別；實際金額、幣別與運費以結帳頁顯示為準。')]
+
+# 海外指南：build-src/posts-ov/
+OV_POST_ORDER = ['eye-patch-how-to-use-guide','eye-patch-which-pack-to-buy','eye-cream-buying-guide','eye-care-gift-for-parents',
+                 'serum-second-half-price-gift-guide','soothing-cream-buying-guide','skincare-order-guide','anti-fatigue-look-serum-guide','peptide-ceramide-hyaluronic-serum-guide']
+OV_POSTS = []
+_ovd = os.path.join(ROOT,'posts-ov')
+if os.path.isdir(_ovd):
+    _ovp = {}
+    for fn in sorted(os.listdir(_ovd)):
+        if not fn.endswith('.html'): continue
+        _meta,_body = open(os.path.join(_ovd,fn),encoding='utf8').read().split('---END-META---',1)
+        _m = json.loads(_meta.strip()); _m['body'] = _body.strip(); _ovp[_m['slug']] = _m
+    for _s in _ovp:
+        if _s not in OV_POST_ORDER: raise SystemExit(f'posts-ov/{_s}：不在 OV_POST_ORDER')
+        if _ovp[_s].get('src') not in POST_BY_SLUG: raise SystemExit(f'posts-ov/{_s}：src 找不到原文')
+        if _ovp[_s].get('primary_product') not in OV_ORDER: raise SystemExit(f'posts-ov/{_s}：primary_product 不是海外產品')
+    OV_POSTS = [_ovp[s] for s in OV_POST_ORDER if s in _ovp]
+OV_POST_BY_SLUG = {q['slug']:q for q in OV_POSTS}
+
+def ov_href(k, rel, what=''):
+    # 區塊內的網址（寫成 .html，clean_links 會轉成乾淨網址）
+    return f'{rel}{k}/{what or "index.html"}'
+def ov_links(html, k, rel):
+    # 文章裡的佔位符換成這個區塊的網址；寫錯或連到不存在的頁就停止建置
+    def fix(m):
+        t,v=m.group(1),m.group(2)
+        if t=='hub' and not v: return ov_href(k,rel)
+        if t=='p' and v in OV_ORDER: return ov_href(k,rel,f'{v}.html')
+        if t=='s' and v in OV_SERIES: return ov_href(k,rel,f'series/{v}.html')
+        if t=='g' and v in OV_POST_BY_SLUG: return ov_href(k,rel,f'guides/{v}.html')
+        raise SystemExit(f'海外文章的連結佔位符無效：{m.group(0)}')
+    out=re.sub(r'\[\[(hub|p|s|g)(?::([\w-]+))?\]\]',fix,html)
+    bad=[h for h in re.findall(r'href="([^"]*)"',out) if not h.startswith(rel+k+'/') and not h.startswith('#')]
+    if bad: raise SystemExit(f'海外文章有連到區塊外的連結：{bad[:3]}')
     return out
 
 CART_BTN='<button class="cart-btn" type="button" data-cart-open aria-label="購物車" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 4h2.2l2.1 10.2a1.6 1.6 0 0 0 1.6 1.3h8.4a1.6 1.6 0 0 0 1.6-1.2L20.6 8H6.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.4" fill="currentColor"/><circle cx="17" cy="19.5" r="1.4" fill="currentColor"/></svg><span class="cart-count" hidden>0</span></button>'
 
-def ov_nav(o):
-    return f'''<div class="topbar"><span class="tb-l">兩晚體驗裝單獨訂購全球免運 · 正裝運費以結帳頁為準 · 官方商店安全結帳</span><span class="tb-s">體驗裝全球免運 · 官方商店安全結帳</span></div>
+def ov_head(k, o, rel, title, desc, page, og_image=None):
+    h=head(f'{title} · 寄送{o["area"]}', desc, rel, None, f'{page}-{o["sid"]}', og_image=og_image)
+    return h.replace(f'<body data-page="{page}-{o["sid"]}">', f'<body data-page="{page}-{o["sid"]}" data-overseas="{k}" data-ov-items="{" ".join(OV_CART_SLUGS)}">')
+
+def ov_nav(k, o, rel, active=''):
+    links=[('hub','index.html','總覽'),('eye','series/eye.html','眼周保養'),('skin','series/skin.html','肌膚保養'),('guides','guides/index.html','選購指南')]
+    cur=' class="active" aria-current="page"'
+    nav=''.join(f'<a href="{ov_href(k,rel,h)}"{cur if key==active else ""}>{t}</a>' for key,h,t in links)
+    return f'''<div class="topbar"><span class="tb-l">兩晚眼貼體驗裝單獨訂購全球免運 · 正裝運費以結帳頁為準 · 官方商店安全結帳</span><span class="tb-s">體驗裝全球免運 · 官方商店安全結帳</span></div>
 <header class="nav ov-nav"><div class="wrap">
-  <span class="brand"><img src="{LOGO}" alt="優健堂 UHealthFit" width="101" height="34"></span>
+  <a class="brand" href="{ov_href(k,rel)}" aria-label="優健堂 UHealthFit × WiseQuest 總覽"><img src="{LOGO}" alt="優健堂 UHealthFit" width="101" height="34"></a>
+  <nav class="ov-links" aria-label="選單">{nav}</nav>
   <div class="nav-cta"><span class="ov-tag"><span class="ov-tag-l">寄送{o['area']}</span><span class="ov-tag-s">寄送{o['area_s']}</span></span>{CART_BTN}</div>
 </div></header>
 <main class="lp ov" id="main" tabindex="-1">
 '''
 
-def ov_footer(rel):
+def ov_footer(k, rel):
     return f'''</main>
 <section class="disclaimer" aria-label="聲明"><div class="wrap">
-<p><b>聲明：</b>WiseQuest 草本冷敷眼貼與草本舒緩修護眼霜為外用保養品，不是藥品。首次使用請先做局部測試；眼貼孕婦請勿使用，眼霜懷孕或哺乳期間使用前請諮詢醫師；如有不適請停止使用。</p>
-<p>本頁資訊僅供參考，不能取代醫師或其他專業醫療人員的建議。部分情境圖片可能為示意圖，實際包裝可能與圖片略有差異。所有購買於官方商店完成，價格、運費與幣別以結帳頁顯示為準。</p>
+<p><b>聲明：</b>本區介紹的 WiseQuest 草本冷敷眼貼、草本舒緩修護眼霜、草本舒緩修護霜與草本煥顏提升精華液，皆為外用保養品，不是藥品。首次使用請先做局部測試；眼貼孕婦請勿使用，其他產品在懷孕或哺乳期間使用前請諮詢醫師；如有不適請停止使用。</p>
+<p>本頁資訊僅供參考，不能取代醫師或其他專業醫療人員的建議。每個人的膚質與感受不同。部分情境圖片可能為示意圖，實際包裝可能與圖片略有差異。所有購買於官方商店完成，價格、運費與幣別以結帳頁顯示為準。</p>
 </div></section>
 <footer class="site lp-foot"><div class="wrap">
   <div><img class="logo" src="{rel}{LOGO_WHITE}" alt="UHealthFit" width="146" height="26"><p style="margin-top:10px">Uhealth Trading Inc. · 90 North St, Suite D, Middletown, NY 10940, USA · <a href="mailto:service@uhealthfit.com">service@uhealthfit.com</a></p></div>
-  <div class="lp-foot-links"><a class="ext" href="{SHOP}/policies/refund-policy">退貨政策</a><a class="ext" href="{SHOP}/policies/privacy-policy">隱私權政策</a><a class="ext" href="{SHOP}/policies/terms-of-service">服務條款</a></div>
+  <div class="lp-foot-links"><a href="{ov_href(k,rel,'series/eye.html')}">眼周保養</a><a href="{ov_href(k,rel,'series/skin.html')}">肌膚保養</a><a href="{ov_href(k,rel,'guides/index.html')}">選購指南</a><a class="ext" href="{SHOP}/policies/refund-policy">退貨政策</a><a class="ext" href="{SHOP}/policies/privacy-policy">隱私權政策</a><a class="ext" href="{SHOP}/policies/terms-of-service">服務條款</a></div>
   <div class="copy">© 2026 Uhealth Trading Inc. 版權所有。購買於 WiseQuest 官方商店完成。</div>
 </div></footer>
 <button class="to-top" type="button" aria-label="回到頂端" hidden>↑</button>
@@ -2393,33 +2542,62 @@ def ov_footer(rel):
 </body></html>
 '''
 
-def ov_card(slug, desc):
-    # 推薦卡：不連到美國產品頁，只能加入購物車
-    p=PRODUCTS[slug]
+def ov_card(k, slug, rel, wide=False, desc=None):
+    # 產品卡：連到區塊內的產品頁；活動期間加優惠說明
+    p=ov_p(slug); href=ov_href(k,rel,f'{slug}.html'); o=promo_offer(slug)
     badge=f'<span class="badge {p["badge"][0]}">{p["badge"][1]}</span>' if p.get('badge') else ''
-    return f'''<article class="prod wide">
-  <div class="pic">{badge}<img src="{p['image']}" alt="{esc(p['name'])}" loading="lazy"></div>
+    det=(PROMO.get('detail',{}).get(slug) or o[1]) if o else ''
+    promo_line=f'<p class="promo-line card-promo">{PROMO.get("icon","")} {esc(PROMO.get("label","限時優惠"))}｜{esc(o[0])}<small>{esc(det)}；活動至 {PROMO["ends"]} 止</small></p>' if o else ''
+    return f'''<article class="prod{' wide' if wide else ''}">
+  <a class="pic" href="{href}">{badge}<img src="{p['image']}" alt="{esc(p['name'])}" loading="lazy"></a>
   <div class="body">
-    <div class="name">{esc(p['name'])}<small>{esc(p['en'])} · {esc(p['made'])}</small></div>
+    <div class="name"><a href="{href}">{esc(p['name'])}</a><small>{esc(p['en'])} · {esc(p['made'])}</small></div>
     <div class="hook">{esc(p['hook'])}</div>
-    <p class="desc">{esc(desc)}</p>
+    <p class="desc">{esc(desc or p['desc'])}</p>
     <p class="herbs"><b>主要成分：</b>{esc(p['herbs'])}</p>
-    <p class="herbs"><b>注意：</b>{esc(p['caution'])}</p>
-    <div class="foot"><div class="price">{price_str(p)}<small>{esc(p['price_note'])} · USD</small></div>{add_btn(slug,'加入購物車','btn btn-primary btn-sm',src='ov_card')}</div>
+    {promo_line}<div class="foot"><div class="price">{price_str(p)}<small>{esc(p['price_note'])} · USD</small></div><div style="display:flex;gap:8px"><a class="btn btn-ghost btn-sm" href="{href}">了解</a>{add_btn(slug,'加入購物車','btn btn-primary btn-sm',src='ov_card')}</div></div>
   </div>
 </article>'''
 
-def build_overseas():
-    slug='eye-patches'; rel='../'; e=OV_EYE
-    p=dict(PRODUCTS[slug], hook=e['hook'], desc=e['desc'], long=e['long'], form=e['form'], yes=e['yes'])
-    b=pdp_buy(p,slug)
-    picker=b['picker']; pr=price_str(p, with_compare=True)
+def ov_post_image(q, rel=None):
+    # 海外版封面（build-src/covers/covers.swift 的 ov- 封面：標籤改「眼周保養／肌膚保養」、不放膠囊與淨顏霜）；沒有就沿用原文封面
+    if os.path.exists(os.path.join(ROOT,'src','img',f'post-ov-{q["slug"]}.jpg')):
+        return (SITE_URL+'/' if rel is None else rel)+f'img/post-ov-{q["slug"]}.jpg'
+    return post_image(POST_BY_SLUG[q['src']], rel)
+def ov_post_card(k, q, rel):
+    href=ov_href(k,rel,f'guides/{q["slug"]}.html'); s=OV_SERIES[q['series']]
+    return f'''<article class="post-card s-{q['series']}">
+  <a class="thumb" href="{href}" tabindex="-1" aria-hidden="true"><img src="{ov_post_image(q,rel)}" alt="{esc(q['title'])}" loading="lazy"></a>
+  <div class="body"><div class="meta"><span class="series-tag s-{q['series']}"><span class="dot"></span>{s['name']}</span><span>· 約 {q['reading_min']} 分鐘</span></div>
+  <h3><a href="{href}">{esc(q['title'])}</a></h3><p>{esc(q['excerpt'])}</p>
+  <a class="go" style="color:var(--green);font-weight:700;font-size:14px" href="{href}">閱讀指南 →</a></div>
+</article>'''
+
+def ov_series_card(k, sk, rel):
+    s=OV_SERIES[sk]
+    return f'''<a class="scard s-{sk}" href="{ov_href(k,rel,f'series/{sk}.html')}"><div class="scard-pic"><img src="{s['img']}" alt="{esc(s['name'])}" loading="lazy"></div><span class="series-tag"><span class="dot"></span>{s['en']}</span><h3>{s['name']}</h3><div class="hook">{esc(s['hook'])}</div><p>{esc(s['lead'][:58])}…</p><div class="items">{'・'.join(PRODUCTS[x]['name'].replace('WiseQuest ','') for x in s['products'])}</div><span class="go">看系列 →</span></a>'''
+
+def ov_promo_box(k, rel, slugs):
+    # 年末活動提示（活動結束後由 CSS 隱藏）：只列海外區塊有的活動產品
+    ks=[s for s in slugs if promo_offer(s)]
+    if not ks: return ''
+    lis=''.join(f'<li><a href="{ov_href(k,rel,f"{s}.html")}">{esc(promo_offer(s)[1])}</a></li>' for s in ks)
+    return f'<div class="post-promo"><b>{PROMO.get("icon","")} {esc(PROMO["title"])}（至 {PROMO["ends"]} 止）</b><ul>{lis}</ul><small>活動至 {PROMO["ends"]} 止；實際優惠以官方商店結帳頁為準。</small></div>'
+
+def ov_product_page(k, o, slug):
+    rel='../'; c=OV_COPY[slug]; p=ov_p(slug); sk=OV_SERIES_OF[slug]; s=OV_SERIES[sk]
+    b=pdp_buy(p,slug); picker=b['picker']; pr=price_str(p, with_compare=True)
     yes=''.join(f'<li>{esc(x)}</li>' for x in p['yes']); no=''.join(f'<li>{esc(x)}</li>' for x in p['no'])
-    for k,o in OVERSEAS.items():
-        body=f'''
+    eye=slug=='eye-patches'
+    micro=['安全結帳','體驗裝單獨訂購全球免運' if eye else '運費以結帳頁為準','48 小時內出貨','30 天未拆封可退']
+    cross=c['cross']; cards=''.join(ov_card(k,x,rel,wide=len(cross)==1) for x in cross)
+    guides=[q for q in OV_POSTS if q['primary_product']==slug] or [q for q in OV_POSTS if q['series']==sk]
+    guides=''.join(ov_post_card(k,q,rel) for q in guides[:3])
+    body=f'''
 {pdp_promo_strip(slug)}<section class="pdp"><div class="wrap">
   {gallery(slug)}
   <div>
+    <div class="crumbs"><a href="{ov_href(k,rel)}">總覽</a><span>›</span><a href="{ov_href(k,rel,f'series/{sk}.html')}">{s['name']}</a><span>›</span><span>{esc(p['name'])}</span></div>
     <h1>{esc(p['name'])}</h1><div class="en">{esc(p['en'])} · {esc(p['made'])}</div>
     <div class="hook">{esc(p['hook'])}</div>
     <div class="buybox" id="buy">
@@ -2428,42 +2606,181 @@ def build_overseas():
       {b['variants'] if picker else ''}
       {b['main_btn']}
       {b['trial']}
-      <ul class="micro"><li>安全結帳</li><li>體驗裝單獨訂購全球免運</li><li>48 小時內出貨</li><li>30 天未拆封可退</li></ul>
-      <p class="note">「直接結帳」只買這一項；加入購物車可以和眼霜一起結帳。結帳在 WiseQuest 官方商店完成，頁面價格為美元（USD），實際金額、幣別與運費以結帳頁顯示為準。</p>
-      <ol class="flow"><li><b>選規格</b>在上方選擇數量／組合</li><li><b>安全結帳</b>Visa・Apple Pay・PayPal・Shop Pay</li><li><b>收到貨</b>寄送{o['ship_to']}</li></ol>
+      <ul class="micro">{''.join(f'<li>{x}</li>' for x in micro)}</ul>
+      <p class="note">「直接結帳」只買這一項；加入購物車可以和其他產品一起結帳。結帳在 WiseQuest 官方商店完成，頁面價格為美元（USD），實際金額、幣別與運費以結帳頁顯示為準。</p>
+      <ol class="flow"><li><b>選規格</b>{'在上方選擇數量／組合' if picker else '加入購物車或直接結帳'}</li><li><b>安全結帳</b>Visa・Apple Pay・PayPal・Shop Pay</li><li><b>收到貨</b>寄送{o['ship_to']}</li></ol>
     </div>
     {stats_row(slug)}
     <p class="desc">{esc(p['long'])}</p>
     <ul class="facts"><li>{esc(p['form'])}</li><li>{esc(p['spec'])}</li><li>成分完整列出 · 第三方純度檢測</li><li>30 天內未拆封可退</li></ul>
   </div>
 </div></section>
-<!--zebra--><section class="sec"><div class="wrap">
+<!--zebra-->{showcase_section(slug, rel, sc=c.get('showcase')) if c.get('showcase') else ''}
+<section class="sec"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">適合誰</span><h2>這款適合你嗎？</h2></div>
   <div class="who"><div class="box yes"><h3>適合</h3><ul>{yes}</ul></div><div class="box no"><h3>不適合或請先諮詢醫師</h3><ul>{no}</ul></div></div>
 </div></section>
-{ingredients_section(slug, e['ingredients'])}
+{ingredients_section(slug, c.get('ingredients'))}
 <section class="sec bg-cream"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">成分與用法</span><h2>你知道自己每天用的是什麼</h2></div>
   <div class="spec">
     <div class="box"><h3>成分</h3><ul><li><b>草本成分</b><span>{esc(p['herbs'])}</span></li><li><b>其他成分</b><span>{esc(p['actives'])}</span></li><li><b>製造</b><span>{esc(p['made'])}</span></li><li><b>劑型</b><span>{esc(p['form'])}</span></li></ul></div>
     <div class="box"><h3>用法與注意</h3><ul><li><b>建議用法</b><span>{esc(p['usage'])}</span></li><li><b>規格</b><span>{esc(p['spec'])}</span></li><li><b>注意事項</b><span>{esc(p['caution'])}</span></li></ul></div>
   </div>
-  <div class="timeline"><div class="ic">⏱</div><div><b>關於感受：</b>{esc(e['expect'])}</div></div>
+  <div class="timeline"><div class="ic">⏱</div><div><b>關於感受：</b>{esc(c['expect'])}</div></div>
 </div></section>
-{how_section(slug)}{demo_section(slug)}<!--/zebra-->
+{how_section(slug)}{demo_section(slug, c['demo']) if c.get('demo') else ''}<!--/zebra-->
 <section class="sec bg-green-light"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">常見問題</span><h2>購買前，你可能想知道</h2></div>
-  <div class="faq-list">{faq_block(ov_faq(o))}</div>
+  <div class="faq-list">{faq_block(ov_faq(o,slug))}</div>
 </div></section>
 <section class="sec"><div class="wrap">
-  <div class="sec-head"><span class="eyebrow">搭配推薦</span><h2>白天不方便貼的時候</h2></div>
-  <div class="pgrid pgrid-1">{ov_card('eye-cream', e['cream_desc'])}</div>
+  <div class="sec-head"><span class="eyebrow">搭配推薦</span><h2>{esc(c['cross_title'])}</h2></div>
+  <div class="pgrid{' pgrid-1' if len(cross)==1 else ''}">{cards}</div>
 </div></section>
+{f'<section class="sec bg-cream"><div class="wrap"><div class="sec-head"><span class="eyebrow">選購指南</span><h2>買之前，可以先讀這幾篇</h2></div><div class="bgrid">{guides}</div></div></section>' if guides else ''}
 <div class="buybar"><div class="wrap"><div class="t"><span class="price">{b['best_price'] if picker else pr}</span>{f'<span class="bb-promo">{PROMO.get("icon","")} {esc(promo_offer(slug)[0])}</span>' if promo_offer(slug) else ''}<span class="bb-name">{esc(p['name'])} · {esc(b['best_label'] if picker else p['price_note'])}</span></div>{b['bar_btn']}</div></div>
 '''
-        body=re.sub(r'<!--zebra-->(.*?)<!--/zebra-->',lambda m:zebra(m.group(1)),body,flags=re.S)
-        hd=head(f'{p["name"]}｜{p["hook"]} · 寄送{o["area"]}', p['desc'], rel, None, o['page'], og_image=p['image']).replace(f'<body data-page="{o["page"]}">', f'<body data-page="{o["page"]}" data-overseas="{k}">')
-        write(o['path'], hd+ov_nav(o)+body+ov_footer(rel))
+    body=re.sub(r'<!--zebra-->(.*?)<!--/zebra-->',lambda m:zebra(m.group(1)),body,flags=re.S)
+    write(f'{k}/{slug}.html', ov_head(k,o,rel,f'{p["name"]}｜{p["hook"]}',p['desc'],f'product-{slug}',og_image=p['image'])+ov_nav(k,o,rel,sk)+body+ov_footer(k,rel))
+
+def ov_series_page(k, o, sk):
+    rel='../../'; s=OV_SERIES[sk]
+    cards=''.join(ov_card(k,x,rel) for x in s['products'])
+    steps=''.join(f'<li><span class="how-k">{i+1}</span><b>{esc(t)}</b><span>{esc(x)}</span></li>' for i,(t,x) in enumerate(s['steps']))
+    guides=''.join(ov_post_card(k,q,rel) for q in OV_POSTS if q['series']==sk)
+    other=[x for x in OV_SERIES if x!=sk][0]
+    body=f'''
+<section class="hero"><div class="wrap">
+  <div><div class="crumbs"><a href="{ov_href(k,rel)}">總覽</a><span>›</span><span>{s['name']}</span></div>
+    <span class="eyebrow">{s['name']} · {s['en']}</span><h1>{esc(s['h1'])}</h1><p class="lead">{esc(s['lead'])}</p>
+    <div class="hero-cta"><a class="btn btn-primary" href="#products">看這個系列的產品</a>{f'<a class="btn btn-ghost" href="{ov_href(k,rel,"guides/index.html")}">先讀選購指南</a>' if guides else ''}</div>
+    <ul class="hero-trust"><li>外用保養品</li><li>成分完整列出</li><li>寄送{o['area_s']}</li></ul></div>
+  <div class="hero-visual"><img src="{s['img']}" alt="{esc(s['name'])}" width="800" height="800" fetchpriority="high"></div>
+</div></section>
+<section class="sec" id="products"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">{s['name']} · 產品</span><h2>怎麼選、怎麼用</h2><p class="lead">價格為美元（USD），點「加入購物車」可以和其他產品一起到官方商店結帳；點「了解」看完整成分、用法與常見問題。</p></div>
+  {ov_promo_box(k, rel, s['products'])}
+  <div class="pgrid">{cards}</div>
+</div></section>
+<section class="sec bg-green-light"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">{esc(s['steps_title'][0])}</span><h2>{esc(s['steps_title'][1])}</h2></div>
+  <ol class="how">{steps}</ol>
+</div></section>
+{f'<section class="sec"><div class="wrap"><div class="sec-head"><span class="eyebrow">選購指南</span><h2>關於{s["name"]}，先讀這幾篇</h2></div><div class="bgrid">{guides}</div></div></section>' if guides else ''}
+<section class="sec bg-cream"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">常見問題</span><h2>關於{s['name']}</h2></div>
+  <div class="faq-list">{faq_block(s['faq'])}</div>
+</div></section>
+<section class="sec"><div class="wrap"><div class="sec-head"><span class="eyebrow">另一個系列</span><h2>{OV_SERIES[other]['name']}</h2></div><div class="grid-2">{ov_series_card(k, other, rel)}</div></div></section>
+'''
+    write(f'{k}/series/{sk}.html', ov_head(k,o,rel,f'{s["name"]}｜{s["h1"]}',s['lead'],f'ov-series-{sk}',og_image=s['img'])+ov_nav(k,o,rel,sk)+body+ov_footer(k,rel))
+
+def ov_guides_index(k, o):
+    rel='../../'
+    groups=''.join(f'<h2 class="ov-gh">{OV_SERIES[sk]["name"]}</h2><div class="bgrid">{"".join(ov_post_card(k,q,rel) for q in OV_POSTS if q["series"]==sk)}</div>' for sk in OV_SERIES if any(q['series']==sk for q in OV_POSTS))
+    body=f'''
+<section class="hero"><div class="wrap" style="grid-template-columns:1fr"><div>
+  <div class="crumbs"><a href="{ov_href(k,rel)}">總覽</a><span>›</span><span>選購指南</span></div>
+  <span class="eyebrow">選購指南 · {len(OV_POSTS)} 篇</span><h1>先懂怎麼選，再決定要不要買</h1>
+  <p class="lead" style="max-width:760px">眼貼怎麼貼、買哪一盒、眼霜和修護霜怎麼選、精華液裡的成分各管什麼，我們整理成幾篇短短的指南。</p>
+</div></div></section>
+<section class="sec"><div class="wrap">{groups}</div></section>
+'''
+    write(f'{k}/guides/index.html', ov_head(k,o,rel,'選購指南｜眼貼、眼霜、修護霜、精華液怎麼選','眼貼怎麼貼、買哪一盒，眼霜、修護霜與精華液怎麼選、怎麼擦：WiseQuest 外用草本保養的選購指南。','ov-guides')+ov_nav(k,o,rel,'guides')+body+ov_footer(k,rel))
+
+def ov_guide_page(k, o, q):
+    rel='../../'; slug=q['primary_product']; p=ov_p(slug); s=OV_SERIES[q['series']]
+    body_html=ov_links(q['body'], k, rel)
+    related=''.join(ov_post_card(k,x,rel) for x in OV_POSTS if x['slug']!=q['slug'] and x['series']==q['series'])
+    mentioned=[x for x in OV_ORDER if f'[[p:{x}]]' in q['body'] or x==slug]
+    href=ov_href(k,rel,f'{slug}.html')
+    pbox=(f'<div class="pbox"><img src="{p["image"]}" alt="{esc(p["name"])}"><b>{esc(p["name"])}</b><div class="price">{price_str(p)}</div><p>{esc(p["hook"])}</p>'
+          f'<a class="btn btn-primary btn-sm btn-block" href="{href}">看產品與成分</a>{add_btn(slug,"加入購物車","btn btn-ghost btn-sm btn-block",src="post",style="margin-top:8px")}</div>')
+    body=f'''
+<section class="sec" style="padding-top:clamp(28px,4vw,52px)"><div class="wrap">
+  <div class="article-head">
+    <div class="crumbs"><a href="{ov_href(k,rel)}">總覽</a><span>›</span><a href="{ov_href(k,rel,'guides/index.html')}">選購指南</a><span>›</span><a href="{ov_href(k,rel,f"series/{q['series']}.html")}">{s['name']}</a></div>
+    <span class="series-tag s-{q['series']}"><span class="dot"></span>{s['name']} · 選購指南</span>
+    <h1>{esc(q['title'])}</h1>
+    <div class="meta"><span>優健堂編輯部</span><span>約 {q['reading_min']} 分鐘</span></div>
+  </div>
+  {f'<div class="article-cover"><img src="{ov_post_image(q,rel)}" alt="{esc(q["title"])}" width="1200" height="675" fetchpriority="high"></div>' if 'img/post-' in ov_post_image(q,rel) else ''}
+  <div class="article-layout">
+    <article class="article">
+      {ov_promo_box(k, rel, mentioned)}
+      {body_html}
+      <div class="disc-inline"><b>聲明：</b>本文為一般保養資訊與選購觀點，不構成醫療建議；文中產品為外用保養品，不是藥品。每個人的膚質與感受不同；首次使用請先做局部測試，眼貼孕婦請勿使用，其他產品在懷孕或哺乳期間使用前請諮詢醫師。</div>
+    </article>
+    <aside class="aside">
+      {pbox}
+      <div class="tbox"><h4>{s['name']}</h4><p style="font-size:14px;color:var(--ink-2);margin-bottom:10px">{esc(s['hook'])}</p><a class="btn btn-ghost btn-sm btn-block" href="{ov_href(k,rel,f"series/{q['series']}.html")}">看{s['name']}系列</a></div>
+    </aside>
+  </div>
+  {f'<div class="related"><div class="sec-head"><span class="eyebrow">延伸閱讀</span><h2>同系列的其他指南</h2></div><div class="bgrid">{related}</div></div>' if related else ''}
+</div></section>
+'''
+    write(f'{k}/guides/{q["slug"]}.html', ov_head(k,o,rel,q['title'],q['description'],f'ov-guide-{q["slug"]}',og_image=ov_post_image(q))+ov_nav(k,o,rel,'guides')+body+ov_footer(k,rel))
+
+def ov_hub(k, o):
+    rel='../'
+    prods=''.join(ov_card(k,x,rel) for x in OV_ORDER)
+    series=''.join(ov_series_card(k,sk,rel) for sk in OV_SERIES)
+    guides=''.join(ov_post_card(k,q,rel) for q in OV_POSTS[:6])
+    trial=add_btn('eye-patches-trial','先試 $6 兩晚眼貼體驗裝','btn btn-primary',src='ov_hub')
+    body=f'''
+<section class="hero"><div class="wrap">
+  <div><span class="eyebrow">WiseQuest 草本外用保養 · 寄送{o['area']}</span>
+    <h1>睡前一段清涼，每天一點滋潤</h1>
+    <p class="lead">日本製草本冷敷眼貼，加上眼霜、舒緩修護霜與煥顏精華液。全部在 WiseQuest 官方商店安全結帳，寄送{o['ship_to']}；兩晚眼貼體驗裝單獨訂購全球免運。</p>
+    <div class="hero-cta">{trial}<a class="btn btn-ghost" href="{ov_href(k,rel,'eye-patches.html')}">看草本冷敷眼貼</a></div>
+    <ul class="hero-trust"><li>日本・美國製造</li><li>成分完整列出</li><li>30 天內未拆封可退</li></ul></div>
+  <div class="hero-visual"><img src="{PRODUCTS['eye-patches']['image']}" alt="WiseQuest 草本冷敷眼貼" width="800" height="800" fetchpriority="high"></div>
+</div></section>
+{f'<section class="sec-tight"><div class="wrap">{ov_promo_box(k, rel, OV_ORDER)}</div></section>' if ov_promo_box(k, rel, OV_ORDER) else ''}
+<section class="sec"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">兩個系列</span><h2>從眼周，或從肌膚開始</h2></div>
+  <div class="grid-2">{series}</div>
+</div></section>
+<section class="sec bg-cream" id="products"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">全部產品 · {len(OV_ORDER)} 款</span><h2>四款外用草本保養</h2><p class="lead">價格為美元（USD），實際金額、幣別與運費以結帳頁為準。加入購物車可以一起結帳。</p></div>
+  <div class="pgrid">{prods}</div>
+</div></section>
+{f'<section class="sec"><div class="wrap"><div class="sec-head"><span class="eyebrow">選購指南</span><h2>先懂怎麼選，再決定要不要買</h2></div><div class="bgrid">{guides}</div><p style="text-align:center;margin-top:22px"><a class="btn btn-ghost" href="{ov_href(k,rel,"guides/index.html")}">看全部 {len(OV_POSTS)} 篇指南</a></p></div></section>' if guides else ''}
+<section class="sec bg-green-light"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">購買須知</span><h2>在官方商店安全結帳</h2></div>
+  <div class="grid-4">
+    <div class="card white"><h3>寄送{o['area_s']}</h3><p>結帳時填寫收件地址即可。兩晚眼貼體驗裝單獨訂購全球免運；正裝運費依寄送地區計算，以結帳頁為準。</p></div>
+    <div class="card white"><h3>價格與幣別</h3><p>頁面價格為美元（USD）；結帳頁可能依寄送地區顯示當地幣別，實際金額以結帳頁為準。</p></div>
+    <div class="card white"><h3>出貨</h3><p>工作日 48 小時內出貨；眼貼與其他商品可能由不同倉庫出貨、分開送達。</p></div>
+    <div class="card white"><h3>退貨</h3><p>收到商品後 30 天內，未拆封、封條完整的商品可申請退貨；請先來信 service@uhealthfit.com。</p></div>
+  </div>
+</div></section>
+'''
+    write(f'{k}/index.html', ov_head(k,o,rel,'WiseQuest 草本外用保養｜眼貼、眼霜、修護霜、精華液','日本製草本冷敷眼貼，加上眼霜、舒緩修護霜與煥顏精華液。在 WiseQuest 官方商店安全結帳；兩晚眼貼體驗裝單獨訂購全球免運。','ov-home',og_image=PRODUCTS['eye-patches']['image'])+ov_nav(k,o,rel,'hub')+body+ov_footer(k,rel))
+
+# 海外頁不能出現的字詞（建置後掃描可見文字；出現就停止建置）
+OV_FORBIDDEN = ['明目','護眼','中醫','透皮','眼藥水','人工淚液','研究','大學','穴位','古方','經絡','肝開竅','氣血','LumiView','膠囊','三寶','淨顏霜','FDA','黃醫師','類固醇','濕疹','蚊蟲','痘','美國免運','美國地區','累積型','除皺','逆齡','抗老','評價','緩解','疲勞','乾澀','酸澀','視力','眼科','乾眼','近視','發炎','角膜']
+def ov_check(path):
+    s=open(os.path.join(DIST,path),encoding='utf8').read()
+    vis=H.unescape(re.sub(r'<[^>]+>',' ',re.sub(r'<(script|style)\b.*?</\1>','',s[s.index('<body'):],flags=re.S)))
+    vis=vis.replace('修護眼','')  # 「草本舒緩修護眼霜」裡的「護眼」不算
+    hit=[w for w in OV_FORBIDDEN if w in vis]
+    if hit: raise SystemExit(f'{path}：海外頁出現不能用的字詞 {hit}')
+    out=[h for h in re.findall(r'href="(/[^"]*)"',s) if not h.split('?')[0].startswith(('/'+path.split('/')[0]+'/','/css/','/js/','/img/'))]
+    if out: raise SystemExit(f'{path}：連到區塊外 {out[:3]}')
+
+def build_overseas():
+    for k,o in OVERSEAS.items():
+        ov_hub(k,o)
+        for sk in OV_SERIES: ov_series_page(k,o,sk)
+        for slug in OV_ORDER: ov_product_page(k,o,slug)
+        if OV_POSTS:
+            ov_guides_index(k,o)
+            for q in OV_POSTS: ov_guide_page(k,o,q)
+        for root,_,files in os.walk(os.path.join(DIST,k)):
+            for fn in files:
+                if fn.endswith('.html'): ov_check(os.path.relpath(os.path.join(root,fn),DIST))
 
 def llms_txt():
     # /llms.txt：給 AI 搜尋與助理看的網站摘要（llmstxt.org 格式）。內容全部取自本檔與 build_en.py 的資料，價格、品名改了會跟著更新
@@ -2514,7 +2831,7 @@ def build_misc(en_pages=()):
 ## 結構
 - index.html 首頁 ｜ series/ 六大系列頁 ｜ products/ 11 個單品／組合頁 ｜ blog/ 選購指南首頁＋{len(POSTS)} 篇
 - free/eye-care-7-day.html、free/2027-calendar.html 免費下載頁（廣告落地頁，noindex、不進 sitemap；Email 分別進 Klaviyo List T6wWLP／UfVMEF，觸發 Flow TEef5H（7 天護眼 8 封）／SEFaUZ（月曆寄送 1 封）；build.py 的 LEAD_FLOWS_LIVE 已是 True，Flow 若暫停請改回 False 重建）
-- tw-hk/eye-patches.html、intl/eye-patches.html 海外眼貼廣告落地頁（台港澳、加澳紐英；noindex、不進 sitemap 與 llms.txt，不連回網站其他頁）：文案依台港上線前的合規修改清單改寫，不寫「明目」與中醫功效、不放研究段落與評價；購物車與結帳沿用網站的（/zh-hant-us/）。資料在 build.py 的 OVERSEAS／OV_EYE，美國產品頁的眼貼資料改了要一併檢查
+- tw-hk/、intl/ 海外廣告區塊（台港澳、加澳紐英；noindex、不進 sitemap 與 llms.txt，只在區塊內互連）：總覽、眼周／肌膚兩個系列頁、四款外用產品頁（眼貼、眼霜、修護霜、精華液）、選購指南（build-src/posts-ov/）。文案依 build-src/BRIEF_OV.md：不寫「明目」與中醫、不放研究與評價；建置時會掃描禁用字詞與區塊外連結。購物車與結帳沿用網站的（/zh-hant-us/）。資料在 build.py 的 OVERSEAS／OV_SERIES／OV_COPY，美國產品資料改了要一併檢查
 - quiz.html 30 秒測驗（結果→系列／產品／指南；Email 留資送 Klaviyo Email List）｜ about-us.html 關於我們（優健堂）｜ about.html 研發者黃醫師與品牌理念 ｜ faq.html
 - css/style.css、js/main.js 共用（建置時由 build-src/src/ 的原始檔壓縮後輸出：build-src/minify.py 去掉註解與不影響語意的空白，要改請改原始檔；`python3 build-src/minify.py` 可單獨檢查壓縮結果）｜ sitemap.xml、robots.txt、llms.txt（給 AI 搜尋看的網站摘要，由 build.py 的 llms_txt() 產生）
 - 圖片尺寸：build-src/imgdims.json 記錄每張圖的寬高，建置時替 <img> 補上 width／height（避免載入時版面跳動）。換圖或新增圖片後執行 `python3 build-src/imgdims.py` 再重建；建置結束若提示有圖片查不到尺寸，也是跑這一支
