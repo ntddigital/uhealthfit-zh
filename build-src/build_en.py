@@ -33,7 +33,7 @@ VARIANT_IDS = {
  'herbalflow': {'default': 49124695212202},
  'soothing-cream': {'default': 48353338228906},
  'clarifying-cream': {'default': 48353338261674},
- 'lifting-serum': {'default': 48365937426602},
+ 'lifting-serum': {'default': 68123930788010},  # new ID since 2026-12-04 (old 48365937426602 was replaced when the 2-bottle option was added; old link returns 410)
  'enerbalance': {'default': 49124698620074},
 }
 def vid(slug, label='default'):
