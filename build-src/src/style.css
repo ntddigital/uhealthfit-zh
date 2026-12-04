@@ -1093,6 +1093,27 @@ main:focus{outline:none}
 .promo-banner .promo-art{display:block;grid-column:1/-1;box-shadow:0 24px 50px -28px rgba(0,0,0,.65)}
 .promo-banner .promo-art:focus-visible{outline:3px solid #F6DFAE;outline-offset:3px}
 #promo-offers{scroll-margin-top:84px}
+/* 英文頁的活動主視覺：中文主視覺的產品照（裁掉中文字）＋網頁文字標題；左文右圖，手機上文下圖 */
+.promo-art.pae{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;color:#fff;text-decoration:none;background:radial-gradient(circle at 16% 18%,rgba(226,181,98,.2) 0,transparent 46%),linear-gradient(135deg,#124030,#0c2e1d 62%,#0b2b1c)}
+.pae-t{display:block;padding:clamp(24px,3.6vw,52px) 0 clamp(24px,3.6vw,52px) clamp(24px,3.6vw,52px);position:relative;z-index:1}
+.promo-banner.xmas .pae .promo-eyebrow{background:rgba(226,181,98,.14);border-color:rgba(226,181,98,.55);color:#F6DFAE;letter-spacing:.04em}
+.pae-h{display:block;margin:clamp(12px,1.6vw,18px) 0 clamp(8px,1vw,12px);font-family:var(--font-en);font-weight:800;font-size:clamp(28px,3.5vw,46px);line-height:1.08;letter-spacing:-.01em;color:#FFF6E6;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+.pae-h em{display:block;font-style:normal;color:#EBC57C}
+.pae-s{display:block;font-size:clamp(15px,1.5vw,19px);color:rgba(255,255,255,.88);line-height:1.45}
+.pae-cta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:clamp(16px,2.2vw,26px)}
+.pae-btn{display:inline-flex;align-items:center;background:linear-gradient(180deg,#F4D891,#D7A54C);color:#173A27;font-weight:800;font-size:16px;border-radius:999px;padding:12px 24px;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
+.promo-art.pae:hover .pae-btn{filter:brightness(1.05)}
+.pae-end{font-size:14px;font-weight:600;color:rgba(255,255,255,.85)}
+.pae-pic{display:block;align-self:stretch;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 15%);mask-image:linear-gradient(90deg,transparent 0,#000 15%)}
+.pae-pic img{display:block;width:100%;height:100%;object-fit:cover}
+@media(max-width:700px){
+  .promo-art.pae{grid-template-columns:1fr}
+  .pae-t{padding:22px 20px 0;text-align:center}
+  .pae-cta{justify-content:center;margin-top:14px}
+  .pae-btn{font-size:15px;padding:10px 20px}
+  .pae-pic{margin-top:-6px;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 16%);mask-image:linear-gradient(180deg,transparent 0,#000 16%)}
+}
+.promo-banner.en .promo-deal{letter-spacing:.01em}  /* 英文標籤不加中文用的字距 */
 /* 海外品牌介紹頁 */
 .ov-about-pics{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .ov-about-pics a{display:block;border-radius:20px;overflow:hidden;background:#fff;border:1px solid var(--cream-dark);box-shadow:0 24px 50px -34px rgba(8,32,15,.35)}

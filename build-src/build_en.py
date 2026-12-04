@@ -27,14 +27,15 @@ VARIANT_IDS = {
                  '6 boxes · 2 months': 48060175581354, '9 boxes · 3 months': 48060179808426},
  'eye-patches-trial': {'default': 47251987103914},
  'lumiview': {'1 bottle · 1 month': 48371070009514, '2 bottles · 2 months': 48371070042282, '3 bottles · 3 months': 48371070075050},
- 'eye-cream': {'default': 48353338196138},
- 'dentaforte': {'1 bottle': 48371072532650, '2 bottles': 48371072565418, '3 bottles': 48371072598186},
+ 'eye-cream': {'1 jar': 68124398878890, '2 jars': 68124398911658},  # 1/2-jar options since 2026-12-04 (old single ID 48353338196138 is gone)
+ # the 3-bottle variant is the same ID during the holiday offer (store renamed it "3 + 1 Free Bottle", $645 until Jan 5)
+ 'dentaforte': {'1 bottle': 48371072532650, '2 bottles': 48371072565418, '3 bottles': 48371072598186, '3 bottles + 1 free': 48371072598186},
  'calmoon': {'default': 49124695179434},
- 'herbalflow': {'default': 49124695212202},
+ 'herbalflow': {'1 bottle': 68124402581674, '2 bottles': 68124402614442, '3 bottles': 68124402647210},  # 1/2/3-bottle options since 2026-12-04 (old 49124695212202 is gone)
  'soothing-cream': {'default': 48353338228906},
  'clarifying-cream': {'default': 48353338261674},
- 'lifting-serum': {'default': 68123930788010},  # new ID since 2026-12-04 (old 48365937426602 was replaced when the 2-bottle option was added; old link returns 410)
- 'enerbalance': {'default': 49124698620074},
+ 'lifting-serum': {'default': 68123930788010, '1 bottle': 68123930788010, '2 bottles': 68123930820778},  # new IDs since 2026-12-04 (old 48365937426602 was replaced when the 2-bottle option was added; old link returns 410)
+ 'enerbalance': {'default': 68124405235882, '1 bottle': 68124405235882, '2 bottles': 68124405268650},  # new IDs since 2026-12-04 (old 49124698620074 is gone)
 }
 def vid(slug, label='default'):
     v = VARIANT_IDS.get(slug, {}).get(label)
@@ -197,7 +198,7 @@ P = {
    key='Goji, chrysanthemum, cassia seed, astragalus, dong quai, Chinese yam, poria',
    made='Made in USA (imported ingredients) · cGMP', form='Vegan capsules (HPMC)', spec='180 capsules · ~30 days',
    handle='wisequest-lumiview', price=119, price_note='180 capsules · ~30 days',
-   variants=[("1 bottle · 1 month", "$119.00", "", True), ("2 bottles · 2 months", "$226.10", "", False), ("3 bottles · 3 months", "$303.45", "Best price per bottle", False)],
+   variants=[("1 bottle · 1 month", "$119.00", "", True), ("2 bottles · 2 months", "$226.00", "", False), ("3 bottles · 3 months", "$303.00", "Best price per bottle", False)],
    usage="3 capsules after breakfast and 3 after dinner (6 a day, 3,000 mg), always with food — never on an empty stomach. One bottle lasts about 30 days. For ongoing maintenance, many people move to 3 capsules once a day.",
    caution="Not recommended for anyone under 18, pregnant or nursing, taking blood thinners (e.g., warfarin), or planning eye surgery within 2 weeks. If you have plant allergies, check the ingredient list. LumiView is not a vision-correction tool — keep your glasses, contacts and regular eye exams.",
    yes=["Long screen days, with an interest in supporting the eyes from within†", "People already using the patches who want an inside-and-outside routine", "Anyone who prefers a vegan, fully listed botanical formula"],
@@ -228,6 +229,7 @@ P = {
    key='Dendrobium, chrysanthemum, cassia seed, poria, angelica root, eucalyptus',
    made='Made in USA (imported ingredients) · cGMP', form='Cosmetic eye cream', spec='20 g jar · ~60 days of nightly use',
    handle='wisequest-herbal-soothing-repair-eye-cream', price=59, price_note='20 g jar · ~60 nights',
+   variants=[("1 jar", "$59.00", "~60 nights", True), ("2 jars", "$112.00", "", False)],
    usage="Nightly on clean skin before sleep, and during the day when you need a refresh. Use a rice-sized amount per eye and pat gently along the orbital bone. Avoid the eyelid and waterline.",
    caution="For external use only. Avoid direct contact with the eyes. Not for use on broken skin. Discontinue if irritation occurs. If pregnant or nursing, consult your physician before use.",
    yes=["Screen days when patches aren't practical", "Under-eye skin that feels dry or looks tired", "Anyone pairing it with the patches for day-and-night care"],
@@ -254,7 +256,7 @@ P = {
    key='Rehmannia (prepared + raw), salvia, schisandra, wild chrysanthemum, astragalus, goji',
    made='Made in a cGMP-registered US facility', form='Vegan capsules', spec='180 capsules · ~30 days',
    handle='wisequest-dentaforte', price=269, price_note='180 capsules · ~30 days',
-   variants=[("1 bottle", "$269.00", "", True), ("2 bottles", "$511.10", "", False), ("3 bottles", "$686.00", "Best price per bottle", False)],
+   variants=[("1 bottle", "$269.00", "", True), ("2 bottles", "$511.00", "", False), ("3 bottles", "$686.00", "Best price per bottle", False)],
    usage="3 capsules with breakfast and 3 with dinner (6 a day, 3,000 mg of the herbal blend). Take with food. Keep brushing, flossing and your regular dental checkups. If you miss a day, just restart — don't double up.",
    caution="Talk to your doctor first if you are pregnant or nursing, under 18, taking blood thinners (salvia and schisandra can interact with anticoagulants), scheduled for dental surgery within 2 weeks, or have known plant allergies. Not a substitute for dental care — see your dentist about any discomfort.",
    yes=["Adults who want to do more for gum health over the long run†", "Adult children setting up a simple daily routine for a parent", "People who already have good habits and regular checkups"],
@@ -316,6 +318,7 @@ P = {
    key='Hemp seed, radish seed, magnolia bark, rehmannia, angelica, purslane',
    made='Made in USA (imported ingredients)', form='Plant-based capsules', spec='180 capsules per bottle',
    handle='wisequest-herbalflow', price=139, price_note='180 capsules',
+   variants=[("1 bottle", "$139.00", "", True), ("2 bottles", "$264.00", "", False), ("3 bottles", "$354.00", "Best price per bottle", False)],
    usage="3 capsules twice a day with meals (6 a day). Take it regularly — consistency is what counts. Do not exceed the suggested use.",
    caution="Not for use by pregnant or nursing women or by anyone under 18. If you take blood thinners (e.g., warfarin) or any other medication, or have a digestive condition, consult your doctor before use. Stop use and see a doctor if you experience ongoing diarrhea, abdominal pain or other discomfort.",
    yes=["Desk-bound days and frequent dining out", "People who prefer a gentle, non-stimulant approach", "Anyone who wants regularity and post-meal comfort together†"],
@@ -413,13 +416,13 @@ P = {
         ("How long does a bottle last?", "About 60 days, morning and night."),
         ("Can I use it while pregnant or nursing?", "Please check with your physician first.")],
    image=opt('products/herbal-lifting-revitalizing-serum/lifting-serum-product-shot-wide'), og=f'{U}/og/lifting-serum.png', cross=['eye-cream', 'soothing-cream', 'enerbalance']),
- 'enerbalance': dict(coll='vitality', kind='supplement', name='WiseQuest EnerBalance', short='EnerBalance', line='Energy & vitality capsules · caffeine-free', badge=('badge-sale', 'Sale'), compare=198,  # uhealthfit.com strikethrough price, 2026-12-01 (was $299)
+ 'enerbalance': dict(coll='vitality', kind='supplement', name='WiseQuest EnerBalance', short='EnerBalance', line='Energy & vitality capsules · caffeine-free', # single bottle $159 since 2026-12-04, no strikethrough (was $166, compare $198)
    hook='Steady everyday energy — no caffeine, no stimulants†',
    desc='American ginseng, astragalus and five more botanicals from a traditional herbal paste, in capsules. Gluten-free and sugar-free.†',
    long="Caffeine borrows alertness for a few hours. EnerBalance starts further back, with the thinking behind a traditional Chinese herbal paste (gao): botanicals simmered together, strained and reduced to a concentrate. We keep that co-simmered concentrate — American ginseng, astragalus, Chinese yam, angelica, citrus peel, chrysanthemum and corn silk — and seal it into capsules at a stated 5:1 extract ratio. A measured serving, no added sugar, nothing to spoon from a jar. Nourishing, not borrowing.†",
    key='American ginseng, astragalus, Chinese yam, angelica, citrus peel, chrysanthemum, corn silk',
    made='Made in USA (imported ingredients) · cGMP · FDA-registered facility', form='Plant-based capsules (HPMC)', spec='180 capsules · 60 servings',
-   handle='wisequest-enerbalance', price=166, price_note='180 capsules · 60 servings',
+   handle='wisequest-enerbalance', price=159, price_note='180 capsules · 60 servings',
    usage="3 capsules twice a day, preferably with food (6 a day, 3,000 mg), or as directed by a healthcare professional.",
    caution="Do not exceed the suggested use. Do not use if the safety seal is broken or missing. Not for use by pregnant or nursing women. If you are under 18, take blood thinners (e.g., warfarin) or any other medication, have a medical condition, or are under a doctor's care, consult your doctor before use.",
    yes=["Long days and late nights", "Cutting back on coffee or energy drinks", "Older adults who want gentle, everyday support†", "Training without leaning on caffeine"],
@@ -470,6 +473,72 @@ P['eye-patches-trial'] = dict(P['eye-patches'], name='WiseQuest Eye Patches · 2
         ("What if I like them?", "A box of 60 patches is $29.90, and a month of nightly use (3 boxes) is $84. If the ritual isn't for you, you've spent $6.")],
    image=f'{U}/products/eye-patches/2-day-trial.png', og=f'{U}/products/eye-patches/2-day-trial.png', cross=['eye-patches', 'eye-cream', 'lumiview'])
 COLL['eye']['trial'] = 'eye-patches-trial'
+
+# ───────────────────────────── Holiday offer (same offers as the Chinese PROMO in build.py) ─────────────────────────────
+# The English store set these up on 2026-12-04 as variants (names and prices), not automatic discounts; the free eye cream and
+# the 10th box are added at the warehouse, as on the Chinese store. Home, all-products and shop-by-concern pages get the banner,
+# collection pages the offers in that collection, cards and product pages a red label, guides that mention an offer a note.
+# From end_at the browser hides all of it (PROMO_GUARD adds <html class="promo-over">; style.css and main.js do the rest), and
+# promo-only sizes (Dentaforte 3+1, the 2-bottle serum / EnerBalance) drop out of the picker and the cart.
+# After the offer: set PROMO = None and rebuild; check the store's sizes then (Dentaforte's 3-bottle option, serum / EnerBalance 2 bottles).
+PROMO = dict(
+    eyebrow='WiseQuest · limited time', title='Christmas & New Year Offers', icon='🎄', label='Holiday offer', theme='xmas',
+    ends='Jan 5', end_at='2027-01-06T00:00:00-05:00',  # same end as the Chinese pages: midnight ET after Jan 5
+    text='Four herbal favorites at holiday prices, through January 5. Prices at checkout apply.',
+    # banner photo: the products from the Chinese key visual (build-src/src/img/holiday-sale-wide / -mobile), cropped without its Chinese text;
+    # the English headline is HTML on top (promo_art)
+    art=dict(alt='WiseQuest Eye Patches, Dentaforte, EnerBalance and the Lifting & Revitalizing Serum with Christmas greenery and a gift box',
+             desktop=dict(base='holiday-sale-en-wide', sm=700, w=1400, h=800), mobile=dict(base='holiday-sale-en-mobile', sm=750, w=1078, h=790),
+             head=('Christmas & New Year', 'Holiday Offers'), sub='Herbal favorites to welcome the new year', cta='Shop the offers'),
+    items=['eye-patches', 'dentaforte', 'lifting-serum', 'enerbalance'],  # tile order; the eye patches lead, as on the Chinese pages
+    tile_pos={'eye-patches': '68% 50%'},  # the box sits right of centre in the eye patch photo
+    # (red label on cards and product pages, one sentence for product pages and guides)
+    offers={'eye-patches': ('Buy 6, free eye cream', 'Eye patches: buy 6 boxes, get a free Herbal Soothing & Repair Eye Cream; buy 9, get the eye cream plus a 10th box free.'),
+            'dentaforte': ('Buy 3, get 1 free', 'Dentaforte, buy 3 get 1 free: 4 bottles for $645, about $161.25 a bottle.'),
+            'lifting-serum': ('2nd bottle 50% off', 'Lifting & Revitalizing Serum, second bottle half price: 2 bottles for $283.'),
+            'enerbalance': ('2nd bottle 50% off', 'EnerBalance, second bottle half price: first bottle $159, second $79, so 2 bottles are $238.')},
+    detail={'eye-patches': '6 boxes $162 + a free eye cream; 9 boxes $234 + the eye cream and a 10th box',
+            'dentaforte': '3 bottles + 1 free: 4 bottles for $645 (about $161.25 a bottle)',
+            'lifting-serum': '2 bottles for $283 (about $141.50 each)',
+            'enerbalance': 'First bottle $159, second $79: $238 for 2'},
+    # (mobile product-page strip text, the size it picks); the banner tiles' Add to cart adds that size
+    strip={'eye-patches': ('6 boxes + a free eye cream', '6 boxes · 2 months'), 'dentaforte': ('Buy 3, get 1 free', '3 bottles + 1 free'),
+           'lifting-serum': ('2nd bottle half price', '2 bottles'), 'enerbalance': ('2nd bottle half price', '2 bottles')},
+    # sizes during the offer, as in the store; a size missing from the regular list is promo-only
+    variants={'dentaforte': [("1 bottle", "$269.00", "", False), ("2 bottles", "$511.00", "", False), ("3 bottles + 1 free", "$645.00", "Holiday offer", True)],
+              'lifting-serum': [("1 bottle", "$189.00", "", False), ("2 bottles", "$283.00", "2nd bottle half price", True)],
+              'enerbalance': [("1 bottle", "$159.00", "", False), ("2 bottles", "$238.00", "2nd bottle half price", True)]},
+    variant_tags={'eye-patches': {'6 boxes · 2 months': 'Free eye cream', '9 boxes · 3 months': 'Free eye cream + a 10th box'}},  # same sizes, offer label beside them
+    default_variant={'eye-patches': '6 boxes · 2 months'},  # as on the Chinese page during the offer; back to 3 boxes after end_at (main.js)
+    # guides that mention these get the offer note at the top
+    match={'eye-patches': r'[Ee]ye [Pp]atches|products/eye-patches', 'dentaforte': r'Dentaforte|products/dentaforte',
+           'lifting-serum': r'Lifting (?:&amp;|&) Revitalizing|products/lifting-serum', 'enerbalance': r'EnerBalance|products/enerbalance'})
+
+PROMO_GUARD, PROMO_TAGS, PROMO_ONLY, OFF_DEFAULT = '', set(), {}, {}
+if PROMO:
+    from datetime import datetime as _dt
+    PROMO_GUARD = f'<script>if(Date.now()>={int(_dt.fromisoformat(PROMO["end_at"]).timestamp() * 1000)})document.documentElement.classList.add("promo-over")</script>'
+    for _m in PROMO.get('variant_tags', {}).values(): PROMO_TAGS |= set(_m.values())
+    for _v in PROMO.get('variants', {}).values(): PROMO_TAGS |= {t for n, pr, t, b in _v if t}
+    for _k, (_tag, _t) in PROMO['offers'].items(): P[_k]['badge'] = ('badge-sale', _tag)
+    for _k, _v in PROMO.get('variants', {}).items():
+        # a product without sizes (serum, EnerBalance): its first promo size is the regular single bottle
+        PROMO_ONLY[_k] = {n for n, *_ in _v} - ({n for n, *_ in P[_k]['variants']} if P[_k].get('variants') else {_v[0][0]})
+        P[_k]['variants'] = _v
+    for _k, _m in PROMO.get('variant_tags', {}).items():
+        P[_k]['variants'] = [(n, pr, _m.get(n, t), b) for n, pr, t, b in P[_k]['variants']]
+    for _k, _d in PROMO.get('default_variant', {}).items():
+        _vs = P[_k]['variants']
+        if _d not in [n for n, *_ in _vs]: raise SystemExit(f'PROMO default_variant: {_k} has no size {_d!r}')
+        OFF_DEFAULT[_k] = next((n for n, pr, t, b in _vs if b), _vs[0][0])  # the regular default, picked again after end_at
+        P[_k]['variants'] = [(n, pr, t, n == _d) for n, pr, t, b in _vs]
+def promo_offer(slug):
+    return (PROMO or {}).get('offers', {}).get(slug)
+def vtag(t):
+    # size label; offer labels get vt-promo so they disappear after end_at
+    if not t: return ''
+    return f' <span class="tag{" vt-promo" if t in PROMO_TAGS else ""}">· {esc(t)}</span>'
+
 PRODUCT_PAGES = PRODUCT_ORDER + ['eye-patches-trial']
 def coll_items(k):
     """Products listed under a collection in the nav and on the all-products page (incl. the trial page)."""
@@ -525,6 +594,9 @@ def cart_catalog():
             e = dict(s=slug, n=p['name'], v=n, p=price, img=p['image'].replace('-1200.avif', '-800.avif'), g='eye' if slug in ('eye-patches', 'eye-patches-trial') else 'other',
                      id=k, gn=GA_NAMES[slug], c=COLL[p['coll']]['slug'])
             if one: e['one'] = 1
+            t = next((t for vn, pr, t, b in (p.get('variants') or []) if vn == n), '')
+            if t and t in PROMO_TAGS: e['t'] = t  # offer label in the cart, hidden after end_at
+            if n in PROMO_ONLY.get(slug, ()): e['po'] = 1  # promo-only size: main.js drops it from the cart after end_at
             if slug == 'eye-patches-trial': e['max'] = 1  # same as the Chinese cart: one trial per household (user's decision, 2026-12-02; the English store states no limit)
             else: e['gv'] = f'{GA_NAMES[slug]} · {n}'  # uhealthfit.com's item_variant format, e.g. "WiseQuest Dentaforte · 1 bottle"
             items[k] = e
@@ -608,7 +680,7 @@ def register(B):
                          'en/approach.html': 'about.html', 'en/404.html': 'index.html'})
     zh_twin = {'holiday-wellness-gifts-for-parents': 'blog/holiday-gift-for-parents-herbal.html', 'holiday-feast-heavy-feeling': 'blog/holiday-feast-bloating-care.html',
                'holiday-parents-supplement-checklist': 'blog/holiday-parents-supplement-schedule.html',
-               # Dec 2026 counterparts of the Chinese Dentaforte / serum guides (English store has no holiday offer, so the zh promo guides map to evergreen ones)
+               # Dec 2026 counterparts of the Chinese Dentaforte / serum guides (the zh ones are holiday-offer guides; the English ones stay evergreen and show the offer in post_promo)
                'dentaforte-ten-herbs-explained': 'blog/dentaforte-ten-herbs-explained.html', 'dentaforte-how-many-bottles': 'blog/dentaforte-which-pack-holiday-offer.html',
                'smile-lines-serum-guide': 'blog/nasolabial-lines-serum-guide.html', 'peptides-ceramides-hyaluronic-acid-serum': 'blog/peptide-ceramide-hyaluronic-serum-guide.html'}  # same topic, written separately: switch target only, no hreflang
     for p in POSTS: B.ALT_SWITCH[gpath(p['slug'])] = zh_twin.get(p['slug'], 'blog/index.html')
@@ -644,6 +716,7 @@ def head(B, title, desc, path, page_id, og_image=None, noindex=False, extra=''):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {consent}
+{PROMO_GUARD}
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
 {robots}
@@ -854,6 +927,87 @@ EXPECT_COSM = 'skincare is a routine, not a one-off. Use it consistently, patch 
 FREE_SHIP = lambda slug: 'Free US shipping over $79' if slug == 'eye-patches' else 'Free US shipping over $200'
 
 # ───────────────────────────── Pages ─────────────────────────────
+# ───────────────────────────── Holiday offer blocks (same markup and classes as the Chinese pages) ─────────────────────────────
+def promo_tile(slug, src='promo', eager=False):
+    # one offer: picture, name, red deal label, detail, Add to cart (adds the offer size, e.g. eye patches 6 boxes)
+    p = P[slug]; o = promo_offer(slug); u = L(ppath(slug)); pick = (PROMO.get('strip', {}).get(slug) or ('', None))[1]
+    det = re.sub(r'\([^()]*\)', lambda m: f'<span class="nw">{m.group(0)}</span>', esc(PROMO['detail'][slug]))  # keep "(about $… each)" on one line
+    lazy = '' if eager else ' loading="lazy"'
+    pos = f' style="object-position:{PROMO["tile_pos"][slug]}"' if slug in PROMO.get('tile_pos', {}) else ''  # wide product shots are cropped to the tile: keep the product in view
+    return f'''<div class="promo-tile">
+      <a class="promo-pic" href="{u}"><img src="{p['image'].replace('-1200.avif', '-800.avif')}" alt="{esc(p['name'])}"{pos}{lazy}></a>
+      <div class="promo-info"><b><a href="{u}">{esc(p['short'])}</a></b><span class="promo-deal">{esc(o[0])}</span><div class="promo-detail">{det}</div>
+      <div class="promo-cta"><a class="btn btn-ghost btn-sm" href="{u}">Details</a>{add_btn(slug, 'Add to cart', 'btn btn-primary btn-sm', src=src, variant=pick)}</div></div>
+    </div>'''
+
+def promo_art():
+    # banner photo with the English headline on top (the Chinese key visual has its text baked in); the whole panel scrolls to the offers
+    a = PROMO.get('art')
+    if not a: return ''
+    d, m = a['desktop'], a['mobile']
+    ss = lambda v, ext: f'/img/{v["base"]}-{v["sm"]}.{ext} {v["sm"]}w, /img/{v["base"]}-{v["w"]}.{ext} {v["w"]}w'
+    sm = 'calc(100vw - 40px)'; sd = '(max-width:1160px) 56vw, 640px'
+    h1, h2 = a['head']
+    return f'''<a class="promo-art pae" href="#promo-offers">
+    <span class="pae-t"><span class="promo-eyebrow">{esc(PROMO['eyebrow'])}</span>
+      <span class="pae-h">{esc(h1)}<em>{esc(h2)}</em></span><span class="pae-s">{esc(a['sub'])}</span>
+      <span class="pae-cta"><span class="pae-btn">{esc(a['cta'])} →</span><span class="pae-end">Ends {PROMO['ends']}</span></span></span>
+    <picture class="pae-pic">
+      <source media="(max-width:700px)" type="image/avif" srcset="{ss(m, 'avif')}" sizes="{sm}" width="{m['w']}" height="{m['h']}">
+      <source media="(max-width:700px)" srcset="{ss(m, 'jpg')}" sizes="{sm}" width="{m['w']}" height="{m['h']}">
+      <source type="image/avif" srcset="{ss(d, 'avif')}" sizes="{sd}">
+      <img src="/img/{d['base']}-{d['sm']}.jpg" srcset="{ss(d, 'jpg')}" sizes="{sd}" alt="{esc(a['alt'])}" width="{d['w']}" height="{d['h']}" fetchpriority="high">
+    </picture></a>'''
+
+def promo_banner(art=False, src='promo'):
+    # home, all products, shop by concern: every offer (2×2 on desktop); art=True puts the banner photo on top
+    if not PROMO: return ''
+    items = [k for k in PROMO['items'] if promo_offer(k)]
+    cls = ' stack' + (' four' if len(items) == 4 else '') + (' ' + PROMO['theme'] if PROMO.get('theme') else '') + ' en'
+    art_html = promo_art() if art else ''
+    if art_html: cls += ' has-art'
+    head = '' if art_html else f'<span class="promo-eyebrow">{esc(PROMO["eyebrow"])}</span><p class="promo-title">{esc(PROMO["title"])}</p>'
+    band = f'<div class="promo-art-band"><div class="wrap">\n  {art_html}</div></div>' if art_html else ''
+    return f'''<section class="promo-banner{cls}" aria-label="{esc(PROMO['title'])}">{band}<div class="wrap">
+  <div class="promo-text"{' id="promo-offers"' if art_html else ''}>{head}<p>{esc(PROMO['text'])}</p></div>
+  <div class="promo-tiles">{''.join(promo_tile(k, src=src, eager=True) for k in items)}</div>
+</div></section>
+'''
+
+def promo_coll_offers(k):
+    # collection page, under the hero: only this collection's offers
+    if not PROMO: return ''
+    items = [x for x in PROMO['items'] if x in COLL[k]['products'] and promo_offer(x)]
+    if not items: return ''
+    text = '; '.join(f'{P[x]["short"]}: {(PROMO.get("strip", {}).get(x) or (promo_offer(x)[0],))[0]}' for x in items) + f'. Through {PROMO["ends"]}; prices at checkout apply.'
+    cls = (' ' + PROMO['theme'] if PROMO.get('theme') else '') + ' en'
+    return f'''<section class="promo-banner series{cls}"><div class="wrap">
+  <div class="promo-text"><span class="promo-eyebrow">{esc(PROMO['eyebrow'])}</span><h2 class="promo-title">{esc(PROMO['title'])}</h2><p>{esc(text)}</p></div>
+  <div class="promo-tiles">{''.join(promo_tile(x, src='coll_promo') for x in items)}</div>
+</div></section>
+'''
+
+def pdp_promo_strip(slug):
+    # phones: offer strip at the top of the product page; tapping it scrolls to the buy box and picks the offer size (main.js)
+    o = promo_offer(slug)
+    if not o: return ''
+    text, pick = PROMO.get('strip', {}).get(slug) or (o[0], None)
+    dp = f' data-pick="{esc(pick)}"' if pick else ''
+    return (f'<a class="pdp-promo" href="#buy"{dp}><span class="pp-t">{PROMO["icon"]} {esc(PROMO["label"])} | {esc(text)}</span>'
+            f'<span class="pp-s">Through {PROMO["ends"]} · Shop now ›</span></a>')
+
+def post_promo(p):
+    # guides: offers for the products the guide mentions (most mentions first), plus any offer in the guide's collection; eye patches lead
+    if not PROMO: return ''
+    counts = {k: len(re.findall(r, p['body'])) for k, r in PROMO.get('match', {}).items() if promo_offer(k)}
+    ks = sorted([k for k, n in counts.items() if n], key=lambda k: -counts[k])
+    ks += [k for k in PROMO['items'] if k not in ks and promo_offer(k) and P[k]['coll'] == p.get('collection')]
+    if not ks: return ''
+    lead = PROMO['items'][0]
+    if lead in ks: ks = [lead] + [k for k in ks if k != lead]
+    lis = ''.join(f'<li><a href="{L(ppath(k))}">{esc(promo_offer(k)[1])}</a></li>' for k in ks)
+    return f'<div class="post-promo"><b>{PROMO["icon"]} {esc(PROMO["title"])}, through {PROMO["ends"]}</b><ul>{lis}</ul><small>Prices at checkout apply.</small></div>'
+
 def build_home(B):
     path = 'en/index.html'
     colls = ''.join(coll_card(k) for k in COLL_ORDER)
@@ -867,7 +1021,7 @@ def build_home(B):
              ("Poria", 'poria', "A fungus that grows on pine roots, found in many classical formulas as the herb that keeps tonic blends balanced.", 'calmoon', '')]
     herb_cards = ''.join(f'<div class="ing has-pic"><div class="ing-pic"><img src="{ing_img(key)}" alt="{esc(n)}" loading="lazy"></div><h3>{esc(n)}</h3><p>{esc(t)}</p><a class="herb-in" href="{L(ppath(s))}">Found in {esc(P[s]["short"])} →</a></div>' for n, key, t, s, _ in herbs)
     body = f'''
-<section class="hero"><div class="wrap">
+{promo_banner(art=True)}<section class="hero"><div class="wrap">
   <div><span class="eyebrow">WiseQuest herbal formulas · developed with Dr. Huang</span>
     <h1>Chinese herbal formulas, <em>made for modern routines</em></h1>
     <p class="lead">Six everyday collections — eyes, teeth &amp; gums, energy, sleep, skin and digestion — built on classical botanical formulas, made in the USA and Japan, third-party tested, with every ingredient on the label. No mystique and no miracle claims: just steady, daily support.†</p>
@@ -964,7 +1118,7 @@ def build_collections(B):
     <ul class="hero-trust"><li>Full ingredient lists</li><li>Third-party tested</li><li>Honest about who should skip it</li></ul></div>
   <div class="hero-visual {'contain' if 'product-shot' in c['photo'] else 'photo'}"><img src="{c['photo']}" alt="{esc(c['name'])} — WiseQuest" width="1200" height="900" fetchpriority="high"></div>
 </div></section>
-<section class="sec"><div class="wrap">
+{promo_coll_offers(k)}<section class="sec"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">Sound familiar?</span><h2>Who this collection is for</h2></div>
   <div class="grid-2" style="align-items:start">
     <ul class="hero-trust" style="display:grid;gap:12px;margin:0;font-size:16px">{sits}</ul>
@@ -997,7 +1151,7 @@ def build_collections_index(B):
     path = 'en/collections/index.html'
     cards = ''.join(coll_card(k) for k in COLL_ORDER)
     body = f'''
-<section class="hero"><div class="wrap" style="grid-template-columns:1fr"><div>
+{promo_banner(art=True, src='collections_promo')}<section class="hero"><div class="wrap" style="grid-template-columns:1fr"><div>
   <div class="crumbs"><a href="{L('en/index.html')}">Home</a><span>›</span><span>Shop by concern</span></div>
   <span class="eyebrow">Shop by concern · {len(PRODUCT_ORDER)} products</span><h1>Six everyday needs, one approach</h1>
   <p class="lead" style="max-width:760px">Eye Health, Teeth &amp; Gums, Energy &amp; Vitality, Sleep, Skin Health and Digestive Comfort. Each collection works on its own, and they pair well together. Not sure where to start? Take the 30-second quiz.</p>
@@ -1019,8 +1173,9 @@ def build_products(B):
             best_label, best_price = next(((n, pr) for n, pr, t, b in p['variants'] if b), tuple(p['variants'][0][:2]))
             url = cart(slug, best_label)
             variants = ('<fieldset class="variants pick"><legend>Choose a size</legend>' + ''.join(
-                f'<label class="{"best" if best else ""}"><input type="radio" name="v-{slug}" value="{esc(n)}" data-href="{cart(slug, n)}" data-vid="{vid(slug, n)}" data-price="{pr}"{" checked" if best else ""}>'
-                f'<span>{esc(n)}{(" <span class=tag>· " + esc(t) + "</span>") if t else ""}</span><b>{pr}</b></label>' for n, pr, t, best in p['variants']) + '</fieldset>')
+                f'<label class="{"best" if best else ""}"><input type="radio" name="v-{slug}" value="{esc(n)}" data-href="{cart(slug, n)}" data-vid="{vid(slug, n)}" data-price="{pr}"{" checked" if best else ""}'
+                f'{" data-promo-only" if n in PROMO_ONLY.get(slug, ()) else ""}{" data-off-default" if OFF_DEFAULT.get(slug) == n else ""}>'
+                f'<span>{esc(n)}{vtag(t)}</span><b>{pr}</b></label>' for n, pr, t, best in p['variants']) + '</fieldset>')
         else:
             best_label, best_price, url, variants = '', price_s(p['price']), cart(slug), ''
         dv = f' data-variant="{esc(best_label)}"' if picker else ''
@@ -1038,15 +1193,18 @@ def build_products(B):
         kind_label = 'Dietary supplement' if p['kind'] == 'supplement' else 'Cosmetic'
         ld = json.dumps({"@context": "https://schema.org", "@type": "Product", "name": p['name'], "image": p['og'], "description": p['desc'].replace('†', ''), "brand": {"@type": "Brand", "name": "WiseQuest"}, "url": B.page_url(path),
                          "offers": offers_ld(slug)}, ensure_ascii=False)
+        o = promo_offer(slug)
+        promo_line = (f'<div class="promo-line">{PROMO["icon"]} {esc(PROMO["label"])} | {esc(o[1])}<small>Through {PROMO["ends"]}. Prices at checkout apply.</small></div>') if o else ''
         body = f'''
-<section class="pdp"><div class="wrap">
+{pdp_promo_strip(slug)}<section class="pdp"><div class="wrap">
   <div class="gallery contain"><img src="{p['image']}" alt="{esc(p['name'])}" width="1200" height="800" fetchpriority="high"></div>
   <div>
     <div class="crumbs"><a href="{L('en/index.html')}">Home</a><span>›</span><a href="{L(cpath(k))}">{c['name']}</a><span>›</span><span>{esc(p['short'])}</span></div>
     <span class="series-tag s-{k}"><span class="dot"></span>{c['name']} · {kind_label}</span>
     <h1>{esc(p['name'])}</h1><div class="en">{esc(p['line'])} · {esc(p['made'])}</div>
     <div class="hook">{esc(p['hook'])}</div>
-    <div class="buybox">
+    <div class="buybox" id="buy">
+      {promo_line}
       <div class="row"><div class="price">{price_html(p)}<small>{esc(p['price_note'])} · USD</small></div>{f'<span class="badge {p["badge"][0]}">{p["badge"][1]}</span>' if p.get('badge') else ''}</div>
       {variants}
       {main_btn}
@@ -1083,7 +1241,7 @@ def build_products(B):
   <div class="pgrid">{cross}</div>
 </div></section>
 {journey('product', product=slug)}
-<div class="buybar"><div class="wrap"><div class="t"><span class="price">{best_price}</span><span class="bb-name">{esc(p['short'])}{(' · ' + esc(best_label)) if picker else (' · ' + esc(p['price_note']))}</span></div><button type="button" class="btn btn-primary add-cart" data-add="{best_vid}" data-product="{slug}" data-src="buybar">Add to cart</button></div></div>
+<div class="buybar"><div class="wrap"><div class="t"><span class="price">{best_price}</span>{f'<span class="bb-promo">{PROMO["icon"]} {esc(o[0])}</span>' if o else ''}<span class="bb-name">{esc(p['short'])}{(' · ' + esc(best_label)) if picker else (' · ' + esc(p['price_note']))}</span></div><button type="button" class="btn btn-primary add-cart" data-add="{best_vid}" data-product="{slug}" data-src="buybar">Add to cart</button></div></div>
 <script type="application/ld+json">{faq_ld(p['faq'])}</script>
 <script type="application/ld+json">{ld}</script>
 '''
@@ -1102,7 +1260,7 @@ def build_products_index(B):
 </div></section>
 '''
     body = f'''
-<section class="hero"><div class="wrap" style="grid-template-columns:1fr"><div>
+{promo_banner(art=True, src='products_promo')}<section class="hero"><div class="wrap" style="grid-template-columns:1fr"><div>
   <div class="crumbs"><a href="{L('en/index.html')}">Home</a><span>›</span><span>All products</span></div>
   <span class="eyebrow">All products · {len(PRODUCT_ORDER)}</span><h1>The whole WiseQuest line, on one page</h1>
   <p class="lead" style="max-width:760px">Grouped by concern. “Details” shows the full ingredient list, directions and FAQs; “Add to cart” lets you check out several products together at the official store. Prices in USD; prices at checkout apply.</p>
@@ -1157,7 +1315,7 @@ def build_guides(B):
   <div class="article-cover en-cover"><img src="{cover(p)}" alt="{esc(p['title'])}" width="1200" height="675" fetchpriority="high"></div>
   <div class="article-layout">
     <article class="article">
-      {scroll_tables(p['body'])}
+      {post_promo(p)}{scroll_tables(p['body'])}
       <div class="disc-inline"><b>Disclaimer:</b> This guide is general information, not medical advice. The products mentioned are dietary supplements or cosmetics, not medicines, and are not intended to diagnose, treat, cure or prevent any disease. Descriptions of traditional Chinese medicine explain traditional use. Individual experiences vary; if you're pregnant or nursing, take medication or have a health concern, talk to your doctor first.</div>
     </article>
     <aside class="aside">
