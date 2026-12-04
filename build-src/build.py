@@ -1446,9 +1446,9 @@ def promo_more(rel, skip):
     head=f'更多{PROMO.get("label","優惠")}' if skip else f'{len(others)} 項{PROMO.get("label","優惠")}'
     return f'<div class="promo-more"><span class="promo-more-h">{head}<small>至 {PROMO["ends"]} 止</small></span><div class="promo-chips">{chips}</div></div>'
 
-def promo_tile(slug, rel, src='promo', eager=False):
-    # 一項優惠的卡片（首頁優惠區、系列頁優惠區共用）
-    p=PRODUCTS[slug]; o=promo_offer(slug); det=PROMO.get('detail',{}).get(slug)
+def promo_tile(slug, rel, src='promo', eager=False, href=None):
+    # 一項優惠的卡片（首頁優惠區、系列頁優惠區、海外頁共用）；href：產品頁網址（預設主站產品頁）
+    p=PRODUCTS[slug]; o=promo_offer(slug); det=PROMO.get('detail',{}).get(slug); u=href or f'{rel}products/{slug}.html'
     pick=(PROMO.get('strip',{}).get(slug) or ('',None))[1]  # 活動規格（例如眼貼 6 盒）：按鈕直接把它加入購物車
     if det:
         lazy='' if eager else ' loading="lazy"'  # 首頁／全部產品頁的優惠區在首屏：不延遲載入
@@ -1460,9 +1460,9 @@ def promo_tile(slug, rel, src='promo', eager=False):
         img=f'<img src="{promo_img(slug) or p["image"]}" alt="{esc(p["name"])} 特價" class="promo">'
         mid=f'<div class="promo-price">{price_str(p,with_compare=True)}{f"<span class=promo-off>{off}% OFF</span>" if off else ""}</div>'
     return f'''<div class="promo-tile">
-      <a class="promo-pic" href="{rel}products/{slug}.html">{img}</a>
-      <div class="promo-info"><b><a href="{rel}products/{slug}.html">{esc(p['name'])}</a></b>{mid}
-      <div class="promo-cta"><a class="btn btn-ghost btn-sm" href="{rel}products/{slug}.html">了解產品</a>{add_btn(slug,'加入購物車','btn btn-primary btn-sm',vid=cart_vid(slug,pick) if pick and cart_addable(slug) else None,src=src,alt_label='立即搶購')}</div></div>
+      <a class="promo-pic" href="{u}">{img}</a>
+      <div class="promo-info"><b><a href="{u}">{esc(p['name'])}</a></b>{mid}
+      <div class="promo-cta"><a class="btn btn-ghost btn-sm" href="{u}">了解產品</a>{add_btn(slug,'加入購物車','btn btn-primary btn-sm',vid=cart_vid(slug,pick) if pick and cart_addable(slug) else None,src=src,alt_label='立即搶購')}</div></div>
     </div>'''
 
 def promo_series_offers(k, rel):
@@ -1481,9 +1481,9 @@ def promo_series_offers(k, rel):
 </div></section>
 '''
 
-def promo_art(rel):
-    # 活動主視覺（PROMO['art']）：手機用直式圖，其餘用寬版圖；點了捲到下方的優惠產品
-    a=(PROMO or {}).get('art')
+def promo_art(rel, a=None):
+    # 活動主視覺（PROMO['art']；a＝另一張，例如海外版）：手機用直式圖，其餘用寬版圖；點了捲到下方的優惠產品
+    a=a or (PROMO or {}).get('art')
     if not a: return ''
     d=a['desktop']; m=a['mobile']
     ss=lambda v, ext: f'{rel}img/{v["base"]}-{v["sm"]}.{ext} {v["sm"]}w, {rel}img/{v["base"]}-{v["w"]}.{ext} {v["w"]}w'
@@ -2620,6 +2620,41 @@ def ov_promo_box(k, rel, slugs):
     lis=''.join(f'<li><a href="{ov_href(k,rel,f"{s}.html")}">{esc(promo_offer(s)[1])}</a></li>' for s in ks)
     return f'<div class="post-promo"><b>{PROMO.get("icon","")} {esc(PROMO["title"])}（至 {PROMO["ends"]} 止）</b><ul>{lis}</ul><small>活動至 {PROMO["ends"]} 止；實際優惠以官方商店結帳頁為準。</small></div>'
 
+# 海外版活動主視覺（build-src/covers/ov-holiday-banner.swift 產生；圖上寫了這一檔的優惠，PROMO 換檔時要重畫或改成 None）
+# 主站那張有膠囊，海外頁不能用
+OV_PROMO_ART = dict(alt='WiseQuest 年末限時活動：聖誕・元旦限時優惠，眼貼買 6 盒送眼霜、精華液第 2 瓶半價，活動至 1/5 止',
+                    desktop=dict(base='holiday-sale-ov-wide', sm=1200, w=2400, h=800),
+                    mobile=dict(base='holiday-sale-ov-mobile', sm=750, w=1080, h=1350))
+def ov_promo_items(slugs):
+    return [x for x in (PROMO or {}).get('items',[]) if x in slugs and promo_offer(x)]
+def ov_promo_text(items):
+    short=lambda x: (PROMO.get('strip',{}).get(x) or (re.sub(r'^[A-Za-z]+ ','',PRODUCTS[x]['name'])+promo_offer(x)[0],))[0]
+    return f'{"、".join(short(x) for x in items)}，活動至 {PROMO["ends"]} 止；實際價格以官方商店結帳頁為準。'
+def ov_promo_banner(k, rel):
+    # 總覽頁頂部：活動主視覺（淺金色帶）＋活動產品卡（綠底），同主站首頁；活動結束後由 CSS 隱藏
+    items=ov_promo_items(OV_ORDER)
+    if not items: return ''
+    art=promo_art(rel, OV_PROMO_ART) if OV_PROMO_ART else ''
+    tiles=''.join(promo_tile(x, rel, src='ov_promo', eager=True, href=ov_href(k,rel,f'{x}.html')) for x in items)
+    cls=' stack'+(' '+PROMO['theme'] if PROMO.get('theme') else '')+(' has-art' if art else '')
+    head='' if art else f'<span class="promo-eyebrow">{esc(PROMO["eyebrow"])}</span><p class="promo-title">{esc(PROMO["title"])}</p>'
+    band=f'<div class="promo-art-band"><div class="wrap">\n  {art}</div></div>' if art else ''
+    return f'''<section class="promo-banner{cls}">{band}<div class="wrap">
+  <div class="promo-text" id="promo-offers">{head}<p>{esc(ov_promo_text(items))}</p></div>
+  <div class="promo-tiles">{tiles}</div>
+</div></section>
+'''
+def ov_series_promo(k, rel, sk):
+    # 系列頁頁首下方：這個系列正在特價的產品（同主站系列頁）
+    items=ov_promo_items(OV_SERIES[sk]['products'])
+    if not items: return ''
+    cls=' '+PROMO['theme'] if PROMO.get('theme') else ''
+    return f'''<section class="promo-banner series{cls}"><div class="wrap">
+  <div class="promo-text"><span class="promo-eyebrow">{esc(PROMO['eyebrow'])}</span><h2 class="promo-title">{esc(PROMO['title'])}</h2><p>{esc(ov_promo_text(items))}</p></div>
+  <div class="promo-tiles">{''.join(promo_tile(x, rel, src='ov_series_promo', href=ov_href(k,rel,f'{x}.html')) for x in items)}</div>
+</div></section>
+'''
+
 def ov_product_page(k, o, slug):
     rel='../'; c=OV_COPY[slug]; p=ov_p(slug); sk=OV_SERIES_OF[slug]; s=OV_SERIES[sk]
     b=pdp_buy(p,slug); picker=b['picker']; pr=price_str(p, with_compare=True)
@@ -2697,9 +2732,8 @@ def ov_series_page(k, o, sk):
     <ul class="hero-trust"><li>外用保養品</li><li>成分完整列出</li><li>寄送{o['area_s']}</li></ul></div>
   <div class="hero-visual"><img src="{s['img']}" alt="{esc(s['name'])}" width="800" height="800" fetchpriority="high"></div>
 </div></section>
-<section class="sec" id="products"><div class="wrap">
+{ov_series_promo(k, rel, sk)}<section class="sec" id="products"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">{s['name']} · 產品</span><h2>怎麼選、怎麼用</h2><p class="lead">價格為美元（USD），點「加入購物車」可以和其他產品一起到官方商店結帳；點「了解」看完整成分、用法與常見問題。</p></div>
-  {ov_promo_box(k, rel, s['products'])}
   <div class="pgrid">{cards}</div>
   {f'<div style="margin-top:clamp(28px,4vw,44px)">{ov_trial_box(k, rel, "ov_series_trial")}</div>' if 'eye-patches' in s['products'] else ''}
 </div></section>
@@ -2768,16 +2802,16 @@ def ov_hub(k, o):
     series=''.join(ov_series_card(k,sk,rel) for sk in OV_SERIES)
     guides=''.join(ov_post_card(k,q,rel) for q in OV_POSTS[:6])
     trial=add_btn('eye-patches-trial','先試 $6 兩晚眼貼體驗裝','btn btn-primary',src='ov_hub')
+    promo=ov_promo_banner(k, rel)
     body=f'''
-<section class="hero"><div class="wrap">
+{promo}<section class="hero"><div class="wrap">
   <div><span class="eyebrow">WiseQuest 草本外用保養 · 寄送{o['area']}</span>
     <h1>睡前一段清涼，每天一點滋潤</h1>
     <p class="lead">日本製草本冷敷眼貼，加上眼霜、舒緩修護霜與煥顏精華液。全部在 WiseQuest 官方商店安全結帳，寄送{o['ship_to']}；兩晚眼貼體驗裝單獨訂購全球免運。</p>
     <div class="hero-cta">{trial}<a class="btn btn-ghost" href="{ov_href(k,rel,'eye-patches.html')}">看草本冷敷眼貼</a></div>
     <ul class="hero-trust"><li>日本・美國製造</li><li>成分完整列出</li><li>30 天內未拆封可退</li></ul></div>
-  <div class="hero-visual"><img src="{PRODUCTS['eye-patches']['image']}" alt="WiseQuest 草本冷敷眼貼" width="800" height="800" fetchpriority="high"></div>
+  <div class="hero-visual"><img src="{PRODUCTS['eye-patches']['image']}" alt="WiseQuest 草本冷敷眼貼" width="800" height="800"{'' if promo else ' fetchpriority="high"'}></div>
 </div></section>
-{f'<section class="sec-tight"><div class="wrap">{ov_promo_box(k, rel, OV_ORDER)}</div></section>' if ov_promo_box(k, rel, OV_ORDER) else ''}
 <section class="sec"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">兩個系列</span><h2>從眼周，或從肌膚開始</h2></div>
   <div class="grid-2">{series}</div>
