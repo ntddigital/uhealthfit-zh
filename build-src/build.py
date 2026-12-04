@@ -111,7 +111,7 @@ SHOPIFY_PRODUCTS = {
 FREE_SHIP = {'eye':79, 'other':200}
 EYE_PATCH_SLUGS = ('eye-patches','eye-patches-trial')
 # 產品頁規格下方的每晚成本（一般版；活動期間另見 PROMO['per_night']）。眼貼每晚 6 片、1 盒 60 片 = 10 晚
-PER_NIGHT = {'eye-patches':'以每晚 6 片計算：1 盒約 $3.00／晚、3 盒約 $2.80、6 盒約 $2.70、9 盒約 $2.60。'}
+PER_NIGHT = {'eye-patches':'以每晚 6 片計算：1 盒約 $2.99／晚、3 盒約 $2.80、6 盒約 $2.70、9 盒約 $2.60。'}
 
 # ───────────────────────────── 資料 ─────────────────────────────
 SERIES = {
@@ -178,8 +178,8 @@ PRODUCTS = {
    long='一天盯著螢幕十個小時之後，眼睛需要的不只是「這一刻舒服一點」，而是一段真正的休息。草本冷敷眼貼貼在內眼角、外眼角與下眼瞼下方的肌膚上，菊花、決明子、石斛、當歸等九味草本，加上帶來清涼感的冰片與薄荷，透過肌膚緩緩釋放，在你睡著的時候陪著眼睛。',
    herbs='菊花、決明子、石斛、木賊草、葛根、黃耆、川芎、當歸、五味子（九味草本）＋冰片、薄荷（清涼成分）', actives='—（純草本配方）', made='日本製造', form='外用透皮冷敷眼貼', spec='1 盒 60 片（每晚 6 片，約 10 晚）；體驗裝 12 片（約兩晚）',
    usage='清潔眼周後，睡前貼於內眼角、外眼角與下眼瞼下方，建議每晚 6 片，約 30 分鐘或整晚；早上撕下。第一次使用可先從 2 片開始；白天可用 2–4 片做短暫放鬆。', caution='僅供外用；首次使用前先做局部皮膚測試；孕婦請勿使用；如有不適請停止使用。',
-   price=29.99, price_note='1 盒 60 片 · 約 10 晚', handle='草本冷敷眼貼-十天包裝-贈試用裝一袋-價值-5',
-   variants=[('兩晚體驗裝（12 片）','$6.00','先試再決定',False),('1 盒 · 60 片','$29.99','約 10 晚',False),('3 盒 · 一個月組','$84.00','推薦入門',True),('6 盒 · 兩個月組','$162.00','',False),('9 盒 · 三個月組','$234.00','單片成本最低',False)],
+   price=29.90, price_note='1 盒 60 片 · 約 10 晚', handle='草本冷敷眼貼-十天包裝-贈試用裝一袋-價值-5',
+   variants=[('兩晚體驗裝（12 片）','$6.00','先試再決定',False),('1 盒 · 60 片','$29.90','約 10 晚',False),('3 盒 · 一個月組','$84.00','推薦入門',True),('6 盒 · 兩個月組','$162.00','',False),('9 盒 · 三個月組','$234.00','單片成本最低',False)],
    trial_handle='試用裝-2日份-wise-quest-草本冷敷眼貼',
    yes=['每天盯螢幕超過 8 小時的上班族與學生','睡前習慣滑手機、想讓眼睛好好休息的人','想先用 $6 試兩晚再決定的人'], no=['孕婦','眼周肌膚有傷口或正在發炎者','對配方任一成分過敏者'],
    faq=[('會進到眼睛裡嗎？','不會。眼貼貼在眼周肌膚上，不入眼。日本製造、不含防腐劑，過敏回報極少（依品牌內部客服紀錄）。'),('白天可以用嗎？','可以。白天用 2–4 片做一次螢幕空檔的輕量護理；睡前再貼滿。白天不方便貼時，可以改用草本舒緩修護眼霜。'),('為什麼建議睡前使用？','因為這是最容易用滿完整配戴時間的時段：眼貼成為睡前放鬆的一部分，隔天早上再取下即可。白天也可以用，當作一段較短的清涼小歇。'),('剛貼上會泛淚嗎？','部分人剛貼上會泛淚，通常很快緩解，若持續不適請停用。'),('戴隱形眼鏡的人可以用嗎？','可以，請先取下隱形眼鏡再貼。通勤族、學生、長輩、整天看螢幕的人都適合，任何想為眼周留一段清涼、放鬆時光的人都可以使用。'),('可以和眼藥水一起用嗎？','可以，只要稍微錯開時間：建議點完眼藥水約 30 分鐘後再貼，讓眼藥水先吸收。正在使用醫師開立的眼藥，請先諮詢醫師。'),('會過敏嗎？','配方不含防腐劑、力求溫和，但任何草本成分都可能讓部分人的肌膚起反應。首次使用前，請先在前臂內側做 24 小時貼膚測試；肌膚容易敏感的人更應如此。'),('多久會有感覺？','多數人在使用時就能感受到清涼放鬆；整體的舒適感會隨著持續使用慢慢累積，效果因人而異。'),('體驗裝多少錢？','兩晚體驗裝 12 片 $6，是最低門檻的開始；實際金額與運費以官方商店結帳頁為準。')],
@@ -204,7 +204,7 @@ PRODUCTS = {
    herbs='枸杞、菊花、決明子、山藥、茯苓、當歸、黃芪（七味）', actives='—（純草本複方）', made='美國製造', form='全植物膠囊（全素）', spec='180 粒／瓶 ≈ 1 個月',
    usage='每天 2 次、每次 3 粒，隨餐服用，作為長期眼部健康管理的一部分。', caution='孕婦、哺乳期、服藥中或有健康疑慮者，使用前請諮詢醫師。',
    price=119, price_note='180 粒 · 約 1 個月', handle='wisquest-草本明目膠囊',
-   variants=[('1 瓶','$119','',True),('2 瓶','$226.10','',False),('3 瓶','$303.45','單瓶成本最低',False)], trial_handle=None,
+   variants=[('1 瓶','$119','',True),('2 瓶','$226','',False),('3 瓶','$303','單瓶成本最低',False)], trial_handle=None,
    yes=['已經在用眼貼、想「內外一起」的人','長時間用眼、想從內在支持眼睛長期健康的人','偏好全素、成分公開的草本配方'], no=['孕婦與哺乳期（請先諮詢醫師）','正在服用處方藥者（請先諮詢醫師）','對配方任一成分過敏者'],
    faq=[('膠囊和眼貼可以一起用嗎？','可以，這也是最完整的搭配。膠囊每天從內在支持，眼貼在睡前提供外部的清涼舒緩；兩者路徑不同，並不衝突。'),('一天要吃多少？','早餐後 3 粒、晚餐後 3 粒，每天共 6 粒（約 3,000 mg），一瓶 180 粒約 30 天。請隨餐服用，不要空腹。進入長期維持階段後，有些人會改為每天一次、每次 3 粒。'),('可以和眼藥水一起用嗎？','可以。膠囊隨餐服用即可，和眼藥水沒有時間上的衝突；若同時貼眼貼，建議點完眼藥水約 30 分鐘後再貼。正在使用醫師開立的眼藥，請先諮詢醫師。'),('和葉黃素可以一起吃嗎？','兩者角度不同。是否同時使用請先與醫師或藥師討論。'),('服用前需要知道什麼？','膠囊採用食品級草本成分，於美國 GMP 工廠生產，並經第三方檢測。正在服用抗凝血藥物（如華法林）、孕期或哺乳期、已知對植物過敏者，請先諮詢醫師並核對成分表；未滿 18 歲、兩週內計畫進行眼部手術者不建議使用。'),('可以取代眼鏡或隱形眼鏡嗎？','不能。LumiView 不是視力矯正工具，而是日常的護眼補充品；需要配戴眼鏡的人仍然需要配戴，也請定期做眼科檢查。'),('需要一直吃嗎？','LumiView 是日常養護，建議規律使用；用量與使用時間可以依自己的狀況，和醫師或藥師討論調整。'),('素食者可以吃嗎？','可以。全植物膠囊，全素。')],
    image=shop_img('files/ChatGPT_Image_2026_3_29_12_19_42.png?v=1776262574'), cross=['eye-patches','eye-cream','eye-care-trio']),
@@ -917,7 +917,7 @@ def cart_variants(slug):
     return [(p['price_note'],float(p['price']),ids['default'],'',True)]
 
 def cart_vid(slug, label=None):
-    # 指定規格名稱就用它；沒指定時用和卡片顯示價格相同的規格（例如眼貼 1 盒 $29.99），看不到規格的地方才不會加入意料外的組合
+    # 指定規格名稱就用它；沒指定時用和卡片顯示價格相同的規格（例如眼貼 1 盒 $29.90），看不到規格的地方才不會加入意料外的組合
     vs=cart_variants(slug); p=PRODUCTS[slug]
     if label: return next(v[2] for v in vs if v[0]==label)
     return next((v[2] for v in vs if p.get('price') is not None and abs(v[1]-float(p['price']))<0.005), vs[0][2])
@@ -1604,7 +1604,7 @@ def build_home():
 <section class="sec"><div class="wrap"><div class="offer-box">
   <div class="l"><span class="eyebrow">最低門檻的開始</span><h2>先試兩個晚上，再決定要不要走下去</h2><p>護眼系列的入口，是一包兩晚份的草本冷敷眼貼體驗裝——日本製造、不含防腐劑，剛好夠你感受它適不適合自己的睡前習慣。</p>
     <div class="big">$6<small> / 兩晚體驗裝</small></div>
-    <ul><li>日本製造 · 不入眼 · 不含防腐劑 · 過敏回報極少（依品牌內部客服紀錄）</li><li>喜歡再升級：1 盒 $29.99 · 3 盒一個月組 $84（推薦入門）</li><li>所有商品 30 天內未拆封可退</li></ul>
+    <ul><li>日本製造 · 不入眼 · 不含防腐劑 · 過敏回報極少（依品牌內部客服紀錄）</li><li>喜歡再升級：1 盒 $29.90 · 3 盒一個月組 $84（推薦入門）</li><li>所有商品 30 天內未拆封可退</li></ul>
     {add_btn('eye-patches-trial','$6 體驗裝加入購物車','btn btn-accent',src='home_trial',alt_label='以 $6 體驗兩晚')}</div>
   <div class="r"><img src="{shop_img('files/free-trial-package.jpg?v=1758563648',700)}" alt="WiseQuest 草本冷敷眼貼兩晚體驗裝" loading="lazy"></div>
 </div></div></section>
@@ -2973,7 +2973,7 @@ def build_overseas():
 
 def llms_txt():
     # /llms.txt：給 AI 搜尋與助理看的網站摘要（llmstxt.org 格式）。內容全部取自本檔與 build_en.py 的資料，價格、品名改了會跟著更新
-    def price(p): return f"${p['price']:g}" + ('起' if p.get('variants') else '') if p.get('price') else '組合價見官方商店'
+    def price(p): return price_str(p) + ('起' if p.get('variants') else '') if p.get('price') else '組合價見官方商店'  # price_str：$29.90、$119（:g 會寫成 $29.9）
     out=['# 優健堂 UHealthFit × WiseQuest','',
          '> us.uhealthfit.com 是 WiseQuest 草本保健系列的介紹網站，由優健堂 UHealthFit（Uhealth Trading Inc.，美國紐約州）經營：六大日常養護系列、產品說明與選購指南，繁體中文為主，另有英文頁（/en/）。配方由中國中西醫結合執業醫師黃醫師研發。',
          '','本站負責介紹與選購說明；購買在官方商店完成（中文頁到 zh.uhealthfit.com，英文頁到 uhealthfit.com）。膠囊類為膳食補充劑，乳霜、精華液與眼貼為日常保養品，都不是藥品，不能診斷、治療或預防任何疾病；價格以官方商店結帳頁為準。客服信箱：service@uhealthfit.com。','',
@@ -2992,7 +2992,7 @@ def llms_txt():
     if en:
         out+=['','## English pages',f"- [Home]({page_url('en/index.html')}): WiseQuest herbal formulas explained for US readers; checkout at uhealthfit.com"]
         out+=[f"- [{en.COLL[k]['name']}]({page_url(en.cpath(k))}): {en.COLL[k]['h1']}" for k in en.COLL_ORDER]
-        out+=[f"- [{en.P[s]['name']}]({page_url(en.ppath(s))}): {en.P[s]['hook'].replace('†','')} (${en.P[s]['price']:g})" for s in en.PRODUCT_ORDER]
+        out+=[f"- [{en.P[s]['name']}]({page_url(en.ppath(s))}): {en.P[s]['hook'].replace('†','')} ({price_str(en.P[s])})" for s in en.PRODUCT_ORDER]
         out+=[f"- [{p['title']}]({page_url(en.gpath(p['slug']))}): {p['description']}" for p in en.POSTS]
         out+=[f"- [Our approach to herbs]({page_url('en/approach.html')}): how the Chinese herbal tradition is used here, in plain terms",
               f"- [FAQ]({page_url('en/faq.html')}): product types, ordering, shipping and returns"]
