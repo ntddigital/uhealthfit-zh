@@ -754,7 +754,8 @@ def nav(active=''):
   <div class="wrap">
     <a class="brand" href="{L('en/index.html')}" aria-label="UHealthFit home"><img src="{LOGO_EN}" alt="UHealthFit" width="139" height="26" style="height:26px"></a>
     <nav aria-label="Main"><ul class="nav-links">
-      <li>{a(L('en/collections/index.html'), 'Shop by concern', 'collections')}<div class="dd">{dd}</div></li>
+      <li>{a(L('en/index.html'), 'Home', 'home')}</li>
+      <li>{a(L('en/collections/index.html'), 'Collections', 'collections')}<div class="dd">{dd}</div></li>
       <li>{a(L('en/products/index.html'), 'Products', 'products')}<div class="dd dd-prod">{dd_prod}</div></li>
       <li>{a(L('en/guides/index.html'), 'Guides', 'guides')}</li>
       <li>{a(L('en/quiz.html'), 'Quiz', 'quiz')}</li>
@@ -766,7 +767,7 @@ def nav(active=''):
   </div>
   <div class="mobile-menu"><div class="wrap">
     <a href="{L('en/index.html')}">Home</a>
-    <a href="{L('en/collections/index.html')}">Shop by concern</a><div class="sub">{mob_sub}</div>
+    <a href="{L('en/collections/index.html')}">Collections</a><div class="sub">{mob_sub}</div>
     <details class="mm-dd"><summary>Products</summary><div class="sub">{mob_prod}<a class="sub-all" href="{L('en/products/index.html')}">All products →</a></div></details>
     <a href="{L('en/guides/index.html')}">Guides</a><a href="{L('en/quiz.html')}">30-second quiz</a><a href="{L('en/approach.html')}">Our approach to herbs</a><a href="{L('en/about.html')}">About</a><a href="{L('en/faq.html')}">FAQ</a>
     <a href="__ALT__" hreflang="zh-Hant" lang="zh-Hant">中文網站</a>
@@ -789,7 +790,7 @@ def footer(B):
 {disclaimer()}
 <footer class="site"><div class="wrap">
   <div><img class="logo" src="/{B.LOGO_WHITE}" alt="UHealthFit" width="146" height="26"><p>A tradition-meets-science wellness platform, and the online home of WiseQuest.</p><p style="margin-top:10px">Uhealth Trading Inc.<br>90 North St, Suite D, Middletown, NY 10940, USA<br><a href="mailto:service@uhealthfit.com">service@uhealthfit.com</a></p><div class="pay">{pays}</div></div>
-  <div><h4>Shop by concern</h4><ul>{colls}</ul></div>
+  <div><h4>Collections</h4><ul>{colls}</ul></div>
   <div><h4>Learn</h4><ul><li><a href="{L('en/guides/index.html')}">Guides</a></li><li><a href="{L('en/approach.html')}">Our approach to herbs</a></li><li><a href="{L('en/about.html')}#dr-huang">Meet Dr. Huang</a></li><li><a href="{L(ppath('eye-patches-trial'))}">Try eye patches: 2 nights for $6</a></li><li><a href="__ALT__" hreflang="zh-Hant" lang="zh-Hant">中文網站</a></li></ul></div>
   <div><h4>Shopping &amp; help</h4><ul><li><a class="ext" href="{SHOP}/collections">Official UHealthFit store</a></li><li><a class="ext" href="{SHOP}/policies/shipping-policy">Shipping</a></li><li><a class="ext" href="{SHOP}/policies/refund-policy">Returns</a></li><li><a class="ext" href="{SHOP}/policies/privacy-policy">Privacy</a></li><li><a class="ext" href="{SHOP}/policies/consumer-health-data">Consumer health data</a></li><li><a class="ext" href="{SHOP}/privacy-choices">Privacy choices</a></li><li><a class="ext" href="{SHOP}/policies/terms-of-service">Terms</a></li><li><button type="button" class="cc-open">Cookie settings</button></li></ul></div>
   <div class="copy">© 2026 Uhealth Trading Inc. All rights reserved. This site introduces the WiseQuest line; purchases are completed at the official UHealthFit store.</div>
@@ -1111,7 +1112,7 @@ def build_collections(B):
         supp = any(P[s]['kind'] == 'supplement' for s in c['products'])
         body = f'''
 <section class="hero"><div class="wrap">
-  <div><div class="crumbs"><a href="{L('en/index.html')}">Home</a><span>›</span><a href="{L('en/collections/index.html')}">Shop by concern</a><span>›</span><span>{c['name']}</span></div>
+  <div><div class="crumbs"><a href="{L('en/index.html')}">Home</a><span>›</span><a href="{L('en/collections/index.html')}">Collections</a><span>›</span><span>{c['name']}</span></div>
     <span class="series-tag s-{k}"><span class="dot"></span>{c['name']} · {esc(c['tag'])}</span>
     <h1>{esc(c['h1'])}</h1><p class="lead">{esc(c['lead'])}</p>
     <div class="hero-cta"><a class="btn btn-primary" href="#products">See the products</a>{f'<a class="btn btn-ghost" href="{L(gpath(ps[0]["slug"]))}">Read the buying guide</a>' if ps else ''}</div>
@@ -1152,8 +1153,8 @@ def build_collections_index(B):
     cards = ''.join(coll_card(k) for k in COLL_ORDER)
     body = f'''
 {promo_banner(art=True, src='collections_promo')}<section class="hero"><div class="wrap" style="grid-template-columns:1fr"><div>
-  <div class="crumbs"><a href="{L('en/index.html')}">Home</a><span>›</span><span>Shop by concern</span></div>
-  <span class="eyebrow">Shop by concern · {len(PRODUCT_ORDER)} products</span><h1>Six everyday needs, one approach</h1>
+  <div class="crumbs"><a href="{L('en/index.html')}">Home</a><span>›</span><span>Collections</span></div>
+  <span class="eyebrow">{len(COLL_ORDER)} collections · {len(PRODUCT_ORDER)} products</span><h1>Six everyday needs, one approach</h1>
   <p class="lead" style="max-width:760px">Eye Health, Teeth &amp; Gums, Energy &amp; Vitality, Sleep, Skin Health and Digestive Comfort. Each collection works on its own, and they pair well together. Not sure where to start? Take the 30-second quiz.</p>
   <div class="hero-cta"><a class="btn btn-primary" href="{L('en/quiz.html')}">Find your starting point</a><a class="btn btn-ghost" href="{L('en/products/index.html')}">See all products</a></div>
 </div></div></section>
