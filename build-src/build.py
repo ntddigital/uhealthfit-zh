@@ -2569,7 +2569,7 @@ def ov_footer(k, rel):
 </div></section>
 <footer class="site lp-foot"><div class="wrap">
   <div><img class="logo" src="{rel}{LOGO_WHITE}" alt="UHealthFit" width="146" height="26"><p style="margin-top:10px">Uhealth Trading Inc. · 90 North St, Suite D, Middletown, NY 10940, USA · <a href="mailto:service@uhealthfit.com">service@uhealthfit.com</a></p></div>
-  <div class="lp-foot-links"><a href="{ov_href(k,rel,'series/eye.html')}">眼周保養</a><a href="{ov_href(k,rel,'series/skin.html')}">肌膚保養</a><a href="{ov_href(k,rel,f'{OV_TRIAL}.html')}">兩晚體驗裝</a><a href="{ov_href(k,rel,'guides/index.html')}">選購指南</a><a href="{ov_href(k,rel,'faq.html')}">常見問題</a><a class="ext" href="{SHOP}/policies/refund-policy">退貨政策</a><a class="ext" href="{SHOP}/policies/privacy-policy">隱私權政策</a><a class="ext" href="{SHOP}/policies/terms-of-service">服務條款</a></div>
+  <div class="lp-foot-links"><a href="{ov_href(k,rel,'series/eye.html')}">眼周保養</a><a href="{ov_href(k,rel,'series/skin.html')}">肌膚保養</a><a href="{ov_href(k,rel,f'{OV_TRIAL}.html')}">兩晚體驗裝</a><a href="{ov_href(k,rel,'guides/index.html')}">選購指南</a><a href="{ov_href(k,rel,'faq.html')}">常見問題</a><a href="{ov_href(k,rel,'about.html')}">關於我們</a><a class="ext" href="{SHOP}/policies/refund-policy">退貨政策</a><a class="ext" href="{SHOP}/policies/privacy-policy">隱私權政策</a><a class="ext" href="{SHOP}/policies/terms-of-service">服務條款</a></div>
   <div class="copy">© 2026 Uhealth Trading Inc. 版權所有。購買於 WiseQuest 官方商店完成。</div>
 </div></footer>
 <button class="to-top" type="button" aria-label="回到頂端" hidden>↑</button>
@@ -2821,7 +2821,7 @@ def ov_faqs(o):
   ('體驗裝有購買限制嗎？','每個家庭限購一份，且不與其他優惠券或促銷活動疊加。'),
   ('有訂閱或自動續訂嗎？','沒有。所有產品都是單次購買，不會自動續訂，也不用辦取消。')],
  '關於我們':[
-  ('優健堂 UHealthFit 和 WiseQuest 是什麼關係？','優健堂 UHealthFit 是由美國紐約 Uhealth Trading Inc. 經營的健康與保養產品平台；WiseQuest 是平台上的草本保養品牌。本區介紹 WiseQuest 的四款外用保養品。'),
+  ('優健堂 UHealthFit 和 WiseQuest 是什麼關係？','優健堂 UHealthFit 是由美國紐約 Uhealth Trading Inc. 經營的健康與保養產品平台；WiseQuest 是平台上的草本保養品牌。本區介紹 WiseQuest 的四款外用保養品；品牌與公司資訊請見「關於我們」頁。'),
   ('有問題怎麼聯絡？','來信 service@uhealthfit.com，我們會盡快回覆。')],
     }
 def ov_faq_page(k, o):
@@ -2833,13 +2833,79 @@ def ov_faq_page(k, o):
   <span class="eyebrow">常見問題 · 寄送{o['area_s']}</span><h1>購買前，你可能想知道</h1>
   <p class="lead" style="max-width:760px">產品怎麼用、在哪裡製造、運費與幣別、怎麼結帳與退貨。找不到答案的話，來信 service@uhealthfit.com。</p>
 </div></div></section>
-<section class="sec" style="padding-top:0"><div class="wrap"><div class="faq-list">{groups}</div></div></section>
+<section class="sec" style="padding-top:0"><div class="wrap"><div class="faq-list">{groups}</div><p class="ov-faq-more">想多認識我們？<a href="{ov_href(k,rel,'about.html')}">看品牌介紹：產地、成分與公司資訊 →</a></p></div></section>
 <section class="sec bg-green-light"><div class="wrap" style="text-align:center">
   <div class="sec-head" style="margin-left:auto;margin-right:auto"><span class="eyebrow">下一步</span><h2>先試兩晚，或直接看四款產品</h2></div>
   <div class="hero-cta" style="justify-content:center">{add_btn(OV_TRIAL,'$6 兩晚眼貼體驗裝加入購物車','btn btn-primary',src='ov_faq')}<a class="btn btn-ghost" href="{ov_href(k,rel)}#products">看全部產品</a></div>
 </div></section>
 '''
     write(f'{k}/faq.html', ov_head(k,o,rel,'常見問題｜產品、運費、幣別與退貨','WiseQuest 外用草本保養常見問題：怎麼用、在哪裡製造、運費與幣別、怎麼結帳與退貨。','ov-faq')+ov_nav(k,o,rel,'faq')+body+ov_footer(k,rel))
+
+# 海外版品牌介紹（主站 about-us 以中醫與黃醫師為主軸；海外頁依 BRIEF_OV.md 另寫：不提醫師背書、不談中醫與研究、不放引言）
+OV_ABOUT_CARES=[
+ ('產地說清楚','草本冷敷眼貼在日本製造；草本舒緩修護眼霜的原料研發來自日本，在美國灌裝生產；舒緩修護霜與煥顏提升精華液在美國製造。'),
+ ('成分完整列出','每款產品頁都列出草本與其他成分、用法與注意事項。眼貼不含防腐劑；眼霜不含苯氧乙醇、化學防腐劑、人工香精、合成色素與酒精。'),
+ ('只寫感受得到的事','我們只寫貼上、擦上時感受得到的：清涼感、滋潤感，以及肌膚看起來的光澤。保養品就說保養品做得到的事；每個人的感受也不同。'),
+ ('從小份量開始','每款產品頁都寫清楚用量、順序與一瓶能用多久。眼貼可以先從 $6 兩晚體驗裝試起，單獨訂購全球免運，不必一次買大盒。'),
+]
+OV_ABOUT_HERBS=[
+ ('花草茶裡的熟面孔','菊花、決明子常見於花草茶，也常一起出現；五味子的名稱，來自它酸、甜、苦、辛、鹹五種味道。這幾味都在草本冷敷眼貼裡。'),
+ ('餐桌上常見的草本','當歸、人參、茯苓都是常見的傳統草本，也常用於燉湯。眼霜與煥顏提升精華液裡都有它們。'),
+ ('保養品裡的好搭檔','草本之外，再搭配透明質酸、胜肽、神經醯胺、維生素 E 等常見的保養成分，讓膚感更滋潤、好吸收。'),
+]
+def ov_about_page(k, o):
+    rel='../'
+    cares=''.join(f'<div class="card white"><div class="num">0{i+1}</div><h3>{esc(t)}</h3><p>{esc(d)}</p></div>' for i,(t,d) in enumerate(OV_ABOUT_CARES))
+    herbs=''.join(f'<div class="card"><h3>{esc(t)}</h3><p>{esc(d)}</p></div>' for t,d in OV_ABOUT_HERBS)
+    series=''.join(ov_series_card(k,sk,rel) for sk in OV_SERIES)
+    fp=' fetchpriority="high"'
+    pics=''.join(f'<a href="{ov_href(k,rel,f"{x}.html")}"><img src="{ov_p(x)["image"]}" alt="{esc(PRODUCTS[x]["name"])}" width="600" height="600"{"" if i else fp}></a>' for i,x in enumerate(OV_ORDER))
+    info=[('經營公司','Uhealth Trading Inc.（美國紐約）'),
+          ('公司地址','90 North St, Suite D, Middletown, NY 10940, USA'),
+          ('客服信箱','<a href="mailto:service@uhealthfit.com">service@uhealthfit.com</a>'),
+          ('購買方式','WiseQuest 官方商店安全結帳，支援 Visa、Mastercard、Apple Pay、Google Pay、PayPal、Shop Pay 等'),
+          ('寄送地區',f'{esc(o["ship_to"])}；兩晚眼貼體驗裝單獨訂購全球免運，正裝運費依寄送地區計算'),
+          ('價格與幣別','頁面價格為美元（USD）；實際金額、幣別與運費以結帳頁為準'),
+          ('出貨','工作日 48 小時內出貨'),
+          ('退貨','收到商品後 30 天內，未拆封、封條完整的商品可申請退貨')]
+    dl=''.join(f'<dt>{t}</dt><dd>{d}</dd>' for t,d in info)
+    body=f"""
+<section class="hero"><div class="wrap">
+  <div><div class="crumbs"><a href="{ov_href(k,rel)}">總覽</a><span>›</span><span>關於我們</span></div>
+    <span class="eyebrow">關於 WiseQuest · 寄送{o['area_s']}</span>
+    <h1>簡單、好上手的草本外用保養</h1>
+    <p class="lead">WiseQuest 是優健堂 UHealthFit 平台上的草本保養品牌；優健堂由美國紐約的 Uhealth Trading Inc. 經營。本區介紹 WiseQuest 的四款外用保養品：日本製草本冷敷眼貼，以及眼霜、舒緩修護霜與煥顏提升精華液，在官方商店安全結帳，寄送{o['ship_to']}。</p>
+    <div class="hero-cta"><a class="btn btn-primary" href="{ov_href(k,rel)}#products">看四款產品</a><a class="btn btn-ghost" href="{ov_href(k,rel,'faq.html')}">常見問題</a></div>
+    <ul class="hero-trust"><li>日本・美國製造</li><li>成分完整列出</li><li>30 天內未拆封可退</li></ul></div>
+  <div class="ov-about-pics">{pics}</div>
+</div></section>
+<section class="sec"><div class="wrap" style="max-width:860px">
+  <div class="sec-head"><span class="eyebrow">我們的想法</span><h2>好的保養，不必複雜</h2></div>
+  <p class="lead" style="font-size:17px">生活已經夠忙了：白天在螢幕前，晚上還在滑手機，換季時肌膚也跟著變得乾燥。保養不該再多一件麻煩事。</p>
+  <p class="lead" style="font-size:17px;margin-top:14px">所以我們只做幾款好上手的外用保養，把成分、用法、份量與價格寫清楚，讓它變成每天一段舒服的小習慣：睡前貼上眼貼、感受一陣清涼的半小時，或是早晚擦上修護霜的那一分鐘。</p>
+</div></section>
+<section class="sec bg-cream"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">我們在意的事</span><h2>四件事，每款產品都一樣</h2></div>
+  <div class="grid-4">{cares}</div>
+</div></section>
+<section class="sec"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">配方裡的草本</span><h2>很多是你早就認識的植物</h2><p class="lead">每款產品的完整成分，都列在各自的產品頁。</p></div>
+  <div class="grid-3">{herbs}</div>
+</div></section>
+<section class="sec bg-cream"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">兩個系列</span><h2>從眼周，或從肌膚開始</h2></div>
+  <div class="grid-2">{series}</div>
+</div></section>
+<section class="sec"><div class="wrap">
+  <div class="sec-head"><span class="eyebrow">公司與購買資訊</span><h2>誰在經營、怎麼買、怎麼退</h2></div>
+  <dl class="ov-info">{dl}</dl>
+</div></section>
+<section class="sec bg-green-light"><div class="wrap" style="text-align:center">
+  <div class="sec-head" style="margin-left:auto;margin-right:auto"><span class="eyebrow">下一步</span><h2>先試兩晚，再決定要不要買大盒</h2></div>
+  <div class="hero-cta" style="justify-content:center">{add_btn(OV_TRIAL,'$6 兩晚眼貼體驗裝加入購物車','btn btn-primary',src='ov_about')}<a class="btn btn-ghost" href="{ov_href(k,rel,f'{OV_TRIAL}.html')}">看體驗裝介紹</a></div>
+</div></section>
+"""
+    write(f'{k}/about.html', ov_head(k,o,rel,'關於我們｜WiseQuest 草本外用保養','WiseQuest 是優健堂 UHealthFit 平台上的草本保養品牌，由美國紐約 Uhealth Trading Inc. 經營。眼貼日本製造，眼霜、修護霜與精華液美國製造，成分完整列出，官方商店安全結帳。','ov-about',og_image=PRODUCTS['eye-patches']['image'])+ov_nav(k,o,rel,'about')+body+ov_footer(k,rel))
 
 def ov_hub(k, o):
     rel='../'
@@ -2875,6 +2941,7 @@ def ov_hub(k, o):
     <div class="card white"><h3>出貨</h3><p>工作日 48 小時內出貨；眼貼與其他商品可能由不同倉庫出貨、分開送達。</p></div>
     <div class="card white"><h3>退貨</h3><p>收到商品後 30 天內，未拆封、封條完整的商品可申請退貨；請先來信 service@uhealthfit.com。</p></div>
   </div>
+  <p style="text-align:center;margin-top:22px"><a class="btn btn-ghost" href="{ov_href(k,rel,'about.html')}">認識 WiseQuest 與公司資訊</a></p>
 </div></section>
 '''
     write(f'{k}/index.html', ov_head(k,o,rel,'WiseQuest 草本外用保養｜眼貼、眼霜、修護霜、精華液','日本製草本冷敷眼貼，加上眼霜、舒緩修護霜與煥顏精華液。在 WiseQuest 官方商店安全結帳；兩晚眼貼體驗裝單獨訂購全球免運。','ov-home',og_image=PRODUCTS['eye-patches']['image'])+ov_nav(k,o,rel,'hub')+body+ov_footer(k,rel))
@@ -2896,6 +2963,7 @@ def build_overseas():
         for sk in OV_SERIES: ov_series_page(k,o,sk)
         for slug in OV_PAGES: ov_product_page(k,o,slug)
         ov_faq_page(k,o)
+        ov_about_page(k,o)
         if OV_POSTS:
             ov_guides_index(k,o)
             for q in OV_POSTS: ov_guide_page(k,o,q)

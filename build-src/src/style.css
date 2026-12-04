@@ -1093,3 +1093,15 @@ main:focus{outline:none}
 .promo-banner .promo-art{display:block;grid-column:1/-1;box-shadow:0 24px 50px -28px rgba(0,0,0,.65)}
 .promo-banner .promo-art:focus-visible{outline:3px solid #F6DFAE;outline-offset:3px}
 #promo-offers{scroll-margin-top:84px}
+/* 海外品牌介紹頁 */
+.ov-about-pics{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ov-about-pics a{display:block;border-radius:20px;overflow:hidden;background:#fff;border:1px solid var(--cream-dark);box-shadow:0 24px 50px -34px rgba(8,32,15,.35)}
+.ov-about-pics img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+.ov-info{display:grid;grid-template-columns:max-content 1fr;max-width:860px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;font-size:15px;line-height:1.6}
+.ov-info dt,.ov-info dd{margin:0;padding:14px 22px;border-top:1px solid var(--line)}
+.ov-info dt{font-weight:700;color:var(--green-dark);background:var(--cream)}
+.ov-info dt:first-of-type,.ov-info dt:first-of-type+dd{border-top:0}
+.ov-info dd a{color:var(--green);font-weight:700}
+.ov-faq-more{text-align:center;margin-top:26px;font-size:15px;color:var(--ink-2)}
+.ov-faq-more a{color:var(--green);font-weight:700}
+@media(max-width:560px){.ov-info{grid-template-columns:1fr}.ov-info dt{background:none;padding-bottom:2px}.ov-info dd{border-top:0;padding-top:0}.ov-about-pics{gap:10px}}
