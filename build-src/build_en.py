@@ -1321,8 +1321,8 @@ def build_guides(B):
     </article>
     <aside class="aside">
       {box}
-      <div class="tbox"><h4>In this guide</h4><ul><li>What each common option is built to do</li><li>Four things to check before you buy</li><li>Where WiseQuest fits</li><li>Honest expectations, and when to see a professional</li></ul></div>
-      <div class="tbox" style="background:var(--green-light)"><h4>Care about more than one thing?</h4><p style="font-size:14px;color:var(--ink-2);margin-bottom:10px">The 30-second quiz helps you decide where to start.</p><a class="btn btn-ghost btn-sm btn-block" href="{L('en/quiz.html')}">Take the quiz</a></div>
+      <div class="tbox"><h3>In this guide</h3><ul><li>What each common option is built to do</li><li>Four things to check before you buy</li><li>Where WiseQuest fits</li><li>Honest expectations, and when to see a professional</li></ul></div>
+      <div class="tbox" style="background:var(--green-light)"><h3>Care about more than one thing?</h3><p style="font-size:14px;color:var(--ink-2);margin-bottom:10px">The 30-second quiz helps you decide where to start.</p><a class="btn btn-ghost btn-sm btn-block" href="{L('en/quiz.html')}">Take the quiz</a></div>
     </aside>
   </div>
   <div class="related"><div class="sec-head"><span class="eyebrow">Keep reading</span><h2>Related guides</h2></div><div class="bgrid">{''.join(post_card(q) for q in related[:3])}</div></div>

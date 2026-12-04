@@ -1810,8 +1810,8 @@ def build_blog():
     <aside class="aside">
       {post_pbox(p, rel)}
       {lm_side(lm_series_key(p['series']), rel)}
-      <div class="tbox"><h4>這篇在講什麼</h4><ul><li>市面選項各自負責什麼</li><li>選購時看的 4 件事</li><li>WiseQuest 的對應做法</li><li>誠實的期待與何時該就醫</li></ul></div>
-      <div class="tbox" style="background:var(--green-light)"><h4>不只在意這一件事？</h4><p style="font-size:14px;color:var(--ink-2);margin-bottom:10px">30 秒測驗幫你排序最值得先開始的系列。</p><a class="btn btn-ghost btn-sm btn-block" href="{rel}quiz.html">開始測驗</a></div>
+      <div class="tbox"><h3>這篇在講什麼</h3><ul><li>市面選項各自負責什麼</li><li>選購時看的 4 件事</li><li>WiseQuest 的對應做法</li><li>誠實的期待與何時該就醫</li></ul></div>
+      <div class="tbox" style="background:var(--green-light)"><h3>不只在意這一件事？</h3><p style="font-size:14px;color:var(--ink-2);margin-bottom:10px">30 秒測驗幫你排序最值得先開始的系列。</p><a class="btn btn-ghost btn-sm btn-block" href="{rel}quiz.html">開始測驗</a></div>
     </aside>
   </div>
   <div class="related"><div class="sec-head"><span class="eyebrow">延伸閱讀</span><h2>同系列的另一篇</h2></div><div class="bgrid">{related}</div></div>
@@ -2026,7 +2026,7 @@ def build_faq():
 def build_404():
     # Cloudflare Pages 會用根目錄的 404.html 回應不存在的網址（HTTP 404）。資產與連結用根路徑，任何深度的網址都能正確載入。
     rel='/'
-    body=f'''<main id="main" tabindex="-1">
+    body=f'''
 <section class="hero"><div class="wrap">
   <div><span class="eyebrow">404 · 找不到這一頁</span>
     <h1>這個網址不存在，<br><em>但你要找的東西可能還在</em></h1>
@@ -2034,7 +2034,6 @@ def build_404():
     <div class="hero-cta"><a class="btn btn-primary" href="/">回首頁</a><a class="btn btn-ghost" href="/series/">看六大系列</a><a class="btn btn-ghost" href="/blog/">選購指南</a></div>
   </div>
 </div></section>
-</main>
 '''
     write('404.html', head('找不到這一頁 · 優健堂 UHealthFit × WiseQuest','這個網址不存在。回到優健堂 UHealthFit × WiseQuest 首頁，或瀏覽六大系列與選購指南。',rel,None,'404')+nav(rel,'')+body+footer(rel))
 
@@ -2498,7 +2497,7 @@ def ov_trial_box(k, rel, src):
     <div class="big">$6<small> / 兩晚體驗裝 · USD</small></div>
     <ul><li>單獨訂購全球免運 · 每個家庭限購一份</li><li>日本製造 · 不入眼 · 不含防腐劑</li><li>喜歡再選正裝：{OV_UPGRADE}</li></ul>
     <div class="ob-cta">{add_btn(OV_TRIAL,'$6 體驗裝加入購物車','btn btn-accent',src=src)}<a class="ob-link" href="{href}">看體驗裝介紹 →</a></div></div>
-  <a class="r photo" href="{href}" tabindex="-1" aria-hidden="true"><img src="{rel}{OV_TRIAL_IMG}" alt="" loading="lazy"></a>
+  <a class="r photo" href="{href}" tabindex="-1" aria-hidden="true"><img src="{rel}{OV_TRIAL_IMG}" alt="草本冷敷眼貼兩晚體驗裝" loading="lazy"></a>
 </div>'''
 def ov_faq(o, slug):
     ship=(f'可以。WiseQuest 官方商店寄送{o["ship_to"]}，結帳時填寫收件地址即可；體驗裝單獨訂購全球免運。' if slug==OV_TRIAL
@@ -2788,7 +2787,7 @@ def ov_guide_page(k, o, q):
     </article>
     <aside class="aside">
       {pbox}
-      <div class="tbox"><h4>{s['name']}</h4><p style="font-size:14px;color:var(--ink-2);margin-bottom:10px">{esc(s['hook'])}</p><a class="btn btn-ghost btn-sm btn-block" href="{ov_href(k,rel,f"series/{q['series']}.html")}">看{s['name']}系列</a></div>
+      <div class="tbox"><h3>{s['name']}</h3><p style="font-size:14px;color:var(--ink-2);margin-bottom:10px">{esc(s['hook'])}</p><a class="btn btn-ghost btn-sm btn-block" href="{ov_href(k,rel,f"series/{q['series']}.html")}">看{s['name']}系列</a></div>
     </aside>
   </div>
   {f'<div class="related"><div class="sec-head"><span class="eyebrow">延伸閱讀</span><h2>同系列的其他指南</h2></div><div class="bgrid">{related}</div></div>' if related else ''}
