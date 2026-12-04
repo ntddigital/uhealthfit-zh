@@ -2549,7 +2549,7 @@ def ov_head(k, o, rel, title, desc, page, og_image=None):
     return h.replace(f'<body data-page="{page}-{o["sid"]}">', f'<body data-page="{page}-{o["sid"]}" data-overseas="{k}" data-ov-items="{" ".join(OV_CART_SLUGS)}">')
 
 def ov_nav(k, o, rel, active=''):
-    links=[('hub','index.html','總覽'),('eye','series/eye.html','眼周保養'),('skin','series/skin.html','肌膚保養'),('guides','guides/index.html','選購指南')]
+    links=[('hub','index.html','總覽'),('eye','series/eye.html','眼周保養'),('skin','series/skin.html','肌膚保養'),('guides','guides/index.html','選購指南'),('faq','faq.html','常見問題')]
     cur=' class="active" aria-current="page"'
     nav=''.join(f'<a href="{ov_href(k,rel,h)}"{cur if key==active else ""}>{t}</a>' for key,h,t in links)
     return f'''<div class="topbar"><span class="tb-l">兩晚眼貼體驗裝單獨訂購全球免運 · 正裝運費以結帳頁為準 · 官方商店安全結帳</span><span class="tb-s">體驗裝全球免運 · 官方商店安全結帳</span></div>
@@ -2569,7 +2569,7 @@ def ov_footer(k, rel):
 </div></section>
 <footer class="site lp-foot"><div class="wrap">
   <div><img class="logo" src="{rel}{LOGO_WHITE}" alt="UHealthFit" width="146" height="26"><p style="margin-top:10px">Uhealth Trading Inc. · 90 North St, Suite D, Middletown, NY 10940, USA · <a href="mailto:service@uhealthfit.com">service@uhealthfit.com</a></p></div>
-  <div class="lp-foot-links"><a href="{ov_href(k,rel,'series/eye.html')}">眼周保養</a><a href="{ov_href(k,rel,'series/skin.html')}">肌膚保養</a><a href="{ov_href(k,rel,f'{OV_TRIAL}.html')}">兩晚體驗裝</a><a href="{ov_href(k,rel,'guides/index.html')}">選購指南</a><a class="ext" href="{SHOP}/policies/refund-policy">退貨政策</a><a class="ext" href="{SHOP}/policies/privacy-policy">隱私權政策</a><a class="ext" href="{SHOP}/policies/terms-of-service">服務條款</a></div>
+  <div class="lp-foot-links"><a href="{ov_href(k,rel,'series/eye.html')}">眼周保養</a><a href="{ov_href(k,rel,'series/skin.html')}">肌膚保養</a><a href="{ov_href(k,rel,f'{OV_TRIAL}.html')}">兩晚體驗裝</a><a href="{ov_href(k,rel,'guides/index.html')}">選購指南</a><a href="{ov_href(k,rel,'faq.html')}">常見問題</a><a class="ext" href="{SHOP}/policies/refund-policy">退貨政策</a><a class="ext" href="{SHOP}/policies/privacy-policy">隱私權政策</a><a class="ext" href="{SHOP}/policies/terms-of-service">服務條款</a></div>
   <div class="copy">© 2026 Uhealth Trading Inc. 版權所有。購買於 WiseQuest 官方商店完成。</div>
 </div></footer>
 <button class="to-top" type="button" aria-label="回到頂端" hidden>↑</button>
@@ -2796,6 +2796,51 @@ def ov_guide_page(k, o, q):
 '''
     write(f'{k}/guides/{q["slug"]}.html', ov_head(k,o,rel,q['title'],q['description'],f'ov-guide-{q["slug"]}',og_image=ov_post_image(q))+ov_nav(k,o,rel,'guides')+body+ov_footer(k,rel))
 
+# 海外版常見問題（主站 FAQS 有膠囊、累積型、FDA、黃醫師與美國運費門檻，海外頁另寫；依 BRIEF_OV.md，不提醫師背書與中醫）
+def ov_faqs(o):
+    return {
+ '產品與使用':[
+  ('這些產品是藥品嗎？','不是。草本冷敷眼貼、草本舒緩修護眼霜、草本舒緩修護霜與草本煥顏提升精華液都是外用保養品，不是藥品，不能取代醫師的診斷或治療。如有持續不適，請諮詢醫師。'),
+  ('第一次買，從哪一款開始？','想要一段睡前的清涼放鬆，先從 $6 兩晚眼貼體驗裝開始，單獨訂購全球免運；想把每天的保濕顧好，從舒緩修護霜開始；在意肌膚看起來的光澤與緊緻感，再加上煥顏提升精華液。'),
+  ('多久會有感覺？','眼貼多數人貼上就能感受到清涼；眼霜與修護霜擦上時有滋潤、清涼的膚感；精華液的光澤感通常是最先注意到的。每個人的膚質與感受不同。'),
+  ('眼貼會進到眼睛裡嗎？','不會。眼貼貼在內眼角、外眼角與下眼瞼下方的肌膚上，不入眼。日本製造、不含防腐劑。'),
+  ('可以幾款一起用嗎？','可以。擦的順序是精華液 → 眼霜 → 修護霜；晚上有時間時，再貼草本冷敷眼貼。白天保養之後記得防曬。'),
+  ('敏感肌、男生可以用嗎？','四款都男女適用。敏感肌也可以使用，首次使用前請先在前臂內側做 24 小時皮膚測試。'),
+  ('懷孕或哺乳期間可以用嗎？','眼貼孕婦請勿使用；眼霜、修護霜與精華液在懷孕或哺乳期間，使用前請先諮詢醫師。')],
+ '成分與製造':[
+  ('在哪裡製造？','草本冷敷眼貼在日本製造；草本舒緩修護眼霜的原料研發來自日本，在美國灌裝生產；舒緩修護霜與煥顏提升精華液在美國製造。'),
+  ('成分有完整列出嗎？','有。每款產品頁都列出草本與其他成分、用法與注意事項。眼貼不含防腐劑；眼霜不含苯氧乙醇、化學防腐劑、人工香精、合成色素與酒精。'),
+  ('一瓶（一盒）可以用多久？','眼貼 1 盒 60 片，每晚 6 片約 10 晚；兩晚體驗裝 12 片約 2 晚。眼霜 20g，每次米粒大小，開封後建議 6 個月內用完。修護霜 30g、精華液 30ml，早晚使用各約 60 天。')],
+ '購買、運送與退貨':[
+  (f'寄得到{o["ship_to"]}嗎？',f'可以。WiseQuest 官方商店寄送{o["ship_to"]}，結帳時填寫收件地址即可。'),
+  ('運費怎麼算？','兩晚眼貼體驗裝單獨訂購全球免運；正裝的運費依寄送地區計算，結帳頁會顯示。'),
+  ('頁面上的價格是什麼幣別？','頁面上的價格是美元（USD）。結帳在官方商店完成，系統可能依寄送地區顯示當地幣別；實際金額、幣別與運費以結帳頁顯示為準。'),
+  ('怎麼結帳？','把產品加入購物車，按「前往結帳」，就會帶著購物車裡的所有產品到 WiseQuest 官方商店安全結帳，支援 Visa、Mastercard、Apple Pay、Google Pay、PayPal、Shop Pay 等。只買一項時，也可以在產品頁按「直接結帳」。'),
+  ('多久出貨？','工作日 48 小時內出貨。眼貼與其他商品可能由不同倉庫出貨、分開送達；到貨時間依寄送地區而定。'),
+  ('可以退貨嗎？','收到商品後 30 天內，未拆封、封條完整並附原始包裝的商品可申請退貨；基於衛生考量，已拆封的個人護理商品無法退貨。請先來信 service@uhealthfit.com 取得退貨指引。'),
+  ('體驗裝有購買限制嗎？','每個家庭限購一份，且不與其他優惠券或促銷活動疊加。'),
+  ('有訂閱或自動續訂嗎？','沒有。所有產品都是單次購買，不會自動續訂，也不用辦取消。')],
+ '關於我們':[
+  ('優健堂 UHealthFit 和 WiseQuest 是什麼關係？','優健堂 UHealthFit 是由美國紐約 Uhealth Trading Inc. 經營的健康與保養產品平台；WiseQuest 是平台上的草本保養品牌。本區介紹 WiseQuest 的四款外用保養品。'),
+  ('有問題怎麼聯絡？','來信 service@uhealthfit.com，我們會盡快回覆。')],
+    }
+def ov_faq_page(k, o):
+    rel='../'
+    groups=''.join(f'<div class="faq-group"><h3>{g}</h3>{faq_block(items)}</div>' for g,items in ov_faqs(o).items())
+    body=f'''
+<section class="hero"><div class="wrap" style="grid-template-columns:1fr"><div>
+  <div class="crumbs"><a href="{ov_href(k,rel)}">總覽</a><span>›</span><span>常見問題</span></div>
+  <span class="eyebrow">常見問題 · 寄送{o['area_s']}</span><h1>購買前，你可能想知道</h1>
+  <p class="lead" style="max-width:760px">產品怎麼用、在哪裡製造、運費與幣別、怎麼結帳與退貨。找不到答案的話，來信 service@uhealthfit.com。</p>
+</div></div></section>
+<section class="sec" style="padding-top:0"><div class="wrap"><div class="faq-list">{groups}</div></div></section>
+<section class="sec bg-green-light"><div class="wrap" style="text-align:center">
+  <div class="sec-head" style="margin-left:auto;margin-right:auto"><span class="eyebrow">下一步</span><h2>先試兩晚，或直接看四款產品</h2></div>
+  <div class="hero-cta" style="justify-content:center">{add_btn(OV_TRIAL,'$6 兩晚眼貼體驗裝加入購物車','btn btn-primary',src='ov_faq')}<a class="btn btn-ghost" href="{ov_href(k,rel)}#products">看全部產品</a></div>
+</div></section>
+'''
+    write(f'{k}/faq.html', ov_head(k,o,rel,'常見問題｜產品、運費、幣別與退貨','WiseQuest 外用草本保養常見問題：怎麼用、在哪裡製造、運費與幣別、怎麼結帳與退貨。','ov-faq')+ov_nav(k,o,rel,'faq')+body+ov_footer(k,rel))
+
 def ov_hub(k, o):
     rel='../'
     prods=''.join(ov_card(k,x,rel) for x in OV_ORDER)
@@ -2850,6 +2895,7 @@ def build_overseas():
         ov_hub(k,o)
         for sk in OV_SERIES: ov_series_page(k,o,sk)
         for slug in OV_PAGES: ov_product_page(k,o,slug)
+        ov_faq_page(k,o)
         if OV_POSTS:
             ov_guides_index(k,o)
             for q in OV_POSTS: ov_guide_page(k,o,q)

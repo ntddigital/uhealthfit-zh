@@ -686,6 +686,8 @@ img.promo{object-fit:contain!important;object-position:center!important;backgrou
 .ov-links a{padding:8px 12px;border-radius:8px;white-space:nowrap}
 .ov-links a:hover,.ov-links a.active{color:var(--green);background:var(--green-light)}
 @media(max-width:860px){.ov-nav .wrap{height:auto;flex-wrap:wrap;row-gap:0;padding-top:10px}.ov-links{order:3;width:calc(100% + 12px);margin-left:-12px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;font-size:14px}.ov-links::-webkit-scrollbar{display:none}}
+/* 手機：五個選單項目要排得下（360px 寬也不用左右滑） */
+@media(max-width:440px){.ov-links{justify-content:space-between;gap:0;margin-left:-7px;width:calc(100% + 14px)}.ov-links a{padding:8px 7px}}
 .ov-gh{font-size:clamp(20px,2.4vw,24px);margin:36px 0 16px}.ov-gh:first-child{margin-top:0}
 /* 海外頁：體驗裝區塊（照片滿版）與眼貼頁的體驗裝介紹連結 */
 .offer-box .r.photo{padding:0;min-height:300px}
