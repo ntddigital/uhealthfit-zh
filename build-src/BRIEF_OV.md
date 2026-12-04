@@ -27,7 +27,7 @@
 10. 活動優惠只能寫上面列的兩項，並註明「活動至 1/5 止，以結帳頁為準」。
 
 ## 連結（用佔位符，建置時換成各區塊的網址）
-- 產品頁：`[[p:eye-patches]]`、`[[p:eye-cream]]`、`[[p:soothing-cream]]`、`[[p:lifting-serum]]`
+- 產品頁：`[[p:eye-patches]]`、`[[p:eye-cream]]`、`[[p:soothing-cream]]`、`[[p:lifting-serum]]`；兩晚眼貼體驗裝有自己的頁面 `[[p:eye-patches-trial]]`（文中提到「體驗裝」時連這裡）
 - 系列頁：`[[s:eye]]`（眼周保養：眼貼＋眼霜）、`[[s:skin]]`（肌膚保養：修護霜＋精華液）
 - 其他海外指南：`[[g:海外slug]]`（只能連到下方清單裡的文章）
 - 總覽頁：`[[hub]]`

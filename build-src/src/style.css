@@ -687,6 +687,14 @@ img.promo{object-fit:contain!important;object-position:center!important;backgrou
 .ov-links a:hover,.ov-links a.active{color:var(--green);background:var(--green-light)}
 @media(max-width:860px){.ov-nav .wrap{height:auto;flex-wrap:wrap;row-gap:0;padding-top:10px}.ov-links{order:3;width:calc(100% + 12px);margin-left:-12px;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;font-size:14px}.ov-links::-webkit-scrollbar{display:none}}
 .ov-gh{font-size:clamp(20px,2.4vw,24px);margin:36px 0 16px}.ov-gh:first-child{margin-top:0}
+/* 海外頁：體驗裝區塊（照片滿版）與眼貼頁的體驗裝介紹連結 */
+.offer-box .r.photo{padding:0;min-height:300px}
+.offer-box .r.photo img{width:100%;height:100%;max-height:none;object-fit:cover;mix-blend-mode:normal}
+.offer-box .ob-cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.offer-box .ob-link{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.offer-box .ob-link:hover{color:#B9E4C9}
+.ov-trial-link{margin:10px 0 0;text-align:center;font-size:14px}
+.ov-trial-link a{color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .ov-tag{font-size:13px;color:var(--ink-3);font-weight:500;white-space:nowrap}
 .ov-tag-s{display:none}
 @media(max-width:520px){.ov-tag-l{display:none}.ov-tag-s{display:inline}}

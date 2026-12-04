@@ -180,7 +180,7 @@
       if(!curN.length){return '';}
       return '<div class="cart-nudges">'+curN.map(function(n){
         var up=n.type==='upgrade';
-        return '<div class="cn'+(up?'':' cn-add')+'"><p><span class="cn-tag">'+esc(up?NG.tag:'加購')+'</span>'+esc(n.text)+'</p>'
+        return '<div class="cn'+(up?'':' cn-add')+'"><p><span class="cn-tag">'+esc(up?NG.tag:'加購')+'</span>'+esc(OV?n.text.replace(/，還達到美國 \$\d+ 免運/,''):n.text)+'</p>'
           +'<button type="button" class="btn btn-sm '+(up?'btn-primary':'btn-ghost')+'" data-nudge="'+esc(n.k)+'">'+esc(n.btn)+'</button></div>';
       }).join('')+'</div>';
     }
@@ -229,10 +229,10 @@
       return '<div class="cart-ship">'+rows.join('')+'</div>';
     }
     function lineHtml(x){
-      var e=CAT.items[x.id], href=T.pdp+(OV&&e.s==='eye-patches-trial'?'eye-patches':e.s), max=cap(x.id), link=!OV||OVI.indexOf(e.s)>=0;
+      var e=CAT.items[x.id], href=T.pdp+e.s, max=cap(x.id), link=!OV||OVI.indexOf(e.s)>=0;
       var pic=link?'<a class="cl-pic" href="'+href+'" tabindex="-1" aria-hidden="true">':'<span class="cl-pic" aria-hidden="true">',
           name=link?'<a class="cl-name" href="'+href+'">'+esc(e.n)+'</a>':'<span class="cl-name" tabindex="-1">'+esc(e.n)+'</span>';
-      return '<li class="cl" data-id="'+esc(x.id)+'">'+pic+'<img src="'+esc(e.img)+'" alt="" loading="lazy">'+(link?'</a>':'</span>')
+      return '<li class="cl" data-id="'+esc(x.id)+'">'+pic+'<img src="'+esc(OV&&e.s==='eye-patches-trial'?'/img/ov-trial-patches.jpg':e.img)+'" alt="" loading="lazy">'+(link?'</a>':'</span>')
         +'<div class="cl-info">'+name+'<span class="cl-var">'+esc(e.v)+(e.t?' <em class="vt-promo">· '+esc(e.t)+'</em>':'')+'</span>'
         +'<div class="cl-row"><div class="qty" role="group" aria-label="'+T.qty+'"><button type="button" data-q="-1" aria-label="'+T.less+'"'+(x.q<=1?' disabled':'')+'>−</button><span aria-live="polite">'+x.q+'</span><button type="button" data-q="1" aria-label="'+T.more+'"'+(x.q>=max?' disabled':'')+'>+</button></div><b class="cl-price">'+money(e.p*x.q)+'</b></div>'
         +(e.max&&x.q>=e.max?'<small class="cl-note">'+T.limit(e.max)+'</small>':'')+'</div>'

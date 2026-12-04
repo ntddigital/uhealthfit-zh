@@ -1369,10 +1369,10 @@ def pdp_promo_strip(slug):
     return (f'<a class="pdp-promo" href="#buy"{dp}>'
             f'<span class="pp-t">{PROMO.get("icon","")} {esc(PROMO.get("short","限時優惠"))}｜{esc(text)}</span><span class="pp-s">至 {PROMO["ends"]} 止 · 立即選購 ›</span></a>')
 
-def gallery(slug):
-    # 產品頁主圖；有特價圖時特價圖為第一張、原主圖為第二張，以輪播呈現
+def gallery(slug, image=None):
+    # 產品頁主圖；有特價圖時特價圖為第一張、原主圖為第二張，以輪播呈現。image：換掉主圖（海外頁的體驗裝）
     p=PRODUCTS[slug]; d=DETAILS.get(slug,{})
-    imgs=[x for x in [d.get('promo_image'), p['image']] if x]
+    imgs=[x for x in [d.get('promo_image'), image or p['image']] if x]
     cls='gallery'+(' contain' if d.get('gallery_contain') else '')
     if len(imgs)==1:
         return f'<div class="{cls}"><img src="{imgs[0]}" alt="{esc(p["name"])}" width="800" height="800" fetchpriority="high"></div>'
@@ -2334,7 +2334,10 @@ OVERSEAS = {
  'intl':  dict(sid='intl', area='加拿大・澳洲・紐西蘭・英國', area_s='加澳紐英', ship_to='加拿大、澳洲、紐西蘭、英國'),
 }
 OV_ORDER = ['eye-patches','eye-cream','soothing-cream','lifting-serum']
-OV_CART_SLUGS = OV_ORDER+['eye-patches-trial']  # 購物車品項可以連到海外產品頁的商品（體驗裝連到眼貼頁）
+OV_TRIAL = 'eye-patches-trial'  # 兩晚眼貼體驗裝：有自己的產品頁，但不算進「N 款產品」（同美國頁）
+OV_PAGES = OV_ORDER+[OV_TRIAL]  # 海外區塊的產品頁
+OV_CART_SLUGS = OV_PAGES  # 購物車品項可以連到海外產品頁的商品
+OV_TRIAL_IMG = 'img/ov-trial-patches.jpg'  # 體驗裝海外版主圖（商店的體驗裝主圖是包裝背面，日文寫漢方、穴位、近視，海外頁不用）
 OV_SERIES = {
  'eye': dict(name='眼周保養', en='Eye Area Care', products=['eye-patches','eye-cream'], img=PRODUCTS['eye-patches']['image'],
    h1='睡前一段清涼，白天一點滋潤', hook='眼貼＋眼霜，眼周的日夜保養',
@@ -2359,6 +2362,7 @@ OV_SERIES = {
         ('男生可以用嗎？','可以，男女適用。')]),
 }
 OV_SERIES_OF = {s:k for k,v in OV_SERIES.items() for s in v['products']}
+OV_SERIES_OF[OV_TRIAL] = 'eye'
 
 # 各產品的海外文案：有寫的欄位蓋過 PRODUCTS／DETAILS（美國頁），沒寫的沿用
 OV_COPY = {
@@ -2462,11 +2466,43 @@ OV_COPY = {
        ('懷孕或哺乳期可以用嗎？','懷孕或哺乳期間，使用前請先諮詢醫師。')],
   cross=['soothing-cream','eye-cream'], cross_title='常一起選的產品'),
 }
+_ovv = {n:pr.replace('.00','') for n,pr,*_ in PRODUCTS['eye-patches']['variants']}  # 正裝價格（跟著商店規格）
+OV_UPGRADE = f'1 盒 60 片 {_ovv["1 盒 · 60 片"]}（約 10 晚）· 3 盒一個月組 {_ovv["3 盒 · 一個月組"]}'
+_ovi = OV_COPY['eye-patches']['ingredients']
+OV_COPY[OV_TRIAL] = dict(
+  image='/'+OV_TRIAL_IMG,
+  form='外用冷敷眼貼',
+  desc='和正裝同一款日本製草本冷敷眼貼，一袋 12 片、約兩晚的用量。單獨訂購 $6、全球免運，每個家庭限購一份。',
+  long='還沒用過草本冷敷眼貼，不確定自己喜不喜歡那份清涼感？體驗裝就是為這個準備的：和正裝同一款日本製眼貼，九味草本加上冰片與薄荷，一袋 12 片，夠你在睡前用兩晚。先感受看看，再決定要不要入手正裝。',
+  yes=['第一次接觸草本冷敷眼貼、想先試試看的人','每天盯螢幕、想找一段睡前放鬆時光的人','想先確認自己喜不喜歡清涼感，再決定買正裝的人'],
+  no=['孕婦','眼周肌膚有傷口者','對配方任一成分過敏者'],
+  demo=OV_COPY['eye-patches']['demo'],
+  expect=OV_COPY['eye-patches']['expect'],
+  ingredients=dict(_ovi, facts=[f for f in _ovi['facts'] if f[0]!='規格']+[('規格','每袋 12 片；每晚建議 6 片，約 2 晚')]),
+  faq=[('體驗裝和正裝有什麼不同？','是同一款眼貼、同樣的配方，日本製造。體驗裝一袋 12 片，約兩晚的用量；正裝 1 盒 60 片，約 10 晚。'),
+       ('有購買限制嗎？','每個家庭限購一份，且不與其他優惠券或促銷活動疊加。'),
+       ('運費怎麼算？','單獨訂購體驗裝全球免運。和其他產品一起購買時，運費依寄送地區計算，以結帳頁顯示為準。'),
+       ('一晚要用幾片？','建議每晚 6 片，貼在內眼角、外眼角與下眼瞼下方的肌膚。第一次使用可先從 2 片開始，並先在手臂內側做皮膚測試。'),
+       ('會進到眼睛裡嗎？','不會。眼貼貼在眼周肌膚上，不入眼。日本製造、不含防腐劑。'),
+       ('剛貼上會泛淚嗎？','部分人剛貼上會泛淚，通常很快就停；若持續不適請停用。'),
+       ('用完之後呢？',f'喜歡的話，可以接著選正裝：{OV_UPGRADE}。不適合也沒關係，體驗裝是單次購買，沒有訂閱，也不用辦取消。')],
+  cross=['eye-patches','eye-cream'], cross_title='喜歡的話，接著選這兩款')
 def ov_p(slug):
     c=OV_COPY[slug]
-    return dict(PRODUCTS[slug], **{x:c[x] for x in ('hook','desc','long','form','spec','yes','no','caution','usage') if x in c})
+    return dict(PRODUCTS[slug], **{x:c[x] for x in ('hook','desc','long','form','spec','yes','no','caution','usage','image') if x in c})
+def ov_trial_box(k, rel, src):
+    # 體驗裝區塊：總覽頁與眼周保養系列頁
+    href=ov_href(k,rel,f'{OV_TRIAL}.html')
+    return f'''<div class="offer-box ov-trial">
+  <div class="l"><span class="eyebrow">第一次用，從這裡開始</span><h2>先試兩個晚上，再決定</h2><p>和正裝同一款日本製草本冷敷眼貼，一袋 12 片、約兩晚的用量，剛好夠你感受那份清涼感適不適合自己的睡前習慣。</p>
+    <div class="big">$6<small> / 兩晚體驗裝 · USD</small></div>
+    <ul><li>單獨訂購全球免運 · 每個家庭限購一份</li><li>日本製造 · 不入眼 · 不含防腐劑</li><li>喜歡再選正裝：{OV_UPGRADE}</li></ul>
+    <div class="ob-cta">{add_btn(OV_TRIAL,'$6 體驗裝加入購物車','btn btn-accent',src=src)}<a class="ob-link" href="{href}">看體驗裝介紹 →</a></div></div>
+  <a class="r photo" href="{href}" tabindex="-1" aria-hidden="true"><img src="{rel}{OV_TRIAL_IMG}" alt="" loading="lazy"></a>
+</div>'''
 def ov_faq(o, slug):
-    ship=(f'可以。WiseQuest 官方商店寄送{o["ship_to"]}，結帳時填寫收件地址即可。兩晚體驗裝單獨訂購全球免運；正裝的運費依寄送地區計算，以結帳頁顯示為準。' if slug=='eye-patches'
+    ship=(f'可以。WiseQuest 官方商店寄送{o["ship_to"]}，結帳時填寫收件地址即可；體驗裝單獨訂購全球免運。' if slug==OV_TRIAL
+          else f'可以。WiseQuest 官方商店寄送{o["ship_to"]}，結帳時填寫收件地址即可。兩晚體驗裝單獨訂購全球免運；正裝的運費依寄送地區計算，以結帳頁顯示為準。' if slug=='eye-patches'
           else f'可以。WiseQuest 官方商店寄送{o["ship_to"]}，結帳時填寫收件地址即可；運費依寄送地區計算，以結帳頁顯示為準。')
     return OV_COPY[slug]['faq']+[(f'寄得到{o["ship_to"]}嗎？',ship),
         ('頁面上的價格是什麼幣別？','頁面上的價格是美元（USD）。結帳在官方商店完成，系統可能依寄送地區顯示當地幣別；實際金額、幣別與運費以結帳頁顯示為準。')]
@@ -2485,7 +2521,7 @@ if os.path.isdir(_ovd):
     for _s in _ovp:
         if _s not in OV_POST_ORDER: raise SystemExit(f'posts-ov/{_s}：不在 OV_POST_ORDER')
         if _ovp[_s].get('src') not in POST_BY_SLUG: raise SystemExit(f'posts-ov/{_s}：src 找不到原文')
-        if _ovp[_s].get('primary_product') not in OV_ORDER: raise SystemExit(f'posts-ov/{_s}：primary_product 不是海外產品')
+        if _ovp[_s].get('primary_product') not in OV_PAGES: raise SystemExit(f'posts-ov/{_s}：primary_product 不是海外產品')
     OV_POSTS = [_ovp[s] for s in OV_POST_ORDER if s in _ovp]
 OV_POST_BY_SLUG = {q['slug']:q for q in OV_POSTS}
 
@@ -2497,7 +2533,7 @@ def ov_links(html, k, rel):
     def fix(m):
         t,v=m.group(1),m.group(2)
         if t=='hub' and not v: return ov_href(k,rel)
-        if t=='p' and v in OV_ORDER: return ov_href(k,rel,f'{v}.html')
+        if t=='p' and v in OV_PAGES: return ov_href(k,rel,f'{v}.html')
         if t=='s' and v in OV_SERIES: return ov_href(k,rel,f'series/{v}.html')
         if t=='g' and v in OV_POST_BY_SLUG: return ov_href(k,rel,f'guides/{v}.html')
         raise SystemExit(f'海外文章的連結佔位符無效：{m.group(0)}')
@@ -2533,7 +2569,7 @@ def ov_footer(k, rel):
 </div></section>
 <footer class="site lp-foot"><div class="wrap">
   <div><img class="logo" src="{rel}{LOGO_WHITE}" alt="UHealthFit" width="146" height="26"><p style="margin-top:10px">Uhealth Trading Inc. · 90 North St, Suite D, Middletown, NY 10940, USA · <a href="mailto:service@uhealthfit.com">service@uhealthfit.com</a></p></div>
-  <div class="lp-foot-links"><a href="{ov_href(k,rel,'series/eye.html')}">眼周保養</a><a href="{ov_href(k,rel,'series/skin.html')}">肌膚保養</a><a href="{ov_href(k,rel,'guides/index.html')}">選購指南</a><a class="ext" href="{SHOP}/policies/refund-policy">退貨政策</a><a class="ext" href="{SHOP}/policies/privacy-policy">隱私權政策</a><a class="ext" href="{SHOP}/policies/terms-of-service">服務條款</a></div>
+  <div class="lp-foot-links"><a href="{ov_href(k,rel,'series/eye.html')}">眼周保養</a><a href="{ov_href(k,rel,'series/skin.html')}">肌膚保養</a><a href="{ov_href(k,rel,f'{OV_TRIAL}.html')}">兩晚體驗裝</a><a href="{ov_href(k,rel,'guides/index.html')}">選購指南</a><a class="ext" href="{SHOP}/policies/refund-policy">退貨政策</a><a class="ext" href="{SHOP}/policies/privacy-policy">隱私權政策</a><a class="ext" href="{SHOP}/policies/terms-of-service">服務條款</a></div>
   <div class="copy">© 2026 Uhealth Trading Inc. 版權所有。購買於 WiseQuest 官方商店完成。</div>
 </div></footer>
 <button class="to-top" type="button" aria-label="回到頂端" hidden>↑</button>
@@ -2588,14 +2624,16 @@ def ov_product_page(k, o, slug):
     rel='../'; c=OV_COPY[slug]; p=ov_p(slug); sk=OV_SERIES_OF[slug]; s=OV_SERIES[sk]
     b=pdp_buy(p,slug); picker=b['picker']; pr=price_str(p, with_compare=True)
     yes=''.join(f'<li>{esc(x)}</li>' for x in p['yes']); no=''.join(f'<li>{esc(x)}</li>' for x in p['no'])
-    eye=slug=='eye-patches'
-    micro=['安全結帳','體驗裝單獨訂購全球免運' if eye else '運費以結帳頁為準','48 小時內出貨','30 天未拆封可退']
+    eye=slug=='eye-patches'; trial=slug==OV_TRIAL
+    micro=(['安全結帳','單獨訂購全球免運','48 小時內出貨','每個家庭限購一份'] if trial else
+           ['安全結帳','體驗裝單獨訂購全球免運' if eye else '運費以結帳頁為準','48 小時內出貨','30 天未拆封可退'])
     cross=c['cross']; cards=''.join(ov_card(k,x,rel,wide=len(cross)==1) for x in cross)
-    guides=[q for q in OV_POSTS if q['primary_product']==slug] or [q for q in OV_POSTS if q['series']==sk]
+    gp='eye-patches' if trial else slug
+    guides=[q for q in OV_POSTS if q['primary_product']==gp] or [q for q in OV_POSTS if q['series']==sk]
     guides=''.join(ov_post_card(k,q,rel) for q in guides[:3])
     body=f'''
 {pdp_promo_strip(slug)}<section class="pdp"><div class="wrap">
-  {gallery(slug)}
+  {gallery(slug, p['image'])}
   <div>
     <div class="crumbs"><a href="{ov_href(k,rel)}">總覽</a><span>›</span><a href="{ov_href(k,rel,f'series/{sk}.html')}">{s['name']}</a><span>›</span><span>{esc(p['name'])}</span></div>
     <h1>{esc(p['name'])}</h1><div class="en">{esc(p['en'])} · {esc(p['made'])}</div>
@@ -2605,7 +2643,7 @@ def ov_product_page(k, o, slug):
       <div class="row"><div class="price">{pr}<small>{esc(p['price_note'])} · USD</small></div><span class="badge badge-star">單次購買 · 無訂閱</span></div>
       {b['variants'] if picker else ''}
       {b['main_btn']}
-      {b['trial']}
+      {b['trial']}{f'<p class="ov-trial-link"><a href="{ov_href(k,rel,f"{OV_TRIAL}.html")}">體驗裝是什麼？看兩晚體驗裝介紹 →</a></p>' if b['trial'] else ''}
       <ul class="micro">{''.join(f'<li>{x}</li>' for x in micro)}</ul>
       <p class="note">「直接結帳」只買這一項；加入購物車可以和其他產品一起結帳。結帳在 WiseQuest 官方商店完成，頁面價格為美元（USD），實際金額、幣別與運費以結帳頁顯示為準。</p>
       <ol class="flow"><li><b>選規格</b>{'在上方選擇數量／組合' if picker else '加入購物車或直接結帳'}</li><li><b>安全結帳</b>Visa・Apple Pay・PayPal・Shop Pay</li><li><b>收到貨</b>寄送{o['ship_to']}</li></ol>
@@ -2642,7 +2680,8 @@ def ov_product_page(k, o, slug):
 <div class="buybar"><div class="wrap"><div class="t"><span class="price">{b['best_price'] if picker else pr}</span>{f'<span class="bb-promo">{PROMO.get("icon","")} {esc(promo_offer(slug)[0])}</span>' if promo_offer(slug) else ''}<span class="bb-name">{esc(p['name'])} · {esc(b['best_label'] if picker else p['price_note'])}</span></div>{b['bar_btn']}</div></div>
 '''
     body=re.sub(r'<!--zebra-->(.*?)<!--/zebra-->',lambda m:zebra(m.group(1)),body,flags=re.S)
-    write(f'{k}/{slug}.html', ov_head(k,o,rel,f'{p["name"]}｜{p["hook"]}',p['desc'],f'product-{slug}',og_image=p['image'])+ov_nav(k,o,rel,sk)+body+ov_footer(k,rel))
+    og=SITE_URL+p['image'] if p['image'].startswith('/') else p['image']
+    write(f'{k}/{slug}.html', ov_head(k,o,rel,f'{p["name"]}｜{p["hook"]}',p['desc'],f'product-{slug}',og_image=og)+ov_nav(k,o,rel,sk)+body+ov_footer(k,rel))
 
 def ov_series_page(k, o, sk):
     rel='../../'; s=OV_SERIES[sk]
@@ -2662,6 +2701,7 @@ def ov_series_page(k, o, sk):
   <div class="sec-head"><span class="eyebrow">{s['name']} · 產品</span><h2>怎麼選、怎麼用</h2><p class="lead">價格為美元（USD），點「加入購物車」可以和其他產品一起到官方商店結帳；點「了解」看完整成分、用法與常見問題。</p></div>
   {ov_promo_box(k, rel, s['products'])}
   <div class="pgrid">{cards}</div>
+  {f'<div style="margin-top:clamp(28px,4vw,44px)">{ov_trial_box(k, rel, "ov_series_trial")}</div>' if 'eye-patches' in s['products'] else ''}
 </div></section>
 <section class="sec bg-green-light"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">{esc(s['steps_title'][0])}</span><h2>{esc(s['steps_title'][1])}</h2></div>
@@ -2746,6 +2786,7 @@ def ov_hub(k, o):
   <div class="sec-head"><span class="eyebrow">全部產品 · {len(OV_ORDER)} 款</span><h2>四款外用草本保養</h2><p class="lead">價格為美元（USD），實際金額、幣別與運費以結帳頁為準。加入購物車可以一起結帳。</p></div>
   <div class="pgrid">{prods}</div>
 </div></section>
+<section class="sec" id="trial"><div class="wrap">{ov_trial_box(k, rel, 'ov_hub_trial')}</div></section>
 {f'<section class="sec"><div class="wrap"><div class="sec-head"><span class="eyebrow">選購指南</span><h2>先懂怎麼選，再決定要不要買</h2></div><div class="bgrid">{guides}</div><p style="text-align:center;margin-top:22px"><a class="btn btn-ghost" href="{ov_href(k,rel,"guides/index.html")}">看全部 {len(OV_POSTS)} 篇指南</a></p></div></section>' if guides else ''}
 <section class="sec bg-green-light"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">購買須知</span><h2>在官方商店安全結帳</h2></div>
@@ -2774,7 +2815,7 @@ def build_overseas():
     for k,o in OVERSEAS.items():
         ov_hub(k,o)
         for sk in OV_SERIES: ov_series_page(k,o,sk)
-        for slug in OV_ORDER: ov_product_page(k,o,slug)
+        for slug in OV_PAGES: ov_product_page(k,o,slug)
         if OV_POSTS:
             ov_guides_index(k,o)
             for q in OV_POSTS: ov_guide_page(k,o,q)
