@@ -8,6 +8,7 @@
 追蹤碼只在 us.uhealthfit.com 啟用，本機預覽不會把資料送進 GA4／GTM／Meta。
 - /en/ 英文頁：模擬 functions/en/_middleware.js，設定 uh-ip-country cookie（預設 US-NY，可用環境變數 UH_GEO=US-WA 等改變；
   也可在網址加 ?uh-geo=US-WA）。不需要同意的地區不會出現 Cookie 同意列。
+- /intl/ 海外頁：同樣模擬 functions/intl/_middleware.js；英國、歐盟、魁北克要先同意（測試用 ?uh-geo=GB、?uh-geo=CA-QC、?uh-geo=AU）。
 """
 import os, sys, posixpath
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -43,8 +44,8 @@ class Handler(SimpleHTTPRequestHandler):
         return self._not_found()
 
     def end_headers(self):
-        # 模擬 Cloudflare Pages Function（functions/en/_middleware.js）的地區 cookie
-        if urlsplit(self.path).path.startswith('/en') and 'uh-ip-country=' not in (self.headers.get('Cookie') or ''):
+        # 模擬 Cloudflare Pages Function（functions/en/_middleware.js、functions/intl/_middleware.js）的地區 cookie
+        if urlsplit(self.path).path.startswith(('/en', '/intl')) and 'uh-ip-country=' not in (self.headers.get('Cookie') or ''):
             self.send_header('Set-Cookie', f"uh-ip-country={os.environ.get('UH_GEO', 'US-NY')}; Path=/; Max-Age=86400; SameSite=Lax")
         super().end_headers()
 
