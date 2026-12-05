@@ -1,0 +1,70 @@
+<!--
+GTM-W58N8HRV 的自訂 HTML 代碼（us.uhealthfit.com 中文頁的 view_item_list／view_item／select_item）。
+這份是修正版，貼進 GTM 取代原本那支有「shopify_ZZ_…」對照表的代碼；觸發條件不用改。
+
+和原版的差別（2026-12-04）：
+1. 商品 ID、品名、分類、價格改讀網站的 window.UHF_CART（js/cart-data.js，建置時由商店資料產生），不再用寫死的對照表。
+   原表有 5 款商品的 ID 已經和商店不同（護齒、助眠、通腹、精華液、黑膏滋），眼貼也還是舊品名「明目冷敷眼貼」，
+   所以 view_item 和 add_to_cart 在 GA4 裡對不到同一個商品。
+2. 商品頁的價格：原版只讀 JSON-LD 的 offers.price；多規格商品的 JSON-LD 在 2026-12-02 改成 AggregateOffer（沒有 price），
+   view_item 因此沒有 price 和 value。現在用該商品基本規格的價格，讀不到再退回 JSON-LD（price 或 lowPrice）與頁面價格。
+寫法維持 ES5，GTM 不需要開 ES6。
+-->
+<script>
+(function(){
+  var CAT=(window.UHF_CART&&window.UHF_CART.items)||{}, bySlug={}, id;
+  for(id in CAT){ if(CAT.hasOwnProperty(id)&&!bySlug[CAT[id].s]){ bySlug[CAT[id].s]=CAT[id]; } }   // 每款商品的第一個規格＝基本規格
+  var SERIES={eye:"護眼保健",skin:"肌膚健康",dental:"固齒健齦",vitality:"元氣活力",sleep:"睡眠健康",digestive:"腸胃舒暢"};
+  function slugOf(h){ var m=String(h||"").match(/\/products\/([^\/?#]+)/); return m?m[1]:""; }
+  function num(s){ var m=String(s||"").replace(/,/g,"").match(/[0-9]+(\.[0-9]+)?/); return m?parseFloat(m[0]):void 0; }
+  // 選單裡每款商品屬於哪個系列（給購物車資料裡沒有的品項用，例如護眼三寶）
+  var seriesOf={}, cols=document.querySelectorAll(".dd-prod .dd-col"), i, j;
+  for(i=0;i<cols.length;i++){
+    var sm=cols[i].className.match(/s-([a-z]+)/), as=cols[i].querySelectorAll('a[href^="/products/"]');
+    for(j=0;sm&&j<as.length;j++){ seriesOf[slugOf(as[j].getAttribute("href"))]=sm[1]; }
+  }
+  function item(slug,name,price){
+    var e=bySlug[slug], it={item_id:e?e.id:slug, item_name:e?e.gn:name, item_brand:"WiseQuest", quantity:1};
+    if(e){ price=e.p; }
+    if(price!==void 0){ it.price=price; }
+    if(e&&e.c){ it.item_category=e.c; } else if(seriesOf[slug]){ it.item_category=SERIES[seriesOf[slug]]; }
+    return it;
+  }
+  function push(name,ecom){ window.dataLayer=window.dataLayer||[]; window.dataLayer.push({ecommerce:null}); window.dataLayer.push({event:name,ecommerce:ecom}); }
+
+  var path=location.pathname;
+  var listName=path==="/"?"Home":/^\/products\/?$/.test(path)?"All Products":/^\/products\/./.test(path)?"Related Products":/^\/series\/./.test(path)?"Series - "+(SERIES[path.split("/")[2]]||path.split("/")[2]):"Product List "+path;
+  var listId=path==="/"?"home":/^\/products\/?$/.test(path)?"all_products":/^\/products\/./.test(path)?"related_products":/^\/series\/./.test(path)?"series_"+path.split("/")[2]:"list_"+path.replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"");
+
+  // 產品卡片列表
+  var cards=document.querySelectorAll("article.prod"), items=[];
+  for(i=0;i<cards.length;i++){
+    var a=cards[i].querySelector(".name a")||cards[i].querySelector('a[href^="/products/"]'), slug=a?slugOf(a.getAttribute("href")):"";
+    if(!slug){ continue; }
+    var pr=cards[i].querySelector(".price"), it=item(slug,a.textContent.trim(),pr?num(pr.firstChild&&pr.firstChild.nodeValue):void 0);
+    it.index=items.length; it.item_list_id=listId; it.item_list_name=listName;
+    cards[i].setAttribute("data-gtm-index",items.length); items.push(it);
+  }
+  if(items.length){ push("view_item_list",{item_list_id:listId,item_list_name:listName,items:items}); }
+
+  // 產品頁
+  if(/^\/products\/[^\/]+/.test(path)){
+    var pslug=slugOf(path), ld=null, lds=document.querySelectorAll('script[type="application/ld+json"]');
+    for(i=0;i<lds.length;i++){ try{ var o=JSON.parse(lds[i].textContent); if(o&&o["@type"]==="Product"){ ld=o; } }catch(e){} }
+    var h1=document.querySelector("h1"), bp=document.querySelector(".buybox .price");
+    var p=ld&&ld.offers?num(ld.offers.price||ld.offers.lowPrice):void 0;
+    if(p===void 0&&bp){ p=num(bp.firstChild&&bp.firstChild.nodeValue); }
+    var one=item(pslug,ld?ld.name:(h1?h1.textContent.trim():pslug),p), ecom={currency:"USD",items:[one]};
+    if(one.price!==void 0){ ecom.value=one.price; }
+    push("view_item",ecom);
+  }
+
+  // 點產品卡片
+  document.addEventListener("click",function(ev){
+    var link=ev.target&&ev.target.closest?ev.target.closest('article.prod a[href^="/products/"]'):null;
+    if(!link){ return; }
+    var idx=parseInt(link.closest("article.prod").getAttribute("data-gtm-index"),10), picked=items[idx];
+    if(picked){ push("select_item",{item_list_id:listId,item_list_name:listName,items:[picked]}); }
+  },true);
+})();
+</script>
