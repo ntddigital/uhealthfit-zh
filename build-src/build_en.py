@@ -23,8 +23,10 @@ CHECKOUT = 'https://shop.uhealthfit.com'            # the Shopify store behind i
 # shop.uhealthfit.com also has older duplicate eye-patch listings — don't use those. Every permalink below returned a USD checkout.
 # The checkout reports to the same GA4 (G-BM2J1L0NM9, plus G-EP8C48MF2X) and Meta Pixel (1617768182710522) as these pages.
 VARIANT_IDS = {
- 'eye-patches': {'2-night trial': 47251987103914, '1 box · 60 patches': 67826618171562, '3 boxes · 1 month': 48043515117738,
-                 '6 boxes · 2 months': 48060175581354, '9 boxes · 3 months': 48060179808426},
+ # 1/3/6/9 boxes are all options of the main eye-patch product (8196283105450) since 2026-12-05. The separate 1-/2-/3-Month
+ # pack products (48043515117738 / 48060175581354 / 48060179808426) are no longer used here and can be set to draft.
+ 'eye-patches': {'2-night trial': 47251987103914, '1 box · 60 patches': 67826618171562, '3 boxes · 1 month': 67826618204330,
+                 '6 boxes · 2 months': 67826618237098, '9 boxes · 3 months': 67826618269866},
  'eye-patches-trial': {'default': 47251987103914},
  'lumiview': {'1 bottle · 1 month': 48371070009514, '2 bottles · 2 months': 48371070042282, '3 bottles · 3 months': 48371070075050},
  'eye-cream': {'1 jar': 68124398878890, '2 jars': 68124398911658},  # 1/2-jar options since 2026-12-04 (old single ID 48353338196138 is gone)
