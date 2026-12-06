@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "description": "Pages Functions (functions/_middleware.js, en/, intl/) only set the uh-ip-country geo cookie on HTML pages; static files skip them.",
+  "include": ["/*"],
+  "exclude": ["/css/*", "/js/*", "/img/*", "/downloads/*", "/build-src/*", "/robots.txt", "/sitemap.xml", "/llms.txt", "/README.md", "/_redirects"]
+}

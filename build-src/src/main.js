@@ -351,8 +351,8 @@
     window.addEventListener('pageshow',function(ev){if(ev.persisted){load();render();}});
   })();}
 
-  // 英文頁的 Cookie／健康資料同意（同 uhealthfit.com：cookie uh-consent=v1:a{0|1}m{0|1}）
-  // 需要同意的地區（歐盟、英國、華盛頓州、內華達州、康乃狄克州）或判斷不出地區時才出現；選完才載入 GTM
+  // Cookie／健康資料同意（英文頁與中文頁共用，同 uhealthfit.com：cookie uh-consent=v1:a{0|1}m{0|1}）
+  // 需要同意的地區（歐盟、英國、華盛頓州、內華達州、康乃狄克州…）或判斷不出地區時才出現；選完才載入 GTM
   var cc=document.getElementById('uh-consent'), cs=window.__uhConsent;
   if(cc&&cs){
     var ccShow=function(){cc.hidden=false;document.body.classList.add('cc-on');};
@@ -475,14 +475,20 @@
   function lmDone(){try{return JSON.parse(localStorage.getItem(LM_KEY)||'{}')||{};}catch(e){return {};}}
   function markLm(k){try{var d=lmDone();d[k]=1;localStorage.setItem(LM_KEY,JSON.stringify(d));}catch(e){}}
   var kforms=[].slice.call(document.querySelectorAll('form[data-klaviyo-list]'));
+  // 健康資料同意勾選：需要同意的地區（華盛頓州、內華達州、康乃狄克州、歐盟、英國…）或判斷不出地區時才出現，且必須勾選才能送出
+  var chdNeed=!(window.__uhConsent&&window.__uhConsent.scope===false);
+  if(chdNeed){kforms.forEach(function(f){var l=f.querySelector('.chd-ok');if(l){l.hidden=false;}});}
   kforms.forEach(function(form){
     form.addEventListener('submit',function(ev){
       ev.preventDefault();
       var input=form.querySelector('input[type=email]'), email=input.value.trim();
       if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){ toast('請輸入正確的 Email'); input.focus(); return; }
+      var chd=form.querySelector('.chd-ok'), chdBox=chd&&!chd.hidden?chd.querySelector('input'):null;
+      if(chdBox&&!chdBox.checked){ toast('請先勾選同意，我們才能寄送對應的內容'); chdBox.focus(); return; }
       var company=form.getAttribute('data-klaviyo-company'), list=form.getAttribute('data-klaviyo-list');
       var lmPage=form.getAttribute('data-lm'), place=form.getAttribute('data-lm-place')||'';
       var props={source:'uhealthfit-site/'+page}, lmKey='', ebook=null, ebookKey='';
+      if(chdBox){props.chd_consent_at=new Date().toISOString();} // 健康資料同意的時間（留作同意紀錄）
       if(lmPage){ // 免費下載品（7 天護眼、節氣月曆）：各自的 List 觸發各自的 Flow
         lmKey=lmPage; props.lead_magnet=lmKey; props.lead_magnet_place=place;
         // 電子書下載頁（護眼自救指南）：另外送「Requested Quiz Ebook」事件，沿用測驗電子書的 Flow 寄 PDF

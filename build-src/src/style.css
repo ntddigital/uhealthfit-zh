@@ -1130,3 +1130,8 @@ main:focus{outline:none}
 .ov-faq-more{text-align:center;margin-top:26px;font-size:15px;color:var(--ink-2)}
 .ov-faq-more a{color:var(--green);font-weight:700}
 @media(max-width:560px){.ov-info{grid-template-columns:1fr}.ov-info dt{background:none;padding-bottom:2px}.ov-info dd{border-top:0;padding-top:0}.ov-about-pics{gap:10px}}
+/* Email 表單的健康資料同意勾選（需要同意的地區才出現） */
+.chd-ok:not([hidden]){display:flex;flex-basis:100%;gap:8px;align-items:flex-start;font-size:13px;line-height:1.55;color:var(--ink-2);text-align:left;cursor:pointer}
+.chd-ok a{color:var(--green);text-decoration:underline}
+.lm-form .chd-ok input,.email-box .chd-ok input{flex:0 0 auto;width:18px;height:18px;min-width:0;margin:2px 0 0;padding:0;border-radius:4px;accent-color:var(--green)}
+.lp-final .chd-ok{color:rgba(255,255,255,.85)}.lp-final .chd-ok a{color:#fff}
