@@ -17,7 +17,7 @@
 - [LumiView 草本明目膠囊](https://us.uhealthfit.com/products/lumiview): 由內支持眼睛的長期健康（$119起）
 - [草本舒緩修護眼霜](https://us.uhealthfit.com/products/eye-cream): 看不見的眼貼，白天的眼周呵護（$59起）
 - [護眼三寶（眼貼＋LumiView＋眼霜）](https://us.uhealthfit.com/products/eye-care-trio): 外、內、日夜，一次到位（組合價見官方商店）
-- [DentaForte 草本護齒膠囊](https://us.uhealthfit.com/products/dentaforte): 照顧牙刷到不了的地方（$269起）
+- [Dentaforte 草本護齒膠囊](https://us.uhealthfit.com/products/dentaforte): 照顧牙刷到不了的地方（$269起）
 - [Calmoon 草本助眠膠囊](https://us.uhealthfit.com/products/calmoon): 白天放鬆，夜裡好眠（$139）
 - [HerbalFlow 草本通腹膠囊](https://us.uhealthfit.com/products/herbalflow): 餐後輕盈，日常順暢（$139起）
 - [草本舒緩修護霜](https://us.uhealthfit.com/products/soothing-cream): 全家都能用的草本舒緩保濕霜（$69）
@@ -49,7 +49,7 @@
 - [酸棗仁是什麼？七味安神草本與「君臣佐使」一次看懂](https://us.uhealthfit.com/blog/suanzaoren-calming-herbs-explained): 酸棗仁、茯神、百合、合歡皮、夏枯草、刺五加、丹參，各在安神配方中扮演什麼角色？用中醫「君臣佐使」的思路，看懂一個不含褪黑素的草本複方。
 - [不含番瀉葉的腸道保健品怎麼選？溫和順暢選購指南](https://us.uhealthfit.com/blog/gentle-digestive-support-no-senna): 外食、久坐，餐後總覺得脹？這篇選購指南帶你看懂益生菌、膳食纖維與潤腸行氣草本複方各自的分工，以及挑選不含番瀉葉腸道保健品時該看的 4 件事。
 - [久坐外食後總是腹脹？潤腸與行氣是兩件事的中醫觀點](https://us.uhealthfit.com/blog/bloating-after-sitting-herbal-flow): 久坐、外食之後，餐後總覺得脹？這種感受，往往卡在「行氣」這一塊。從中醫「脾主運化」看潤腸與行氣的差別、以火麻仁為核心的草本思路，加上久坐族的 4 個日常小調整。
-- [幫父母選口腔保健品：牙齦保養該買什麼？子女代購指南](https://us.uhealthfit.com/blog/gum-care-supplement-for-parents): 想幫父母買口腔保健品卻不知從何下手？一張對照表比較抗敏感牙膏、漱口水電動牙刷、鈣片維他命、草本膠囊的角色，並介紹 DentaForte 如何搭配刷牙與定期看牙醫。
+- [幫父母選口腔保健品：牙齦保養該買什麼？子女代購指南](https://us.uhealthfit.com/blog/gum-care-supplement-for-parents): 想幫父母買口腔保健品卻不知從何下手？一張對照表比較抗敏感牙膏、漱口水電動牙刷、鈣片維他命、草本膠囊的角色，並介紹 Dentaforte 如何搭配刷牙與定期看牙醫。
 - [草本護齒膠囊是什麼？適合誰？刷牙之外的每日牙齦支持](https://us.uhealthfit.com/blog/brushing-plus-herbal-support): 草本護齒膠囊是什麼、和牙膏漱口水差在哪？本文解釋「刷牙照顧表面、每日草本從內支持」的分工與中醫「腎主骨，齒為骨之餘」的傳統觀點，並說明誰適合、誰不適合、何時該直接看牙醫。
 - [護齒膠囊的十味草本：熟地黃、菟絲子、丹參各管什麼？](https://us.uhealthfit.com/blog/dentaforte-ten-herbs-explained): 草本護齒膠囊有十味草本：熟地黃、生地黃、山藥、丹參、五味子、野菊花、黃芪、茯苓、枸杞、菟絲子。分三組說明中醫傳統怎麼看每一味，以及服用前要留意的事。
 - [全家常備的舒緩保濕霜怎麼選？乾燥、換季敏感的日常保養指南](https://us.uhealthfit.com/blog/steroid-free-soothing-cream-guide): 乾燥脫皮、換季敏感、蚊蟲叮咬後、曬後，家裡該常備哪一罐霜？本文對照一般保濕乳液、神經醯胺修護霜與草本舒緩保濕霜，整理選購時要看的 4 件事，並誠實說明使用期待與何時該就醫。
